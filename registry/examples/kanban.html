@@ -12,6 +12,9 @@
     -->
     <link rel="stylesheet" href="/css/index.css" />
     <link rel="stylesheet" href="/css/button.css" />
+    <link rel="stylesheet" href="/css/icon-button.css" />
+    <link rel="stylesheet" href="/css/popover.css" />
+    <link rel="stylesheet" href="/css/toast.css" />
     <link rel="stylesheet" href="/css/badge.css" />
     <link rel="stylesheet" href="/css/tag.css" />
     <link rel="stylesheet" href="/css/avatar.css" />
@@ -25,14 +28,15 @@
       body { margin: 0; }
       .kb { min-height: var(--kb-h, 660px); background: var(--surface-sunken); display: flex; flex-direction: column; }
       .kb-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-6) var(--space-4); flex-wrap: wrap; }
-      .kb-title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: -0.01em; }
-      .kb-sub { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+      .kb-title { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: var(--heading-tracking); }
+
+      .kb-actions { display: flex; gap: var(--space-2); }
 
       .board { display: flex; gap: var(--space-4); padding: 0 var(--space-6) var(--space-6); overflow-x: auto; align-items: flex-start; }
-      .col { flex: 0 0 288px; background: var(--surface-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); display: flex; flex-direction: column; max-height: 520px; }
-      .col__head { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); }
+      .col { flex: 0 0 288px; display: flex; flex-direction: column; max-height: 520px; }
+      .col__head { display: flex; align-items: center; gap: var(--space-2); padding: 0 0 var(--space-3); }
       .col__name { font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--text-primary); }
-      .col__body .jl-scrollarea__viewport { padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+      .col__body .jl-scrollarea__viewport { padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 
       /* A task card sits in the swipe-row panel; swipe (touch) or hover (desktop)
          to reveal Archive / Delete. */
@@ -47,13 +51,21 @@
     <div class="kb">
       <div class="kb-head">
         <div>
-          <h1 class="kb-title">Sprint board</h1>
-          <p class="kb-sub">Swipe a card (or hover on desktop) to archive or delete it.</p>
+          <h1 class="kb-title">
+            Sprint board
+            <span class="jl-popover">
+              <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--sm" aria-label="About this board"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+              <div class="jl-popover__pop" role="dialog" aria-label="About this board" data-side="bottom" data-align="start" hidden><span class="jl-popover__arrow" aria-hidden="true"></span>Swipe a card left, or hover over it, to archive or delete it.</div>
+            </span>
+          </h1>
         </div>
-        <button class="jl-btn jl-btn--secondary jl-btn--md" data-drawer-trigger data-drawer-target="#kb-filters">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg>
-          Filters
-        </button>
+        <div class="kb-actions">
+          <button class="jl-btn jl-btn--secondary jl-btn--md" data-drawer-trigger data-drawer-target="#kb-filters">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4Z"/></svg>
+            Filters
+          </button>
+          <button class="jl-btn jl-btn--primary jl-btn--md">New task</button>
+        </div>
       </div>
 
       <div class="board">
@@ -104,7 +116,7 @@
 
         <!-- In progress -->
         <div class="col">
-          <div class="col__head"><span class="col__name">In progress</span><span class="jl-badge jl-badge--brand">2</span></div>
+          <div class="col__head"><span class="col__name">In progress</span><span class="jl-badge jl-badge--neutral">2</span></div>
           <div class="col__body jl-scrollarea jl-scrollarea--y">
             <div class="jl-scrollarea__viewport" style="max-height: 440px">
               <div class="jl-swiperow">
@@ -137,7 +149,7 @@
 
         <!-- Done -->
         <div class="col">
-          <div class="col__head"><span class="col__name">Done</span><span class="jl-badge jl-badge--success">4</span></div>
+          <div class="col__head"><span class="col__name">Done</span><span class="jl-badge jl-badge--neutral">2</span></div>
           <div class="col__body jl-scrollarea jl-scrollarea--y">
             <div class="jl-scrollarea__viewport" style="max-height: 440px">
               <div class="jl-swiperow">
@@ -181,12 +193,12 @@
         </div>
         <div class="jl-drawer__body" style="display:flex;flex-direction:column;gap:var(--space-4)">
           <div class="jl-field">
-            <label class="jl-field__label">Assignee</label>
-            <span class="jl-select-wrap"><select class="jl-select jl-select--md"><option>Anyone</option><option>Ada Lovelace</option><option>Grace Hopper</option></select><span class="jl-select-chevron"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>
+            <label class="jl-field__label" for="f-assignee">Assignee</label>
+            <span class="jl-select-wrap"><select id="f-assignee" class="jl-select jl-select--md"><option>Anyone</option><option>Ada Lovelace</option><option>Grace Hopper</option></select><span class="jl-select-chevron"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span></span>
           </div>
           <div class="jl-field">
-            <label class="jl-field__label">Label</label>
-            <div class="jl-input-wrap jl-input-wrap--md"><input class="jl-input" placeholder="e.g. design" /></div>
+            <label class="jl-field__label" for="f-label">Label</label>
+            <div class="jl-input-wrap jl-input-wrap--md"><input id="f-label" class="jl-input" placeholder="e.g. design" /></div>
           </div>
         </div>
         <div class="jl-drawer__footer">
@@ -199,6 +211,24 @@
     <script src="/js/all.js" defer></script>
     <script src="/preview/resize.js"></script>
     <script>
+      // Archive and Delete can be undone, so they run right away and offer Undo
+      // instead of asking first.
+      document.querySelector(".board").addEventListener("click", function (event) {
+        const button = event.target.closest(".jl-swiperow__action");
+        if (!button) return;
+        const row = button.closest(".jl-swiperow");
+        const count = row.closest(".col").querySelector(".col__head .jl-badge");
+        const setHidden = function (hidden) {
+          row.style.display = hidden ? "none" : "";
+          count.textContent = Number(count.textContent) + (hidden ? -1 : 1);
+        };
+        setHidden(true);
+        JLDS.toast({
+          title: button.dataset.tone === "danger" ? "Task deleted" : "Task archived",
+          action: { label: "Undo", onClick: function () { setHidden(false); } }
+        });
+      });
+
       // Runs after resize.js. Full-screen (top-level tab): fill the viewport and
       // restore normal page scrolling, which resize.js would otherwise have locked.
       if (window.self === window.top) {

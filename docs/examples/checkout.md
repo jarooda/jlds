@@ -1,11 +1,9 @@
 # Checkout
 
-A multi-step purchase flow. A [stepper](/components/stepper) tracks progress through cart →
-shipping → payment, a two-column layout pairs the form with a sticky order summary, and the form
+A multi-step purchase flow. A [stepper](/components/stepper) tracks progress from cart to
+confirmation, a two-column layout pairs the form with a sticky order summary, and the form
 itself uses [fields](/components/field), a [select](/components/select), a
-[radio group](/components/radio-group), a [date picker](/components/date-picker), and an
-[alert](/components/alert) reassuring the buyer. The summary totals it up with a
-[divider](/components/divider) and a [badge](/components/badge) for the discount.
+[radio group](/components/radio-group), and a [date picker](/components/date-picker). The pay button states the exact amount.
 
 <Preview src="/examples/preview/checkout.html" />
 
@@ -35,7 +33,5 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/checkout
 [Select](/components/select) ·
 [Radio Group](/components/radio-group) ·
 [Date Picker](/components/date-picker) ·
-[Alert](/components/alert) ·
 [Divider](/components/divider) ·
-[Badge](/components/badge) ·
 [Button](/components/button)

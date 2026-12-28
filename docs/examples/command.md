@@ -31,5 +31,6 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/command.
 [Popover](/components/popover) ·
 [Tooltip](/components/tooltip) ·
 [Kbd](/components/kbd) ·
+[Icon Button](/components/icon-button) ·
 [Card](/components/card) ·
 [Button](/components/button)

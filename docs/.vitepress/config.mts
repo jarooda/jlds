@@ -155,7 +155,7 @@ export default defineConfig({
             { text: 'Data table', link: '/examples/data-table' },
             { text: 'Settings', link: '/examples/settings' },
             { text: 'Detail page', link: '/examples/detail' },
-            { text: 'Empty & loading', link: '/examples/empty-states' },
+            { text: 'Empty, loading & error', link: '/examples/empty-states' },
             { text: 'Checkout', link: '/examples/checkout' },
             { text: 'Command & search', link: '/examples/command' },
             { text: 'Kanban board', link: '/examples/kanban' },

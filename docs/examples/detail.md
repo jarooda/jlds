@@ -1,12 +1,12 @@
 # Detail page
 
 The read view that pairs with the [data table](/examples/data-table) — click a row, land here. A
-[page header](/components/page-header) with a [breadcrumb](/components/breadcrumb) and actions
-(including a [tooltip](/components/tooltip) and a confirm [dialog](/components/dialog)), a row of
+[page header](/components/page-header) with a [breadcrumb](/components/breadcrumb) and actions,
+with rare ones in a [dropdown menu](/components/dropdown-menu) and a confirm
+[dialog](/components/dialog) before deleting, a row of
 [stats](/components/stat), and [tabs](/components/tabs) whose Overview panel pulls together a
 [snippet](/components/snippet), a [progress](/components/progress) bar, a
-[collapsible](/components/collapsible) section, a [timeline](/components/timeline), and an
-[accordion](/components/accordion).
+[collapsible](/components/collapsible) section, and a [timeline](/components/timeline).
 
 <Preview src="/examples/preview/detail.html" />
 
@@ -31,7 +31,8 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/detail.h
 
 [Page Header](/components/page-header) ·
 [Breadcrumb](/components/breadcrumb) ·
-[Tooltip](/components/tooltip) ·
+[Icon Button](/components/icon-button) ·
+[Dropdown Menu](/components/dropdown-menu) ·
 [Dialog](/components/dialog) ·
 [Stat](/components/stat) ·
 [Tabs](/components/tabs) ·
@@ -40,6 +41,5 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/detail.h
 [Progress](/components/progress) ·
 [Collapsible](/components/collapsible) ·
 [Timeline](/components/timeline) ·
-[Accordion](/components/accordion) ·
 [Badge](/components/badge) ·
-[Kbd](/components/kbd)
+[Button](/components/button)
