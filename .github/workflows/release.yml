@@ -73,13 +73,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub Release
-      id-token: write # npm provenance
+      id-token: write # npm trusted publishing (OIDC) + provenance
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24 # trusted publishing needs Node >= 22.14 and npm >= 11.5.1
           registry-url: "https://registry.npmjs.org"
 
       - uses: actions/download-artifact@v4
@@ -103,8 +103,11 @@ jobs:
         run: npm version "${{ steps.ver.outputs.version }}" --no-git-tag-version --allow-same-version
         working-directory: npm/jlds
 
+      # Authenticates through the trusted publisher configured on npmjs.com for
+      # this repo and workflow filename, so there is no npm token to rotate.
+      # Renaming this file means updating that config too.
       - name: Publish to npm
-        run: npm publish --access public --provenance
+        run: |
+          npm --version
+          npm publish --access public
         working-directory: npm/jlds
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
