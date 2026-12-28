@@ -307,7 +307,7 @@ function onMove(e: MouseEvent) {
           {{ lb }}
         </text>
       </template>
-      <g v-if="refLine" :style="{ '--_rc': refLine.color || 'var(--text-tertiary)' } as CSSProperties">
+      <g v-if="refLine" :style="{ '--_rc': refLine.color || 'var(--text-secondary)' } as CSSProperties">
         <line
           class="jl-chart__ref"
           :x1="geom.padL"

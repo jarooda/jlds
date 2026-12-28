@@ -33,7 +33,7 @@
   border: none;
   padding: 0;
   background: transparent;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   cursor: pointer;
   border-radius: 50%;
   transition: var(--transition-control);

@@ -18,7 +18,7 @@
 .jl-rtable__table th {
   font-size: var(--text-xs, 12px);
   font-weight: var(--weight-semibold, 600);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   letter-spacing: 0.02em;
   border-bottom: 1px solid var(--border-default);
   position: sticky;
@@ -85,7 +85,7 @@
 }
 .jl-rtable__k {
   font-size: var(--text-xs, 12px);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   flex: none;
 }
 .jl-rtable__v {

@@ -24,6 +24,6 @@
 .jl-rating[data-tone="neutral"] .jl-rating__fill { color: var(--text-primary); }
 
 .jl-rating__value { font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; font-weight: var(--weight-medium); }
-.jl-rating__count { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+.jl-rating__count { color: var(--text-secondary); font-weight: var(--weight-regular); }
 
 @media (prefers-reduced-motion: reduce) { .jl-rating__btn { transition: none; } .jl-rating__btn:hover { transform: none; } }

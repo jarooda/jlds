@@ -22,7 +22,7 @@ export interface ChartReferenceLine {
   value: number;
   /** Optional right-aligned label. */
   label?: React.ReactNode;
-  /** Line + label color. @default --text-tertiary */
+  /** Line + label color. @default --text-secondary */
   color?: string;
 }
 
@@ -323,7 +323,7 @@ export function Chart({
               )
           )}
         {refLine && (
-          <g style={{ "--_rc": refLine.color || "var(--text-tertiary)" } as React.CSSProperties}>
+          <g style={{ "--_rc": refLine.color || "var(--text-secondary)" } as React.CSSProperties}>
             <line
               className="jl-chart__ref"
               x1={padL}
