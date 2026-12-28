@@ -11,6 +11,12 @@ design guide says otherwise, that wins.
 - Read the component's page before using it. Use its own props (`hint`, `error`, `description`,
   `actions`) instead of adding loose elements around it.
 - Start from the closest [example](/examples/) when one matches the screen.
+- Name the one thing the visitor came to do. That decides what leads the screen and what can move
+  behind a menu, tab, or [Collapsible](/components/collapsible).
+- Know which kind of screen it is. In an **app screen** (dashboard, settings, table, form), familiar
+  beats original: standard navigation, standard controls, and the same component for the same job on
+  every screen. A **landing page** has more freedom in composition, but the offer and its main action
+  must still be clear at first glance.
 
 ## Descriptions and help text
 
@@ -56,7 +62,14 @@ For example, in React:
 - One `primary` [Button](/components/button) per view or dialog. Use `secondary` or `ghost` for the
   rest.
 - Label buttons with what they do: "Delete project", not "OK" or "Submit".
-- Confirm destructive actions in a [Dialog](/components/dialog) that names what will be lost.
+- Use the same word for the same thing everywhere. If the button says "Archive", the toast says
+  "Archived".
+- If an action can be undone, do it right away and offer Undo in a [Toast](/components/toast). If it
+  can't, confirm in a [Dialog](/components/dialog) that names what will be lost, with the action on
+  the button.
+- Do not reach for a Dialog first. Edit inline, expand in place, or use a page or
+  [Drawer](/components/drawer) unless the task really needs to interrupt.
+- While an action runs, disable its button and show progress, so it can't be sent twice.
 - Use [Switch](/components/switch) for settings that apply immediately, and
   [Checkbox](/components/checkbox) for choices saved with a form.
 - Move rarely used actions into a [Dropdown Menu](/components/dropdown-menu) instead of a long row
@@ -69,7 +82,12 @@ For example, in React:
 - Not everything needs a card. Use one for a distinct group or a clickable item.
 - Let the content decide the structure. Do not add a stats row, a feature grid, or an FAQ because
   pages usually have one.
-- Vary spacing on purpose: tight within a group, wider between groups.
+- Do not build a page out of same-size icon + heading + text cards.
+- Vary spacing on purpose: tight within a group, wider between groups, and more space above a heading
+  than below it.
+- Squint at the screen. The most important element, the second, and the main groups should still
+  stand out in that order.
+- Keep paragraphs to about 65–75 characters per line. Tables and dense data can run wider.
 - Use the built-in mobile behavior described in [Responsive & mobile](/guide/responsive). Do not
   build separate mobile components.
 
@@ -78,8 +96,14 @@ For example, in React:
 - Use [design tokens](/guide/theming) for color, spacing, type, radius, and shadow. Do not hardcode
   values that a token covers.
 - Keep the accent color for the primary action, the current selection, and links.
-- Use status colors only for status.
-- Do not add gradients, glass blur, glow, or background patterns as decoration.
+- Use status colors only for status, and pair them with text or an icon. Color alone is not enough.
+- Text people need to read uses `--text-primary` or `--text-secondary`. `--text-tertiary` is too
+  faint for that on JLDS surfaces, so keep it for text nobody has to read.
+- Do not add gradients, gradient text, glass blur, glow, or background patterns as decoration.
+- Do not put a colored bar down one side of a card or callout. Use a full border, a tint, or an icon.
+- Use the monospace font for code, IDs, and data, not to look technical.
+- Motion shows a change of state, nothing else. Use the `--duration-*` and `--ease-*` tokens, respect
+  `prefers-reduced-motion`, and do not animate the page in on load.
 - Use an icon only when it helps someone recognize something. Do not put one on every heading or
   card, and do not use emoji as icons.
 
@@ -89,15 +113,34 @@ For example, in React:
   sample data as sample data.
 - Write short, specific copy. Cut filler such as "Everything you need in one place" or "Manage your
   settings with ease".
-- Do not add an eyebrow, badge, or tagline unless it carries information.
+- Leave out the eyebrow, the small label above a heading. Do not add section numbers (01, 02, 03)
+  unless the order matters, or a badge or tagline that carries no information.
+- Use a [Chart](/components/chart), sparkline, or [Progress](/components/progress) only for real data
+  that helps a decision, not to fill space.
+
+## States and real data
+
+- **Loading:** use a [Skeleton](/components/skeleton) shaped like the content. Keep
+  [Spinner](/components/spinner) for small, local waits. Never fake progress.
+- **Empty:** first use, no search results, no permission, and failed to load are different states.
+  Say which one it is and give the next useful action.
+- **Errors:** say what failed and how to fix it, next to where it happened. Offer a retry, keep what
+  the user typed, and never lead with an error code.
+- **Real content:** try a very long name, a zero, a huge number, and hundreds of rows. Text must wrap
+  or truncate without breaking the layout. Leave room for longer translations.
 
 ## Check before finishing
+
+Look at the rendered screen, not only the code.
 
 1. Read every description. Would anyone miss it? If not, delete it.
 2. Does anything needed to finish a task appear only in a tooltip?
 3. Is there one clear primary action per view?
 4. Did you hand-build something JLDS already ships?
 5. Are the empty, loading, and error states covered?
-6. Does it work at 375px wide, by touch, and by keyboard?
+6. Does it hold up with long text and no data?
+7. Does it work at 375px wide, by touch, and by keyboard with a visible focus ring?
+8. Is all text readable in both light and dark themes, if the product uses both?
 
-Some of these rules are adapted from [anti-slop](https://github.com/miqdadbadjuber/anti-slop).
+Some of these rules are adapted from [anti-slop](https://github.com/miqdadbadjuber/anti-slop) and
+[impeccable](https://github.com/pbakaus/impeccable).
