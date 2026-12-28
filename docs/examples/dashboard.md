@@ -37,6 +37,7 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/dashboar
 [Sidebar](/components/sidebar) ·
 [Input](/components/input) ·
 [Icon Button](/components/icon-button) ·
+[Tooltip](/components/tooltip) ·
 [Avatar](/components/avatar) ·
 [Dropdown Menu](/components/dropdown-menu) ·
 [Stat](/components/stat) ·

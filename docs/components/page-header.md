@@ -116,7 +116,7 @@ and a `tabs` row that pins flush to the bottom edge.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `React.ReactNode` | — | Main heading |
-| `description` | `React.ReactNode` | — | Subtitle paragraph |
+| `description` | `React.ReactNode` | — | Subtitle paragraph. Leave it out unless it adds something the title does not — see [UI rules](/guide/ui-rules#descriptions-and-help-text) |
 | `eyebrow` | `React.ReactNode` | — | Small uppercase label above the title |
 | `icon` | `React.ReactNode` | — | Leading icon tile |
 | `breadcrumb` | `React.ReactNode` | — | Breadcrumb row above the bar |

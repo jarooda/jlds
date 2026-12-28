@@ -1,10 +1,10 @@
 # Landing page
 
-A marketing home page, top to bottom: an announcement [banner](/components/banner), a hero with a
-[badge](/components/badge) and [rating](/components/rating) social proof, a feature
-[carousel](/components/carousel) that adapts 1→3 cards across breakpoints, a [stat](/components/stat)
-strip, an [accordion](/components/accordion) FAQ, and a mobile teaser with a
-[bottom nav](/components/bottom-nav).
+A marketing home page, top to bottom: a hero that pairs the offer and a copyable
+[snippet](/components/snippet) with live components, a plain list of what you get, a
+[carousel](/components/carousel) of linked examples that adapts 1→3 cards across breakpoints, a phone
+view with a [bottom nav](/components/bottom-nav), and an [accordion](/components/accordion) of common
+questions. There are no invented ratings, logos, or numbers: add social proof only when it is real.
 
 <Preview src="/examples/preview/marketing.html" />
 
@@ -27,11 +27,12 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/marketin
 
 ## Components used
 
-[Banner](/components/banner) ·
+[Snippet](/components/snippet) ·
+[Card](/components/card) ·
+[Avatar](/components/avatar) ·
 [Badge](/components/badge) ·
-[Rating](/components/rating) ·
+[Switch](/components/switch) ·
 [Carousel](/components/carousel) ·
-[Stat](/components/stat) ·
 [Accordion](/components/accordion) ·
 [Bottom Nav](/components/bottom-nav) ·
 [Button](/components/button)

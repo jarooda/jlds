@@ -15,13 +15,13 @@
     <link rel="stylesheet" href="/css/app-shell.css" />
     <link rel="stylesheet" href="/css/sidebar.css" />
     <link rel="stylesheet" href="/css/button.css" />
+    <link rel="stylesheet" href="/css/tooltip.css" />
     <link rel="stylesheet" href="/css/icon-button.css" />
     <link rel="stylesheet" href="/css/input.css" />
     <link rel="stylesheet" href="/css/stat.css" />
     <link rel="stylesheet" href="/css/chart.css" />
     <link rel="stylesheet" href="/css/card.css" />
     <link rel="stylesheet" href="/css/table.css" />
-    <link rel="stylesheet" href="/css/checkbox.css" />
     <link rel="stylesheet" href="/css/badge.css" />
     <link rel="stylesheet" href="/css/avatar.css" />
     <link rel="stylesheet" href="/css/dropdown-menu.css" />
@@ -44,8 +44,7 @@
 
       .page { display: flex; flex-direction: column; gap: var(--space-6); }
       .page-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-      .page-title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: -0.01em; }
-      .page-subtitle { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+      .page-title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: var(--heading-tracking); }
       .page-title-actions { display: inline-flex; gap: var(--space-2); }
 
       .kpi-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -57,7 +56,7 @@
 
       .name-cell { display: inline-flex; align-items: center; gap: var(--space-3); }
       .name-cell__name { font-weight: var(--weight-medium); color: var(--text-primary); }
-      .name-cell__mail { font-size: var(--text-xs); color: var(--text-tertiary); }
+      .name-cell__mail { font-size: var(--text-xs); color: var(--text-secondary); }
 
       /* Responsive: collapse the KPI + chart grids as the frame narrows. */
       @media (max-width: 900px) {
@@ -110,12 +109,6 @@
               </button>
             </div>
           </nav>
-          <div class="jl-sidebar__footer">
-            <button type="button" class="jl-sidebar__item">
-              <span class="jl-sidebar__item-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              <span class="jl-sidebar__item-label">Log out</span>
-            </button>
-          </div>
         </aside>
       </div>
 
@@ -131,9 +124,12 @@
               <input class="jl-input" type="search" placeholder="Search…" aria-label="Search" />
             </div>
             <div class="app-hdr__spacer"></div>
-            <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--md" aria-label="Notifications">
-              <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
+            <span class="jl-tooltip">
+              <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--md" aria-label="Notifications">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="jl-tooltip__pop" role="tooltip" data-side="bottom">Notifications<span class="jl-tooltip__arrow"></span></span>
+            </span>
             <span class="jl-menu">
               <button type="button" class="app-hdr__user">
                 <span class="jl-avatar" style="width:30px;height:30px;font-size:13px;background:#0ea5e9">JW
@@ -158,7 +154,6 @@
             <div class="page-title-row">
               <div>
                 <h1 class="page-title">Overview</h1>
-                <p class="page-subtitle">Here's what's happening across your workspace this month.</p>
               </div>
               <div class="page-title-actions">
                 <button class="jl-btn jl-btn--secondary jl-btn--md">Export</button>
@@ -172,7 +167,7 @@
                 <div class="jl-stat__top"><span class="jl-stat__label">Revenue</span></div>
                 <div class="jl-stat__value">$48,210</div>
                 <div class="jl-stat__foot">
-                  <span class="jl-stat__delta jl-stat__delta--positive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>+12%</span>
+                  <span class="jl-stat__delta jl-stat__delta--positive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>+4.8%</span>
                   <span class="jl-stat__caption">vs last month</span>
                 </div>
               </div>
@@ -188,7 +183,7 @@
                 <div class="jl-stat__top"><span class="jl-stat__label">Churn</span></div>
                 <div class="jl-stat__value">2.4%</div>
                 <div class="jl-stat__foot">
-                  <span class="jl-stat__delta jl-stat__delta--negative"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>-0.4%</span>
+                  <span class="jl-stat__delta jl-stat__delta--positive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>-0.4%</span>
                   <span class="jl-stat__caption">vs last month</span>
                 </div>
               </div>
@@ -233,10 +228,9 @@
               <div class="jl-card__header">
                 <div class="jl-card__header-text">
                   <div class="jl-card__title card-title">Recent transactions</div>
-                  <div class="jl-card__subtitle">The latest activity across your account</div>
                 </div>
                 <span class="jl-menu">
-                  <button type="button" class="jl-btn jl-btn--ghost jl-btn--sm">This month ▾</button>
+                  <button type="button" class="jl-btn jl-btn--ghost jl-btn--sm">This month <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                   <div class="jl-menu__pop" role="menu" data-side="bottom" data-align="end" hidden>
                     <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Today</span></button>
                     <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">This week</span></button>
@@ -248,7 +242,6 @@
                 <table class="jl-table">
                   <thead class="jl-table__head">
                     <tr>
-                      <th class="jl-th--select" scope="col"><label class="jl-check"><input type="checkbox" class="jl-check__input" data-select-all aria-label="Select all" /><span class="jl-check__box"><svg class="jl-check__mark" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="jl-check__dash"></span></span></label></th>
                       <th>Customer</th>
                       <th class="col-hide-sm">Plan</th>
                       <th>Status</th>
@@ -258,53 +251,49 @@
                   </thead>
                   <tbody class="jl-table__body">
                     <tr>
-                      <td class="jl-td--select"><label class="jl-check"><input type="checkbox" class="jl-check__input" aria-label="Select row" /><span class="jl-check__box"><svg class="jl-check__mark" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="jl-check__dash"></span></span></label></td>
                       <td>
                         <span class="name-cell">
                           <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#7c5cff">AL</span>
-                          <span><span class="name-cell__name">Ada Lovelace</span><br /><span class="name-cell__mail">ada@analytical.co</span></span>
+                          <span><span class="name-cell__name">Ada Lovelace</span><br /><span class="name-cell__mail">ada@example.com</span></span>
                         </span>
                       </td>
-                      <td class="col-hide-sm"><span class="jl-badge jl-badge--brand">Pro</span></td>
+                      <td class="col-hide-sm">Pro</td>
                       <td><span class="jl-badge jl-badge--success jl-badge--pill"><span class="jl-badge__dot"></span>Paid</span></td>
                       <td class="col-hide-sm">Jun 24</td>
                       <td class="jl-td--num jl-td--right">$1,200</td>
                     </tr>
                     <tr>
-                      <td class="jl-td--select"><label class="jl-check"><input type="checkbox" class="jl-check__input" aria-label="Select row" /><span class="jl-check__box"><svg class="jl-check__mark" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="jl-check__dash"></span></span></label></td>
                       <td>
                         <span class="name-cell">
                           <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0ea5e9">AT</span>
-                          <span><span class="name-cell__name">Alan Turing</span><br /><span class="name-cell__mail">alan@enigma.io</span></span>
+                          <span><span class="name-cell__name">Alan Turing</span><br /><span class="name-cell__mail">alan@example.com</span></span>
                         </span>
                       </td>
-                      <td class="col-hide-sm"><span class="jl-badge jl-badge--neutral">Starter</span></td>
+                      <td class="col-hide-sm">Starter</td>
                       <td><span class="jl-badge jl-badge--warning jl-badge--pill"><span class="jl-badge__dot"></span>Pending</span></td>
                       <td class="col-hide-sm">Jun 23</td>
                       <td class="jl-td--num jl-td--right">$980</td>
                     </tr>
                     <tr>
-                      <td class="jl-td--select"><label class="jl-check"><input type="checkbox" class="jl-check__input" aria-label="Select row" /><span class="jl-check__box"><svg class="jl-check__mark" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="jl-check__dash"></span></span></label></td>
                       <td>
                         <span class="name-cell">
                           <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#f59e0b">GH</span>
-                          <span><span class="name-cell__name">Grace Hopper</span><br /><span class="name-cell__mail">grace@navy.mil</span></span>
+                          <span><span class="name-cell__name">Grace Hopper</span><br /><span class="name-cell__mail">grace@example.com</span></span>
                         </span>
                       </td>
-                      <td class="col-hide-sm"><span class="jl-badge jl-badge--brand">Pro</span></td>
+                      <td class="col-hide-sm">Pro</td>
                       <td><span class="jl-badge jl-badge--success jl-badge--pill"><span class="jl-badge__dot"></span>Paid</span></td>
                       <td class="col-hide-sm">Jun 22</td>
                       <td class="jl-td--num jl-td--right">$1,530</td>
                     </tr>
                     <tr>
-                      <td class="jl-td--select"><label class="jl-check"><input type="checkbox" class="jl-check__input" aria-label="Select row" /><span class="jl-check__box"><svg class="jl-check__mark" viewBox="0 0 12 12" fill="none"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="jl-check__dash"></span></span></label></td>
                       <td>
                         <span class="name-cell">
                           <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#10b981">KJ</span>
-                          <span><span class="name-cell__name">Katherine Johnson</span><br /><span class="name-cell__mail">kj@nasa.gov</span></span>
+                          <span><span class="name-cell__name">Katherine Johnson</span><br /><span class="name-cell__mail">katherine@example.com</span></span>
                         </span>
                       </td>
-                      <td class="col-hide-sm"><span class="jl-badge jl-badge--brand">Enterprise</span></td>
+                      <td class="col-hide-sm">Enterprise</td>
                       <td><span class="jl-badge jl-badge--danger jl-badge--pill"><span class="jl-badge__dot"></span>Failed</span></td>
                       <td class="col-hide-sm">Jun 21</td>
                       <td class="jl-td--num jl-td--right">$2,100</td>

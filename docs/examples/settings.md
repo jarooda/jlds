@@ -5,7 +5,7 @@ A form-heavy account screen: a [page header](/components/page-header),
 [inputs](/components/input), a [textarea](/components/textarea), a [select](/components/select),
 [radio group](/components/radio-group), [number input](/components/number-input),
 [slider](/components/slider), [switch](/components/switch), and [file upload](/components/file-upload).
-It showcases nearly every form control in one believable layout.
+Settings that need saving have a Save button, and the notification switches apply immediately.
 
 <Preview src="/examples/preview/settings.html" />
 
@@ -39,4 +39,6 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/settings
 [Slider](/components/slider) ·
 [Switch](/components/switch) ·
 [File Upload](/components/file-upload) ·
+[Popover](/components/popover) ·
+[Icon Button](/components/icon-button) ·
 [Avatar](/components/avatar)

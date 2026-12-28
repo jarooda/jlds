@@ -1,11 +1,11 @@
-# Empty & loading states
+# Empty, loading & error states
 
 The states most interfaces forget. This screen lays the async lifecycle side by side: a
-[skeleton](/components/skeleton) placeholder while content loads, an
-[empty state](/components/empty-state) when there's nothing yet, a [spinner](/components/spinner)
-and [progress](/components/progress) bars for work in flight, a [banner](/components/banner) for
-standing notices, and a [toast](/components/toast) for transient feedback (press the button to fire
-one).
+[skeleton](/components/skeleton) placeholder while content loads, a
+[spinner](/components/spinner) and [progress](/components/progress) bars for work in flight, and an
+[empty state](/components/empty-state) for each reason a view can be blank: first use, no results,
+no access, and failed to load. A [banner](/components/banner) covers a standing problem, and a
+[toast](/components/toast) offers undo (press the button to see it).
 
 <Preview src="/examples/preview/empty-states.html" />
 

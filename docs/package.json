@@ -7,7 +7,7 @@
     "sync-css": "node scripts/sync-css.mjs",
     "gen-llms": "node scripts/gen-llms.mjs",
     "docs:dev": "pnpm run sync-css && pnpm run gen-llms && vitepress dev",
-    "docs:build": "pnpm run sync-css && pnpm run gen-llms && vitepress build",
+    "docs:build": "pnpm run sync-css && pnpm run gen-llms && vitepress build && node scripts/gen-llms.mjs --pages",
     "docs:preview": "vitepress preview"
   },
   "keywords": [],

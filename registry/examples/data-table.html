@@ -26,8 +26,7 @@
       .dt-wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-5); }
 
       .dt-title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
-      .dt-title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: -0.01em; }
-      .dt-subtitle { margin: 4px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+      .dt-title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: var(--weight-semibold); color: var(--text-primary); letter-spacing: var(--heading-tracking); }
 
       .dt-controls { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
       .dt-search { flex: 1; min-width: 200px; }
@@ -38,7 +37,7 @@
       .cell-name { font-weight: var(--weight-medium); color: var(--text-primary); }
 
       .dt-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); flex-wrap: wrap; }
-      .dt-foot__count { font-size: var(--text-xs); color: var(--text-tertiary); }
+      .dt-foot__count { font-size: var(--text-xs); color: var(--text-secondary); }
       .dt-foot .jl-pagination { margin-left: auto; }
 
       @media (max-width: 560px) {
@@ -54,7 +53,6 @@
         <div class="dt-title-row">
           <div>
             <h1 class="dt-title">Projects</h1>
-            <p class="dt-subtitle">Every deployment across your team, in one place.</p>
           </div>
           <div class="dt-title-actions">
             <button class="jl-btn jl-btn--primary jl-btn--md">
@@ -149,10 +147,10 @@
             </table>
           </div>
           <div class="dt-foot">
-            <span class="dt-foot__count">Showing 6 of 48 projects</span>
+            <span class="dt-foot__count">1–6 of 24 projects</span>
             <nav class="jl-pagination" aria-label="Pagination">
               <div class="jl-pagination__list">
-                <button class="jl-page jl-page--arrow" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                <button class="jl-page jl-page--arrow" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
                 <button class="jl-page" aria-current="page" aria-label="Page 1">1</button>
                 <button class="jl-page" aria-label="Page 2">2</button>
                 <button class="jl-page" aria-label="Page 3">3</button>
