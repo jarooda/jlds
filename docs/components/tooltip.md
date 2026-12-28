@@ -59,6 +59,14 @@ import { Button } from "@/components/ui/button"
 
 :::
 
+## When to use it
+
+Use a tooltip to name an icon-only button, or to add a short hint to a control that already does
+something. Tooltips are hidden on touch devices, so never put anything there that someone needs to
+finish a task. To explain a label or term, open a [Popover](/components/popover) from an info
+[Icon Button](/components/icon-button) instead: it works on tap too. See the
+[UI rules](/guide/ui-rules#descriptions-and-help-text).
+
 ## Sides
 
 `top` (default) · `bottom` · `left` · `right`

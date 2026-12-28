@@ -32,3 +32,11 @@ features:
     link: /guide/theming
     linkText: Theming guide
 ---
+
+## Using an AI agent?
+
+Start with [llms.txt](https://jlds.jaluwibowo.id/llms.txt). It has the install steps, the UI rules, and every component with a link to its docs. For all the docs in one file, use [llms-full.txt](https://jlds.jaluwibowo.id/llms-full.txt).
+
+## All components
+
+<ComponentIndex />

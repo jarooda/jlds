@@ -39,4 +39,6 @@ curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/settings
 [Slider](/components/slider) ·
 [Switch](/components/switch) ·
 [File Upload](/components/file-upload) ·
+[Popover](/components/popover) ·
+[Icon Button](/components/icon-button) ·
 [Avatar](/components/avatar)

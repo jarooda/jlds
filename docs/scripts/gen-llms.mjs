@@ -1,10 +1,14 @@
-import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // Generates llms.txt (curated index) and llms-full.txt (all docs concatenated)
 // into public/, mirroring the sync-css build-step pattern. Both are gitignored
 // and regenerated on every dev/build. Spec: https://llmstxt.org
+//
+// With --pages (run after `vitepress build`) it instead writes a clean .md copy
+// of every page into dist/, next to the HTML. They can't go through public/:
+// VitePress would pick the .md files up as pages of their own.
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const docsDir = join(__dirname, "..");
 const publicDir = join(docsDir, "public");
@@ -29,6 +33,23 @@ function toUrlPath(relPath) {
   return "/" + noExt.replace(/(^|\/)index$/, "$1");
 }
 
+// The published plain-Markdown copy of a page, e.g. /components/tooltip.md.
+function toMdUrl(relPath) {
+  return `${HOST}/${relPath}`;
+}
+
+// Site-relative links mean nothing outside the site, so make them absolute, and
+// point doc pages at their .md copy.
+function absoluteLinks(text) {
+  return text
+    .replace(/\]\(\/([^)#\s]*)(#[^)\s]*)?\)/g, (_, path, hash = "") => {
+      const relPath = path === "" || path.endsWith("/") ? `${path}index.md` : `${path}.md`;
+      const isPage = path !== "" && existsSync(join(docsDir, relPath));
+      return `](${isPage ? toMdUrl(relPath) : `${HOST}/${path}`}${hash})`;
+    })
+    .replace(/(\]\([^)\s]*\))\{[^}\n]*\}/g, "$1"); // VitePress link attributes
+}
+
 function frontmatterStripped(raw) {
   return raw.replace(/^---\n[\s\S]*?\n---\n/, "");
 }
@@ -51,7 +72,7 @@ function firstParagraph(body) {
 
 // Strip VitePress-only markup so the full dump is clean plain text.
 function cleanForFull(body) {
-  return body
+  return absoluteLinks(body)
     .replace(/^<Preview\b[^>]*\/>\s*$/gm, "") // preview iframes have no text value
     .replace(/^:::\s*code-group\s*$/gm, "")
     .replace(/^:::\s*(tip|info|warning|danger|details)\b.*$/gm, "") // container openers
@@ -61,7 +82,9 @@ function cleanForFull(body) {
 }
 
 function read(relPath) {
-  const body = frontmatterStripped(readFileSync(join(docsDir, relPath), "utf8"));
+  const body = frontmatterStripped(
+    readFileSync(join(docsDir, relPath), "utf8").replace(/\r\n/g, "\n"),
+  );
   return { relPath, url: HOST + toUrlPath(relPath), body };
 }
 
@@ -71,13 +94,22 @@ function componentName(relPath) {
 
 // Ordered sections. Components are read straight from the folder, alphabetised,
 // with index.md (Overview) pinned first.
-const guide = ["guide/what-is-jlds.md", "guide/getting-started.md", "guide/theming.md", "guide/responsive.md", "guide/vanilla-html.md"];
+const uiRules = "guide/ui-rules.md";
+const guide = ["guide/what-is-jlds.md", "guide/getting-started.md", uiRules, "guide/theming.md", "guide/responsive.md", "guide/vanilla-html.md"];
 const cli = ["cli/index.md", "cli/init.md", "cli/add.md", "cli/update.md", "cli/list.md"];
 const registry = ["registry/index.md", "registry/self-hosting.md"];
 const components = readdirSync(join(docsDir, "components"))
   .filter((f) => f.endsWith(".md"))
   .sort((a, b) => (a === "index.md" ? -1 : b === "index.md" ? 1 : a.localeCompare(b)))
   .map((f) => `components/${f}`);
+
+const examples = [
+  "examples/index.md",
+  ...readdirSync(join(docsDir, "examples"))
+    .filter((f) => f.endsWith(".md") && f !== "index.md")
+    .sort()
+    .map((f) => `examples/${f}`),
+];
 
 // Registry docs are self-hosting internals (folder layout, raw jsDelivr URLs,
 // meta.json schema). Left out of the curated index on purpose: they read as a
@@ -87,10 +119,23 @@ const components = readdirSync(join(docsDir, "components"))
 const curatedSections = [
   { title: "Guide", files: guide },
   { title: "Components", files: components },
+  { title: "Examples", files: examples },
   { title: "CLI", files: cli },
 ];
 
 const sections = [...curatedSections, { title: "Registry", files: registry }];
+
+if (process.argv.includes("--pages")) {
+  const distDir = join(docsDir, ".vitepress", "dist");
+  const files = sections.flatMap((s) => s.files);
+  for (const relPath of files) {
+    const dest = join(distDir, relPath);
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, `${cleanForFull(read(relPath).body)}\n`);
+  }
+  console.log(`Generated ${files.length} .md pages in dist`);
+  process.exit(0);
+}
 
 // ---- llms.txt (curated index) ----
 let index = `# JLDS\n\n> ${SUMMARY}\n\n`;
@@ -99,17 +144,23 @@ index += `Install: \`npx @jarooda/jlds init\` then \`npx @jarooda/jlds add <comp
   `\`jlds add\` inlines shared files, strips Vue \`<script setup>\` exports, and installs npm ` +
   `dependencies; raw registry files skip those steps and won't compile as-is. ` +
   `The only supported no-CLI path is plain HTML: link the CSS from jsDelivr — see the HTML ` +
-  `examples on any component page.\n`;
+  `examples on any component page.\n\n` +
+  `Before building a screen: follow the UI rules below, pick from the component list, and read ` +
+  `the page of each component you use. Everything in one file: ${HOST}/llms-full.txt\n`;
+
+// The rules are inlined, not just linked, so they apply without another fetch.
+// Headings drop one level to nest under this file's own title.
+index += `\n${cleanForFull(read(uiRules).body).replace(/^#(?=#* )/gm, "##")}\n`;
 
 for (const { title, files } of curatedSections) {
   index += `\n## ${title}\n\n`;
   for (const relPath of files) {
-    const { url, body } = read(relPath);
+    const { body } = read(relPath);
     const name = firstHeading(body) ?? relPath;
     const desc =
       (relPath.startsWith("components/") && registryDescriptions[componentName(relPath)]) ||
-      firstParagraph(body);
-    index += `- [${name}](${url})${desc ? `: ${desc}` : ""}\n`;
+      absoluteLinks(firstParagraph(body));
+    index += `- [${name}](${toMdUrl(relPath)})${desc ? `: ${desc}` : ""}\n`;
   }
 }
 

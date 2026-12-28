@@ -44,7 +44,8 @@ export default defineConfig({
   description: "Design system for rapid prototyping. It exists to let a designer or agent stand up a polished, production-credible interface in minutes.",
   sitemap: { hostname: 'https://jlds.jaluwibowo.id' },
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }]
   ],
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
@@ -64,7 +65,8 @@ export default defineConfig({
           text: 'Introduction',
           items: [
             { text: 'What is JLDS?', link: '/guide/what-is-jlds' },
-            { text: 'Getting Started', link: '/guide/getting-started' }
+            { text: 'Getting Started', link: '/guide/getting-started' },
+            { text: 'UI rules', link: '/guide/ui-rules' }
           ]
         },
         {
