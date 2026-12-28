@@ -28,7 +28,7 @@
   bottom: var(--space-2);
   font-size: var(--text-2xs);
   font-family: var(--font-mono);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   pointer-events: none;
   background: var(--surface-card);
   padding: 0 2px;

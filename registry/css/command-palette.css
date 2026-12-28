@@ -50,7 +50,7 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-wider);
   font-weight: var(--weight-semibold);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   padding: var(--space-3) var(--space-3) var(--space-1);
 }
 .jl-cmdk__item {
@@ -71,10 +71,10 @@
 .jl-cmdk__item-icon svg { width: 17px; height: 17px; }
 .jl-cmdk__item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .jl-cmdk__item-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jl-cmdk__item-hint { font-size: var(--text-xs); color: var(--text-tertiary); }
+.jl-cmdk__item-hint { font-size: var(--text-xs); color: var(--text-secondary); }
 .jl-cmdk__item[data-active="true"] .jl-cmdk__item-hint { color: var(--text-brand); opacity: 0.8; }
 .jl-cmdk__item-trail { flex: none; display: inline-flex; align-items: center; }
-.jl-cmdk__empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--text-tertiary); font-size: var(--text-base); }
+.jl-cmdk__empty { padding: var(--space-10) var(--space-6); text-align: center; color: var(--text-secondary); font-size: var(--text-base); }
 .jl-cmdk__footer {
   display: flex;
   align-items: center;
@@ -83,7 +83,7 @@
   border-top: 1px solid var(--border-subtle);
   background: var(--surface-sunken);
   font-size: var(--text-xs);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 .jl-cmdk__footer-hint { display: inline-flex; align-items: center; gap: var(--space-2); }
 .jl-cmdk__key {

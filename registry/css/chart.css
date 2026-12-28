@@ -13,7 +13,7 @@
   stroke-width: 1;
 }
 .jl-chart__axis {
-  fill: var(--text-tertiary);
+  fill: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 11px;
 }
@@ -45,12 +45,12 @@
   stroke-dasharray: 3 3;
 }
 .jl-chart__ref {
-  stroke: var(--_rc, var(--text-tertiary));
+  stroke: var(--_rc, var(--text-secondary));
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
 .jl-chart__ref-label {
-  fill: var(--_rc, var(--text-tertiary));
+  fill: var(--_rc, var(--text-secondary));
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;

@@ -28,7 +28,7 @@
 .jl-sidebar__group + .jl-sidebar__group { margin-top: var(--space-4); }
 .jl-sidebar__group-label {
   font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: var(--tracking-wider);
-  font-weight: var(--weight-semibold); color: var(--text-tertiary);
+  font-weight: var(--weight-semibold); color: var(--text-secondary);
   padding: var(--space-2) var(--space-2) var(--space-1); white-space: nowrap;
 }
 .jl-sidebar[data-collapsed="true"] .jl-sidebar__group-label { height: 1px; padding: 0; margin: var(--space-3) var(--space-2); background: var(--border-subtle); color: transparent; overflow: hidden; }
@@ -57,7 +57,7 @@
   border-radius: var(--radius-pill);
 }
 .jl-sidebar__item[data-active="true"] .jl-sidebar__item-badge { color: var(--text-on-brand); background: var(--accent); }
-.jl-sidebar__item-trail { flex: none; display: inline-flex; color: var(--text-tertiary); margin-left: auto; }
+.jl-sidebar__item-trail { flex: none; display: inline-flex; color: var(--text-secondary); margin-left: auto; }
 
 /* Collapsed: icon-only, centered */
 .jl-sidebar[data-collapsed="true"] .jl-sidebar__item { justify-content: center; padding: 0; gap: 0; position: relative; }

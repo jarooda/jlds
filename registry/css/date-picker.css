@@ -16,7 +16,7 @@
 .jl-cal__weekday {
   display: flex; align-items: center; justify-content: center; height: 28px;
   font-size: var(--text-2xs); font-weight: var(--weight-semibold); text-transform: uppercase;
-  letter-spacing: var(--tracking-wide); color: var(--text-tertiary);
+  letter-spacing: var(--tracking-wide); color: var(--text-secondary);
 }
 .jl-cal__day {
   display: inline-flex; align-items: center; justify-content: center;

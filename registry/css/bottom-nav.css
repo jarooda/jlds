@@ -27,7 +27,7 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font: inherit;
   -webkit-tap-highlight-color: transparent;
   transition: color var(--duration-fast, 140ms) var(--ease-standard, ease);
