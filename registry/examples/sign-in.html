@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="/css/input.css" />
     <link rel="stylesheet" href="/css/checkbox.css" />
     <link rel="stylesheet" href="/css/button.css" />
+    <link rel="stylesheet" href="/css/link.css" />
     <link rel="stylesheet" href="/css/divider.css" />
     <link rel="stylesheet" href="/css/alert.css" />
     <style>
@@ -32,8 +33,7 @@
       .auth-head h1 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--text-primary); }
 
       .label-row { display: flex; align-items: baseline; justify-content: space-between; }
-      .link { color: var(--text-brand); text-decoration: none; font-size: var(--text-xs); font-weight: var(--weight-medium); }
-      .link:hover { text-decoration: underline; }
+      .label-row .jl-link { font-size: var(--text-xs); }
       .remember-row { display: flex; align-items: center; justify-content: space-between; }
 
       .divider-or { display: flex; align-items: center; gap: var(--space-3); color: var(--text-secondary); font-size: var(--text-xs); }
@@ -67,7 +67,7 @@
               <div class="jl-field">
                 <div class="label-row">
                   <label class="jl-field__label" for="password">Password</label>
-                  <a class="link" href="#">Forgot password?</a>
+                  <a class="jl-link jl-link--quiet" href="#">Forgot password?</a>
                 </div>
                 <div class="jl-input-wrap jl-input-wrap--md">
                   <input id="password" class="jl-input" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" />
@@ -103,7 +103,7 @@
             Continue with Google
           </button>
 
-          <p class="auth-foot">Don't have an account? <a class="link" style="font-size:var(--text-sm)" href="#">Sign up</a></p>
+          <p class="auth-foot">Don't have an account? <a class="jl-link" href="#">Sign up</a></p>
         </div>
       </div>
     </div>

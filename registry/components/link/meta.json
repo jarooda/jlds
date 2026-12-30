@@ -1,0 +1,14 @@
+{
+  "name": "link",
+  "description": "A text link, underlined by default. Quiet for links that stand alone, external for a new tab.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["link.tsx", "index.ts"],
+    "vue": ["Link.vue", "index.ts"]
+  },
+  "registryDependencies": []
+}

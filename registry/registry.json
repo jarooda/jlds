@@ -427,6 +427,41 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "item",
+      "description": "A list row: media, title, description, and trailing content or a control. ItemGroup adds dividers.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
+    },
+    {
+      "name": "description-list",
+      "description": "Label and value pairs in a real <dl>, as aligned columns or with values on the right.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
+    },
+    {
+      "name": "link",
+      "description": "A text link, underlined by default. Quiet for links that stand alone, external for a new tab.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
+    },
+    {
+      "name": "otp-input",
+      "description": "One-time code field for two-step sign-in and email codes. One real input drawn as cells, so paste and SMS autofill work.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
+    },
+    {
+      "name": "context-menu",
+      "description": "Actions on right-click, long press, or Shift+F10. Uses the Dropdown Menu items, and opens as a bottom sheet on phones.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }

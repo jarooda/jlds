@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/button.css" />
     <link rel="stylesheet" href="/css/snippet.css" />
     <link rel="stylesheet" href="/css/card.css" />
+    <link rel="stylesheet" href="/css/item.css" />
     <link rel="stylesheet" href="/css/avatar.css" />
     <link rel="stylesheet" href="/css/switch.css" />
     <link rel="stylesheet" href="/css/badge.css" />
@@ -34,10 +35,6 @@
       .hero__cta { display: flex; gap: var(--space-3); flex-wrap: wrap; }
       .hero .jl-snippet { max-width: 100%; }
 
-      .member { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; font-size: var(--text-sm); }
-      .member + .member { border-top: 1px solid var(--border-subtle); }
-      .member__name { flex: 1; font-weight: var(--weight-medium); color: var(--text-primary); }
-      .member__role { color: var(--text-secondary); }
 
       /* What you get: a plain list. The words carry it, so no icons or boxes */
       .gets { display: grid; grid-template-columns: 1fr 2fr; gap: var(--space-6) var(--space-12); }
@@ -92,9 +89,11 @@
               <div class="jl-card__header-action"><button type="button" class="jl-btn jl-btn--secondary jl-btn--sm">Invite</button></div>
             </div>
             <div class="jl-card__body">
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#6d28d9" aria-hidden="true">AL</span><span class="member__name">Ada Lovelace</span><span class="member__role">Owner</span></div>
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0369a1" aria-hidden="true">GH</span><span class="member__name">Grace Hopper</span><span class="member__role">Editor</span></div>
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0f766e" aria-hidden="true">AT</span><span class="member__name">Alan Turing</span><span class="member__role"><span class="jl-badge jl-badge--warning">Invite sent</span></span></div>
+              <div class="jl-item-group" role="list">
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#6d28d9" aria-hidden="true">AL</span></span><span class="jl-item__body"><span class="jl-item__title">Ada Lovelace</span></span><span class="jl-item__trailing">Owner</span></div>
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0369a1" aria-hidden="true">GH</span></span><span class="jl-item__body"><span class="jl-item__title">Grace Hopper</span></span><span class="jl-item__trailing">Editor</span></div>
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0f766e" aria-hidden="true">AT</span></span><span class="jl-item__body"><span class="jl-item__title">Alan Turing</span></span><span class="jl-item__trailing"><span class="jl-badge jl-badge--warning">Invite sent</span></span></div>
+              </div>
             </div>
             <div class="jl-card__footer">
               <label class="jl-switch jl-switch--md" style="justify-content:space-between;width:100%"><span class="jl-switch__label">Members can invite others</span><input type="checkbox" role="switch" class="jl-switch__input" checked /><span class="jl-switch__track"><span class="jl-switch__thumb"></span></span></label>
@@ -135,9 +134,11 @@
           </div>
           <div class="phone">
             <div class="phone__screen">
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0369a1" aria-hidden="true">GH</span><span class="member__name">Grace Hopper</span><span class="member__role">4m</span></div>
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0f766e" aria-hidden="true">AT</span><span class="member__name">Alan Turing</span><span class="member__role">1h</span></div>
-              <div class="member"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#b45309" aria-hidden="true">KJ</span><span class="member__name">Katherine Johnson</span><span class="member__role">3h</span></div>
+              <div class="jl-item-group" role="list">
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0369a1" aria-hidden="true">GH</span></span><span class="jl-item__body"><span class="jl-item__title">Grace Hopper</span></span><span class="jl-item__trailing">4m</span></div>
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0f766e" aria-hidden="true">AT</span></span><span class="jl-item__body"><span class="jl-item__title">Alan Turing</span></span><span class="jl-item__trailing">1h</span></div>
+                <div class="jl-item" role="listitem"><span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#b45309" aria-hidden="true">KJ</span></span><span class="jl-item__body"><span class="jl-item__title">Katherine Johnson</span></span><span class="jl-item__trailing">3h</span></div>
+              </div>
             </div>
             <nav class="jl-bottomnav" aria-label="Primary">
               <button type="button" class="jl-bottomnav__item" data-id="home"><span class="jl-bottomnav__icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span><span class="jl-bottomnav__label">Home</span></button>

@@ -1,0 +1,14 @@
+{
+  "name": "context-menu",
+  "description": "Actions on right-click, long press, or Shift+F10. Uses the Dropdown Menu items, and opens as a bottom sheet on phones.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["context-menu.tsx", "menuRequests.ts", "index.ts"],
+    "vue": ["ContextMenu.vue", "menuRequests.ts", "index.ts"]
+  },
+  "registryDependencies": ["anchored-popup", "dropdown-menu"]
+}

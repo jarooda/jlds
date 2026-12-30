@@ -30,6 +30,7 @@ full workflow.
 
 [Snippet](/components/snippet) ·
 [Card](/components/card) ·
+[Item](/components/item) ·
 [Avatar](/components/avatar) ·
 [Badge](/components/badge) ·
 [Switch](/components/switch) ·

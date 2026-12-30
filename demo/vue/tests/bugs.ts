@@ -5,11 +5,16 @@ import { AppShell } from "../../../registry/components/app-shell/vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
+import { ContextMenu, ContextMenuItem } from "../../../registry/components/context-menu/vue";
 import { DatePicker, type DateRange } from "../../../registry/components/date-picker/vue";
+import { DescriptionList, DescriptionListItem } from "../../../registry/components/description-list/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { Drawer } from "../../../registry/components/drawer/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
+import { Item } from "../../../registry/components/item/vue";
+import { Link } from "../../../registry/components/link/vue";
+import { OtpInput } from "../../../registry/components/otp-input/vue";
 import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
@@ -99,6 +104,23 @@ const App = defineComponent(() => () => [
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
   h(Sidebar, null, () => h(SidebarItem, { id: "side", label: "Off", disabled: true, onClick: () => log.push("sidebar") })),
   h(Dialog, { open: open.value, title: "Hi", onClose: () => (open.value = false) }, () => "x"),
+  h(DescriptionList, { id: "facts" }, () => [
+    h(DescriptionListItem, { label: "Node" }, () => "22"),
+    h(DescriptionListItem, { label: "Domain" }, () => ""),
+  ]),
+  h(Link, { id: "link", href: "#x" }, () => "In"),
+  h(Link, { id: "link-out", href: "#x", external: true }, () => "Out"),
+  h(OtpInput, { id: "pin", "aria-label": "PIN", length: 4, conceal: true }),
+  h(OtpInput, { id: "mask", "aria-label": "Invite", mask: "@@@-#*", onComplete: (v: string) => log.push("mask " + v) }),
+  h(OtpInput, { id: "otp", "aria-label": "Code", onComplete: (v: string) => log.push("otp " + v) }),
+  h(ContextMenu, { label: "File actions" }, {
+    trigger: () => [h("button", { id: "ctx-row" }, "Report"), h("input", { id: "ctx-field" })],
+    default: () => h(ContextMenuItem, { id: "ctx-item", onSelect: () => log.push("ctx") }, () => "Rename"),
+  }),
+  h(Item, { id: "row-plain", title: "Plain" }),
+  h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
+  h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
+  h(Item, { id: "row-off-link", title: "Off", href: "#x", disabled: true, onClick: () => log.push("off link") }),
   h(Modal, { name: "dialog" }),
   h(Modal, { name: "drawer" }),
   h(AutoFocus),
@@ -212,6 +234,95 @@ check(
   "TimePicker focuses the wheels, respects max, and reports 24-hour time on Done",
   [inside, blocked, log.splice(0), !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
   [true, true, ["12:45"], false, true]
+);
+
+const ask = (s: string, x = 0, y = 0) =>
+  !$(s).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+const ctxMenu = () => $('[aria-label="File actions"]');
+const [px, py] = [60, 40];
+$("#ctx-row").focus({ preventScroll: true });
+const taken = ask("#ctx-row", px, py);
+await wait();
+const spot = ctxMenu().style;
+check(
+  "ContextMenu opens at the pointer with the first item focused",
+  [taken, spot.left, spot.top, document.activeElement!.id],
+  [true, px + "px", py + "px", "ctx-item"]
+);
+$("#ctx-item").click();
+await wait();
+check("a ContextMenu item runs, closes the menu and returns focus", [log.splice(0), !!ctxMenu(), document.activeElement!.id], [["ctx"], false, "ctx-row"]);
+check("ContextMenu leaves text fields alone", [ask("#ctx-field"), !!ctxMenu()], [false, false]);
+$("#ctx-row").dispatchEvent(new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true }));
+await wait();
+const byKey = !!ctxMenu();
+key(document.activeElement!, "Tab");
+await wait();
+const afterTab = !!ctxMenu();
+const touch = (type: string, x: number) =>
+  $("#ctx-row").dispatchEvent(new PointerEvent(type, { pointerType: "touch", isPrimary: true, bubbles: true, clientX: x, clientY: py }));
+touch("pointerdown", px);
+touch("pointermove", px + 40);
+await wait(550);
+const afterScroll = !!ctxMenu();
+touch("pointerdown", px);
+await wait(550);
+const afterHold = !!ctxMenu();
+key(document.body, "Escape");
+await wait();
+check(
+  "ContextMenu opens from the keyboard and a long press, not a scroll",
+  [byKey, afterTab, afterScroll, afterHold, !!ctxMenu()],
+  [true, false, false, true, false]
+);
+
+const row = (id: string) => $("#row-" + id);
+for (const id of ["off", "off-link", "on"]) row(id).click();
+check(
+  "Item picks its element and ignores clicks when disabled",
+  [row("plain").tagName, row("off-link").tagName, row("on").tagName, (row("off") as HTMLButtonElement).disabled, row("off-link").hasAttribute("href"), log.splice(0)],
+  ["DIV", "A", "BUTTON", true, false, ["row"]]
+);
+
+check(
+  "DescriptionList pairs labels with values and marks an empty one",
+  [...document.querySelectorAll("#facts dd")].map((dd) => [dd.previousElementSibling!.textContent, dd.textContent, getComputedStyle(dd, "::before").content]),
+  [["Node", "22", "none"], ["Domain", "", '"—"']]
+);
+
+check(
+  "Link opens a new tab and says so only when external",
+  ["#link", "#link-out"].map((s) => [$(s).getAttribute("target"), $(s).getAttribute("rel"), $(s + " svg")?.getAttribute("aria-label") ?? null]),
+  [[null, null, null], ["_blank", "noopener", "(opens in a new tab)"]]
+);
+
+const otpType = (text: string, id = "#otp") => {
+  const el = $<HTMLInputElement>(id);
+  el.value = text;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const otpPaste = (text: string) => {
+  const data = new DataTransfer();
+  data.setData("text", text);
+  $("#otp").dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+};
+otpType("12a");
+await wait();
+const partial = $<HTMLInputElement>("#otp").value;
+otpPaste("123-456");
+await wait();
+otpPaste("987 654");
+await wait();
+otpType("9876543");
+await wait();
+check("OtpInput conceals a PIN only when asked", [$<HTMLInputElement>("#pin").type, $<HTMLInputElement>("#otp").type], ["password", "text"]);
+check("OtpInput keeps digits, replaces on paste, and completes once per code", [partial, $<HTMLInputElement>("#otp").value, log.splice(0)], ["12", "987654", ["otp 123456", "otp 987654"]]);
+otpType("1ab-c-x9z!", "#mask");
+await wait();
+check(
+  "OtpInput follows its mask and leaves separators out",
+  [$<HTMLInputElement>("#mask").value, log.splice(0), $("#mask").closest(".jl-otp")!.querySelectorAll(".jl-otp__cell").length, $<HTMLInputElement>("#mask").validity.valid],
+  ["abc9z", ["mask abc9z"], 5, true]
 );
 
 const input = $<HTMLInputElement>("#combobox input");

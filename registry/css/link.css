@@ -1,0 +1,25 @@
+/* Size and weight come from the text around it. */
+.jl-link {
+  position: relative;
+  border-radius: var(--radius-xs);
+  color: var(--text-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.jl-link:hover { text-decoration-thickness: 2px; }
+.jl-link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* For links that stand alone. Inside a sentence, color alone would not show the link. */
+.jl-link--quiet { font-weight: var(--weight-medium); text-decoration: none; }
+.jl-link--quiet:hover { text-decoration: underline; }
+
+.jl-link__icon { width: 0.85em; height: 0.85em; margin-inline-start: 0.2em; vertical-align: -0.05em; }
+
+/* A taller tap area that leaves the layout alone. */
+@media (pointer: coarse) {
+  .jl-link--quiet::after { content: ""; position: absolute; inset: -4px 0; }
+}

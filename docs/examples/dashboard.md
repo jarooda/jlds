@@ -39,6 +39,7 @@ full workflow.
 [Dropdown Menu](/components/dropdown-menu) ·
 [Stat](/components/stat) ·
 [Card](/components/card) ·
+[Item](/components/item) ·
 [Chart](/components/chart) ·
 [Table](/components/table) ·
 [Badge](/components/badge) ·
