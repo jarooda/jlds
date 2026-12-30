@@ -1,7 +1,7 @@
 {
   "name": "tabs",
   "description": "Horizontal section switcher. Underline or pill style; controlled, render your own panels.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "frameworks": ["react", "vue"],
   "dependencies": [],
   "devDependencies": [],
