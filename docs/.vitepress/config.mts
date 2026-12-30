@@ -12,7 +12,7 @@ const componentGroups: Record<string, string[]> = {
   'Overlays': [
     'dialog', 'drawer', 'popover', 'dropdown-menu', 'tooltip', 'command-palette', 'anchored-popup'
   ],
-  'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'breadcrumb', 'pagination', 'stepper'],
+  'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'link', 'breadcrumb', 'pagination', 'stepper'],
   'Data display': [
     'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'item', 'description-list', 'swipe-row', 'avatar',
     'badge', 'tag', 'kbd', 'snippet'

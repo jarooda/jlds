@@ -8,6 +8,7 @@ import { DescriptionList } from "../../../registry/components/description-list/r
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
 import { Item } from "../../../registry/components/item/react";
+import { Link } from "../../../registry/components/link/react";
 import { NumberInput } from "../../../registry/components/number-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
@@ -62,6 +63,8 @@ function App() {
         <DescriptionList.Item label="Node">22</DescriptionList.Item>
         <DescriptionList.Item label="Domain">{undefined}</DescriptionList.Item>
       </DescriptionList>
+      <Link id="link" href="#x">In</Link>
+      <Link id="link-out" href="#x" external>Out</Link>
       <Item id="row-plain" title="Plain" />
       <Item id="row-on" title="On" onClick={() => log.push("row")} />
       <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
@@ -124,6 +127,12 @@ check(
   "DescriptionList pairs labels with values and marks an empty one",
   [...document.querySelectorAll("#facts dd")].map((dd) => [dd.previousElementSibling!.textContent, dd.textContent, getComputedStyle(dd, "::before").content]),
   [["Node", "22", "none"], ["Domain", "", '"—"']]
+);
+
+check(
+  "Link opens a new tab and says so only when external",
+  ["#link", "#link-out"].map((s) => [$(s).getAttribute("target"), $(s).getAttribute("rel"), $(s + " svg")?.getAttribute("aria-label") ?? null]),
+  [[null, null, null], ["_blank", "noopener", "(opens in a new tab)"]]
 );
 
 check("Select starts on its placeholder", $<HTMLSelectElement>("#select").value, "");

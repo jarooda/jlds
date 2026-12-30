@@ -32,4 +32,5 @@ full workflow.
 [Input](/components/input) ·
 [Checkbox](/components/checkbox) ·
 [Button](/components/button) ·
+[Link](/components/link) ·
 [Divider](/components/divider)

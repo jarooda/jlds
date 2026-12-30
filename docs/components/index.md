@@ -1,6 +1,6 @@
 # Components
 
-61 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+62 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -58,6 +58,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Sidebar](/components/sidebar) | App navigation that can collapse to an icon rail | Adaptive |
 | [Bottom Nav](/components/bottom-nav) | Fixed tab bar for phones, the counterpart to Sidebar | Adaptive |
 | [Tabs](/components/tabs) | Horizontal section switcher | Responsive |
+| [Link](/components/link) | Text link for sentences, or a quiet one that stands alone | Responsive |
 | [Breadcrumb](/components/breadcrumb) | Hierarchical location trail | Responsive |
 | [Pagination](/components/pagination) | Page navigation for tables and lists | Responsive |
 | [Stepper](/components/stepper) | Progress through an ordered sequence of steps | Responsive |
