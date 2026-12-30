@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pinVersion } from "./npm-version.mjs";
 
 // Generates llms.txt (curated index) and llms-full.txt (all docs concatenated)
 // into public/, mirroring the sync-css build-step pattern. Both are gitignored
@@ -18,7 +19,7 @@ const HOST = "https://jlds.jaluwibowo.id";
 const SUMMARY =
   "Design system for rapid prototyping. Components are copied into your project " +
   "as plain source files (React, Vue, or framework-free HTML) built on .jl-* CSS " +
-  "classes and CSS-variable design tokens — no npm package, no Tailwind required.";
+  "classes and CSS-variable design tokens — no runtime dependency, no Tailwind required.";
 
 // Component name -> description, from the registry (source of truth).
 const registryDescriptions = (() => {
@@ -83,7 +84,7 @@ function cleanForFull(body) {
 
 function read(relPath) {
   const body = frontmatterStripped(
-    readFileSync(join(docsDir, relPath), "utf8").replace(/\r\n/g, "\n"),
+    pinVersion(readFileSync(join(docsDir, relPath), "utf8")).replace(/\r\n/g, "\n"),
   );
   return { relPath, url: HOST + toUrlPath(relPath), body };
 }

@@ -6,7 +6,7 @@ The HTML version (`date-picker.js`) builds the grid, handles month nav and selec
 outside-click or Escape.
 
 ```bash
-jlds add date-picker
+npx @jarooda/jlds add date-picker
 ```
 
 The calendar is rendered into `<body>` and anchored to the trigger by
@@ -23,12 +23,12 @@ Click the trigger to open the calendar; pick a day to set the value.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/date-picker.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/date-picker.css">
 <!-- behavior layer: build grid, open/close, select -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/date-picker.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/date-picker.js" defer></script>
 
 <span class="jl-datepicker">
   <button type="button" class="jl-datepicker__trigger" aria-haspopup="dialog" aria-expanded="false">

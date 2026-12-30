@@ -6,7 +6,7 @@ and data, presentation flips by available width (measured per-container, so it a
 not just at the viewport).
 
 ```bash
-jlds add responsive-table
+npx @jarooda/jlds add responsive-table
 ```
 
 ## Usage
@@ -16,11 +16,11 @@ jlds add responsive-table
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/responsive-table.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/responsive-table.css">
 <!-- behavior layer: table ⇄ cards swap -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/responsive-table.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/responsive-table.js" defer></script>
 
 <div class="jl-rtable" data-breakpoint="560">
   <table class="jl-rtable__table">

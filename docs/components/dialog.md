@@ -5,7 +5,7 @@ right-aligned buttons). Closes on overlay click, Esc, or the × button. For shor
 decisions; reach for a [Drawer](/components/drawer) when you need a larger side panel.
 
 ```bash
-jlds add dialog
+npx @jarooda/jlds add dialog
 ```
 
 ## Usage
@@ -18,13 +18,13 @@ layer wires a trigger + overlay (locking scroll and trapping focus while open).
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/dialog.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/dialog.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 <!-- behavior layer: open/close, scroll-lock + focus-trap (needs util.js) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/dialog.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/dialog.js" defer></script>
 
 <button class="jl-btn jl-btn--primary" data-dialog-trigger data-dialog-target="#confirm">Delete…</button>
 

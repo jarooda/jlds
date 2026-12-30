@@ -8,8 +8,8 @@ No CLI, no build step, no framework — link the stylesheets straight from jsDel
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
   </head>
   <body>
     <button class="jl-btn jl-btn--primary jl-btn--md">Click me</button>
@@ -34,7 +34,7 @@ that pulls in the tokens (`index.css`) plus every component stylesheet. It's the
 need:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/all.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/all.css">
 ```
 
 This is the most convenient option but ships the CSS for every component. For production sites
@@ -43,12 +43,12 @@ where bundle size matters, prefer linking `index.css` + just the component files
 ## Interactivity (optional)
 
 Most components are pure CSS or native HTML controls and need no JavaScript. A few need a little
-behavior — Snippet's copy button, Alert/Banner dismiss, and (as they land) the overlay
-components like Dialog, Drawer, Dropdown, and Tabs. Drop in the JLDS **behavior layer** and it
+behavior: Snippet's copy button, Alert/Banner dismiss, Tabs, and overlays like Dialog, Drawer, and
+Dropdown Menu. Drop in the JLDS **behavior layer** and it
 wires them up automatically:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/all.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/all.js" defer></script>
 ```
 
 It's **progressive enhancement**: the markup renders correctly without it; the script only
@@ -65,9 +65,9 @@ Want only what you use? Each behavior also ships as `js/<name>.js` — load `js/
 shared `js/util.js` first, then the component files you need:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/snippet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/snippet.js" defer></script>
 ```
 
 `js/util.js` holds shared DOM helpers (`JLDS.util.copy`, click-outside, escape, scroll-lock,
@@ -85,12 +85,10 @@ global stylesheet). The CDN file and the copy in your project are always identic
 
 ## Pinning a version
 
-`@main` always reflects the latest commit. For production, pin to a release tag so the CSS
-never changes underneath you:
+Every link in these docs is pinned to the current release, `%VERSION%`. A release tag never changes,
+so your page looks the same until you edit the version yourself.
 
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@v0.1.0/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@v0.1.0/registry/css/button.css">
-```
+`@main` also works, but it follows the latest commit and can include unreleased changes. Don't use it
+in production.
 
 See [Registry: How it works](/registry/) for more on how files are organized and versioned.

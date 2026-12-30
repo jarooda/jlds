@@ -5,7 +5,7 @@ Common tokens are prettified: `mod`/`cmd` → ⌘, `shift` → ⇧, `alt`/`optio
 `enter` → ↵, `esc` → Esc, arrows → ↑↓←→.
 
 ```bash
-jlds add kbd
+npx @jarooda/jlds add kbd
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add kbd
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/kbd.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/kbd.css">
 
 <kbd class="jl-kbd">K</kbd>
 ```

@@ -5,7 +5,7 @@ page), choose a chevron or slash separator, and optionally collapse a long trail
 expandable "…".
 
 ```bash
-jlds add breadcrumb
+npx @jarooda/jlds add breadcrumb
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add breadcrumb
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/breadcrumb.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/breadcrumb.css">
 <!-- behavior layer: only needed for the collapse ("…") example below -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/breadcrumb.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/breadcrumb.js" defer></script>
 
 <nav class="jl-breadcrumb" aria-label="Breadcrumb">
   <ol class="jl-breadcrumb__list">

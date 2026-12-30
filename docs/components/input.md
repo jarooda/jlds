@@ -5,7 +5,7 @@ icon, a trailing node, and an invalid state. The wrapper handles focus, hover, a
 styling so the inner `<input>` stays clean.
 
 ```bash
-jlds add input
+npx @jarooda/jlds add input
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add input
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/input.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/input.css">
 
 <div class="jl-input-wrap jl-input-wrap--md">
   <input class="jl-input" type="text" placeholder="you@example.com" />

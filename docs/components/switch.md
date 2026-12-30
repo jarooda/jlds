@@ -7,7 +7,7 @@ sizes, with an optional inline label.
 > form, prefer a [Checkbox](/components/checkbox).
 
 ```bash
-jlds add switch
+npx @jarooda/jlds add switch
 ```
 
 ## Usage
@@ -17,8 +17,8 @@ jlds add switch
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/switch.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/switch.css">
 
 <label class="jl-switch jl-switch--md">
   <input type="checkbox" role="switch" class="jl-switch__input" checked />

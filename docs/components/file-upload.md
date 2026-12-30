@@ -5,7 +5,7 @@ version (`file-upload.js`) opens the picker, highlights on drag, and renders pic
 React/Vue add a controlled `files` list so you can drive real upload progress and status.
 
 ```bash
-jlds add file-upload
+npx @jarooda/jlds add file-upload
 ```
 
 ## Usage
@@ -17,12 +17,12 @@ Drop files on the zone or click to browse. Picked files appear below with a remo
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/file-upload.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/file-upload.css">
 <!-- behavior layer: open picker, drag highlight, render rows -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/file-upload.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/file-upload.js" defer></script>
 
 <div class="jl-upload">
   <div class="jl-upload__zone" role="button" tabindex="0">

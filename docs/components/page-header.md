@@ -5,7 +5,7 @@ button, and description, trailing actions, and a tab row pinned to the bottom ed
 (card background with a divider) or `plain`, and optionally `sticky`.
 
 ```bash
-jlds add page-header
+npx @jarooda/jlds add page-header
 ```
 
 ## Usage
@@ -18,8 +18,8 @@ in `actions`.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/page-header.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/page-header.css">
 
 <header class="jl-pageheader jl-pageheader--surface">
   <div class="jl-pageheader__crumb"><!-- breadcrumb --></div>

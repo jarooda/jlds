@@ -4,7 +4,7 @@ A small hover/focus hint that wraps a single trigger element. Four sides and an 
 the content to a short phrase — for richer, interactive content use [Popover](/components/popover).
 
 ```bash
-jlds add tooltip
+npx @jarooda/jlds add tooltip
 ```
 
 The bubble is rendered into `<body>` and anchored to the trigger by
@@ -19,12 +19,12 @@ registry dependency.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/tooltip.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/tooltip.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 <!-- behavior layer: show on hover/focus -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/tooltip.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/tooltip.js" defer></script>
 
 <span class="jl-tooltip">
   <button class="jl-btn jl-btn--secondary jl-btn--md">Hover me</button>

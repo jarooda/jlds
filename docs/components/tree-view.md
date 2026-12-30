@@ -6,7 +6,7 @@ full keyboard navigation (arrow keys move/open/close, Enter/Space toggle and sel
 the indent rails.
 
 ```bash
-jlds add tree-view
+npx @jarooda/jlds add tree-view
 ```
 
 ## Usage
@@ -16,11 +16,11 @@ jlds add tree-view
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/tree-view.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/tree-view.css">
 <!-- behavior layer: expand/collapse, select, keyboard nav -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/tree-view.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/tree-view.js" defer></script>
 
 <ul class="jl-tree jl-tree--guides" role="tree">
   <li class="jl-tree__li" role="none">

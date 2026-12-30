@@ -8,7 +8,7 @@ segmented (`attached`) or `spaced` row with single- or multiple-select.
 > [Checkbox](/components/checkbox).
 
 ```bash
-jlds add toggle
+npx @jarooda/jlds add toggle
 ```
 
 ## Usage
@@ -18,11 +18,11 @@ jlds add toggle
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/toggle.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/toggle.css">
 <!-- behavior layer: flips aria-pressed on click -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/toggle.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/toggle.js" defer></script>
 
 <button type="button" class="jl-toggle jl-toggle--md" aria-pressed="false">Bold</button>
 ```

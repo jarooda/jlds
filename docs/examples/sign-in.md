@@ -12,16 +12,17 @@ starting point for your own auth flow.
 
 ## Use it
 
-This example is one self-contained file. Link the JLDS stylesheets from the CDN, then paste the
-markup. See [Vanilla HTML](/guide/vanilla-html) for the full no-framework workflow.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/all.css">
-```
+Download the page. Its stylesheets and scripts already point at the CDN, so it opens as is:
 
 ```bash
-curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/sign-in.html
+curl -O https://jlds.jaluwibowo.id/examples/download/sign-in.html
+```
+
+Or paste the markup into your own page and link the bundle. See [HTML](/guide/vanilla-html) for the
+full workflow.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/all.css">
 ```
 
 ## Components used

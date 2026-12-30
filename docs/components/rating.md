@@ -5,7 +5,7 @@ preview and keyboard control; set `readOnly` to show a fixed score (optionally w
 label), or `allowHalf` for half-star precision.
 
 ```bash
-jlds add rating
+npx @jarooda/jlds add rating
 ```
 
 ## Interactive
@@ -18,11 +18,11 @@ React/Vue carry their own behavior.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/rating.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/rating.css">
 <!-- behavior layer: hover/click/keyboard -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/rating.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/rating.js" defer></script>
 
 <span class="jl-rating" data-value="3" role="slider" aria-label="Rating">
   <span class="jl-rating__stars">

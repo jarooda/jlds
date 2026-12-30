@@ -4,7 +4,7 @@ A linear progress bar — determinate (`value`/`max`) or an indeterminate animat
 unknown-duration work. Three heights, four tones, with an optional label and percentage.
 
 ```bash
-jlds add progress
+npx @jarooda/jlds add progress
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add progress
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/progress.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/progress.css">
 
 <div class="jl-progress jl-progress--md jl-progress--brand">
   <div class="jl-progress__track" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">

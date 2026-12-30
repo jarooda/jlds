@@ -35,7 +35,7 @@ tokens layer in cleanly alongside it.
 ## How it works
 
 ```bash
-jlds add button
+npx @jarooda/jlds add button
 ```
 
 This fetches `button.tsx` + `button.css` (or `Button.vue` + `button.css` for Vue) from the

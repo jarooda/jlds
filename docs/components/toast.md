@@ -4,7 +4,7 @@ Transient notifications. Fire one from anywhere with `toast()` — no JSX needed
 — and mount the `Toaster` once near your app root. Tones, an optional action, and auto-dismiss.
 
 ```bash
-jlds add toast
+npx @jarooda/jlds add toast
 ```
 
 ## Usage
@@ -17,12 +17,12 @@ Mount `Toaster` once; call `toast(...)` from anywhere. In plain HTML the imperat
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/toast.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/toast.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 <!-- behavior layer: the imperative JLDS.toast API -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/toast.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/toast.js" defer></script>
 
 <button class="jl-btn jl-btn--primary jl-btn--md"
         onclick="JLDS.toast.success('Profile updated')">Show toast</button>

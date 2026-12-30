@@ -1,20 +1,5 @@
 import { defineConfig } from 'vitepress'
-
-// Resolve the latest published version at build time so the nav can show it
-// without a client-side request. Falls back to empty (hidden) if npm is
-// unreachable during the build.
-async function getNpmVersion(): Promise<string> {
-  try {
-    const res = await fetch('https://registry.npmjs.org/@jarooda/jlds/latest')
-    if (!res.ok) return ''
-    const data = (await res.json()) as { version?: string }
-    return data.version ?? ''
-  } catch {
-    return ''
-  }
-}
-
-const npmVersion = await getNpmVersion()
+import { npmVersion, pinVersion } from '../scripts/npm-version.mjs'
 
 // Shared by the /cli/ and /registry/ prefixes so both sections appear under the
 // single "Reference" nav item.
@@ -47,6 +32,13 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }]
   ],
+  markdown: {
+    config(md) {
+      md.core.ruler.before('normalize', 'pin-version', (state) => {
+        state.src = pinVersion(state.src)
+      })
+    }
+  },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: '/favicon.svg',

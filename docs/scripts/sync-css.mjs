@@ -1,6 +1,7 @@
-import { cpSync, mkdirSync, existsSync } from "node:fs";
+import { cpSync, mkdirSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { pinVersion } from "./npm-version.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const registry = join(__dirname, "..", "..", "registry");
@@ -27,5 +28,24 @@ for (const kind of ["css", "js"]) {
     const dest = join(publicDir, "examples", "preview");
     mkdirSync(dest, { recursive: true });
     cpSync(src, dest, { recursive: true });
+  }
+}
+
+// Also write public/examples/download/<name>.html, the copy readers save. It has to
+// open anywhere, so its local /css and /js links point at the CDN and the parts that
+// only serve the docs preview are dropped.
+{
+  const src = join(registry, "examples");
+  const dest = join(publicDir, "examples", "download");
+  const cdn = pinVersion("https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry");
+  mkdirSync(dest, { recursive: true });
+  for (const file of readdirSync(src).filter((f) => f.endsWith(".html"))) {
+    const html = readFileSync(join(src, file), "utf8")
+      .replace(/(href|src)="\/(css|js)\//g, `$1="${cdn}/$2/`)
+      .replace(/^[ \t]*<script src="\/preview\/resize\.js"><\/script>\r?\n/gm, "")
+      .replace(/^[ \t]*Swap the local [\s\S]*?(?=^[ \t]*-->)/m, "");
+    const local = html.match(/(?:href|src)="\/[^"]*"/);
+    if (local) throw new Error(`${file}: ${local[0]} would break in the downloaded copy`);
+    writeFileSync(join(dest, file), html);
   }
 }

@@ -4,7 +4,7 @@ A user avatar: an image with an automatic initials fallback (color derived from 
 an optional presence dot. `AvatarGroup` stacks several with an optional "+N" overflow chip.
 
 ```bash
-jlds add avatar
+npx @jarooda/jlds add avatar
 ```
 
 ## Usage
@@ -18,8 +18,8 @@ size yourself.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/avatar.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/avatar.css">
 
 <!-- image -->
 <span class="jl-avatar" style="width: 36px; height: 36px">

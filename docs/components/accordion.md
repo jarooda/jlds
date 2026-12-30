@@ -5,7 +5,7 @@ once. `bordered` (one panel) or `separated` (gapped cards). The panel animates o
 `grid-template-rows` transition — no fixed heights.
 
 ```bash
-jlds add accordion
+npx @jarooda/jlds add accordion
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add accordion
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/accordion.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/accordion.css">
 <!-- behavior layer: open/close on click -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/accordion.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/accordion.js" defer></script>
 
 <div class="jl-accordion jl-accordion--bordered">
   <div class="jl-acc-item" data-open="true">

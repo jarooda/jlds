@@ -5,7 +5,7 @@ A fixed bottom tab bar for phone layouts — the mobile counterpart to the
 optional count badges. A Tier-3 native-only pattern.
 
 ```bash
-jlds add bottom-nav
+npx @jarooda/jlds add bottom-nav
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add bottom-nav
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/bottom-nav.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/bottom-nav.css">
 <!-- behavior layer: active-tab switching -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/bottom-nav.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/bottom-nav.js" defer></script>
 
 <nav class="jl-bottomnav jl-bottomnav--fixed" aria-label="Primary">
   <button type="button" class="jl-bottomnav__item" data-id="home" aria-current="page">

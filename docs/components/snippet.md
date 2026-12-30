@@ -8,7 +8,7 @@ optional title bar, language tag, and line numbers. Both include a one-click cop
 > just the minimal `core.js` + `util.js` + `snippet.js` shown in the HTML tab below.
 
 ```bash
-jlds add snippet
+npx @jarooda/jlds add snippet
 ```
 
 ## Inline
@@ -20,12 +20,12 @@ A single command, with a `$` prompt by default.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/snippet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/snippet.css">
 <!-- behavior layer: wires up the copy button (minimal set) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/snippet.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/snippet.js" defer></script>
 
 <span class="jl-snippet">
   <span class="jl-snippet__prompt">$</span>

@@ -78,7 +78,7 @@ Per-component metadata, fetched by [`jlds add`/`jlds update`](/cli/add):
 | `dependencies` / `devDependencies` | npm packages `jlds add` installs automatically |
 | `files.shared` | Files inlined into framework files at install time (see below) |
 | `files.react` / `files.vue` | Files copied as-is into the user's project |
-| `registryDependencies` | Other components this one depends on (reserved, not yet used by the CLI) |
+| `registryDependencies` | Other components this one depends on. `jlds add` installs them automatically |
 
 ## css/&lt;name&gt;.css
 

@@ -6,7 +6,7 @@ timestamp, description, and arbitrary trailing content. Give a dot a `tone` for 
 `plain` for a small compact dot. Display-only, so plain HTML needs no JavaScript.
 
 ```bash
-jlds add timeline
+npx @jarooda/jlds add timeline
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ jlds add timeline
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/timeline.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/timeline.css">
 
 <ol class="jl-timeline">
   <li class="jl-timeline__item">

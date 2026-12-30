@@ -5,7 +5,7 @@ count badges. The React/Vue component is the **tab strip only** (controlled); yo
 active panel yourself. In plain HTML, the behavior layer also toggles panels via `aria-controls`.
 
 ```bash
-jlds add tabs
+npx @jarooda/jlds add tabs
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add tabs
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/tabs.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/tabs.css">
 <!-- behavior layer: tab selection + panel toggling + arrow keys -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/tabs.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/tabs.js" defer></script>
 
 <div class="jl-tabs jl-tabs--line" role="tablist">
   <button type="button" role="tab" class="jl-tab" aria-selected="true" aria-controls="p-overview">Overview</button>

@@ -1,11 +1,11 @@
-# RadioGroup
+# Radio Group
 
 A single-choice control rendered from an options array. Options can be plain strings or objects
 with a label, description, and per-option disabled flag. Stacks vertically by default or inline
 with `direction="row"`.
 
 ```bash
-jlds add radio-group
+npx @jarooda/jlds add radio-group
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add radio-group
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/radio-group.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/radio-group.css">
 
 <div class="jl-radiogroup" role="radiogroup">
   <label class="jl-radio">

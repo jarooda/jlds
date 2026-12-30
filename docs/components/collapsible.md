@@ -5,7 +5,7 @@ only need one panel. The region animates open with a `grid-template-rows` transi
 heights). `ghost` (bare) or `bordered` (wrapped in a card), with the chevron at the `start` or `end`.
 
 ```bash
-jlds add collapsible
+npx @jarooda/jlds add collapsible
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add collapsible
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/collapsible.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/collapsible.css">
 <!-- behavior layer: open/close on click -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/collapsible.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/collapsible.js" defer></script>
 
 <div class="jl-collapsible jl-collapsible--ghost" data-open="true">
   <button type="button" class="jl-collapsible__trigger" data-chevron="end" aria-expanded="true" aria-controls="c1">
