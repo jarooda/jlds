@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { watch, onMounted, onBeforeUnmount } from "vue";
+import { useFocusTrap } from "../anchored-popup";
 
 const props = withDefaults(
   defineProps<{
@@ -15,6 +16,9 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{ close: []; "update:open": [open: boolean] }>();
+
+// The overlay prevents mousedown: the press would take focus from where closing returns it.
+const panel = useFocusTrap(() => props.open);
 
 function close() {
   emit("close");
@@ -34,8 +38,8 @@ onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <div v-if="open" class="jl-dialog__overlay" :data-mobile="mobile" @mousedown.self="close">
-    <div :class="['jl-dialog', `jl-dialog--${size}`]" role="dialog" aria-modal="true">
+  <div v-if="open" class="jl-dialog__overlay" :data-mobile="mobile" @mousedown.self.prevent="close">
+    <div ref="panel" :class="['jl-dialog', `jl-dialog--${size}`]" role="dialog" aria-modal="true" tabindex="-1">
       <div v-if="title || showClose" class="jl-dialog__header">
         <div class="jl-dialog__header-text">
           <div v-if="title" class="jl-dialog__title">{{ title }}</div>
