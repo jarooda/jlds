@@ -44,6 +44,19 @@
   }
   function fmt(d) { return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
 
+  /* The day a key moves to from `day`, or null. */
+  function keyTarget(key, day, weekStart) {
+    var y = day.getFullYear(), m = day.getMonth(), d = day.getDate();
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+    if (step) return new Date(y, m, d + step);
+    var column = (day.getDay() - weekStart + 7) % 7;
+    if (key === "Home") return new Date(y, m, d - column);
+    if (key === "End") return new Date(y, m, d + 6 - column);
+    var months = { PageUp: -1, PageDown: 1 }[key];
+    // Jan 31 goes to the last day of February.
+    return months ? new Date(y, m + months, Math.min(d, new Date(y, m + months + 1, 0).getDate())) : null;
+  }
+
   /* Render the grid of a .jl-cal into `cal`, using internal state. onPick(value) fires on select.
    * Returns a function that goes back to data-value, dropping a half-picked range. */
   function mountCal(cal, onPick) {
@@ -51,6 +64,7 @@
     var weekStart = parseInt(cal.getAttribute("data-week-start") || "0", 10) || 0;
     var draft = null; // the first day of a range, until the second is picked
     var view;
+    var cursor = null; // the day the arrow keys moved to
     var today = startOfDay(new Date());
 
     function render() {
@@ -68,6 +82,9 @@
       var cur = new Date(first);
       cur.setDate(1 - lead);
 
+      // Tab stops at one day; the arrow keys move from there.
+      var month = toISO(view).slice(0, 8);
+      var stop = [cursor, start, toISO(today)].filter(function (iso) { return iso && iso.indexOf(month) === 0; })[0] || month + "01";
       var title = words.months[view.getMonth()] + " " + view.getFullYear();
       var html = '<div class="jl-cal__header">' +
         '<button type="button" class="jl-cal__nav" data-nav="-1" aria-label="' + words.previousMonth + '">' + CHEV_L + "</button>" +
@@ -81,7 +98,7 @@
         var selected = iso === start || iso === end;
         var inRange = spans && iso > start && iso < end;
         var outside = d.getMonth() !== view.getMonth();
-        html += '<button type="button" class="jl-cal__day" role="gridcell" data-iso="' + iso + '"' +
+        html += '<button type="button" class="jl-cal__day" role="gridcell" tabindex="' + (iso === stop ? 0 : -1) + '" data-iso="' + iso + '"' +
           ' aria-label="' + d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + '"' +
           (outside ? ' data-outside="true"' : "") +
           (sameDay(d, today) ? ' data-today="true"' : "") +
@@ -104,6 +121,7 @@
     cal.addEventListener("click", function (e) {
       var nav = e.target.closest(".jl-cal__nav");
       if (nav) {
+        cursor = null;
         view = new Date(view.getFullYear(), view.getMonth() + parseInt(nav.getAttribute("data-nav"), 10), 1);
         render();
         return;
@@ -111,6 +129,7 @@
       var day = e.target.closest(".jl-cal__day");
       if (day) {
         var value = day.getAttribute("data-iso");
+        cursor = value;
         if (cal.hasAttribute("data-range")) {
           if (!draft) {
             draft = value;
@@ -127,10 +146,21 @@
       }
     });
 
+    cal.addEventListener("keydown", function (e) {
+      var day = e.target.closest(".jl-cal__day");
+      var to = day && !e.ctrlKey && !e.metaKey && !e.altKey && keyTarget(e.key, parseISO(day.getAttribute("data-iso")), weekStart);
+      if (!to) return;
+      e.preventDefault();
+      cursor = toISO(to);
+      view = new Date(to.getFullYear(), to.getMonth(), 1);
+      render();
+      cal.querySelector('[data-iso="' + cursor + '"]').focus();
+    });
+
     function reset() {
       var shown = parseISO((cal.getAttribute("data-value") || "").split("/")[0]) || new Date();
       view = new Date(shown.getFullYear(), shown.getMonth(), 1);
-      draft = null;
+      draft = cursor = null;
       render();
     }
     reset();
@@ -270,9 +300,7 @@
       cal.hidden = !!(u && u.isMobile && u.isMobile());
       if (cal.hidden) wheels = mountWheels(pop, cal.getAttribute("data-value"), cal.hasAttribute("data-range"), u.labels(dp, LABELS), commit);
       // It is now at the end of <body>, out of reach of Tab, so focus moves into it.
-      var first = [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day"]
-        .map(function (s) { return pop.querySelector(cal.hidden ? ".jl-wheels__col" : s); })
-        .filter(Boolean)[0];
+      var first = pop.querySelector(cal.hidden ? ".jl-wheels__col" : '.jl-cal__day[tabindex="0"]');
       if (first) first.focus({ preventScroll: true });
       var offOutside = u && u.onClickOutside ? u.onClickOutside([dp, pop], close) : function () {};
       var offEsc = u && u.onEscape ? u.onEscape(close) : function () {};

@@ -181,8 +181,11 @@ place of `done` when the date can't be picked.
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open the calendar and move to the chosen day, or today. On a day, select it |
-| <kbd>Tab</kbd> | Move through the month buttons and days, or the wheels |
-| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Turn the focused wheel |
+| <kbd>Tab</kbd> | Move between the month buttons and the days, or between the wheels |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | On a day, move by a day or a week. Disabled days are skipped |
+| <kbd>Home</kbd> <kbd>End</kbd> | On a day, go to the start or end of the week |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> | On a day, go to the previous or next month |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> | On a wheel, turn it |
 | <kbd>Esc</kbd> | Close the calendar and go back to the trigger |
 
 ## Props

@@ -95,7 +95,7 @@ function App() {
         <Input id="not-pass" type="email" revealable />
       </form>
       <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
-      <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
+      <div id="range"><DatePicker range disabledDate={(d) => d.getDate() === 12} format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
       <div id="wheels"><DatePicker labels={{ day: "Hari" }} defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
       <div id="time"><TimePicker hour12 defaultValue="09:30" max="17:30" minuteStep={15} onChange={(t) => log.push(t)} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
@@ -173,6 +173,23 @@ check(
   "DatePicker range reports once, in order, then closes and highlights the span",
   [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
   [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
+);
+const at = () => document.activeElement!.getAttribute("aria-label")!;
+const keyed: string[] = [];
+for (const k of ["ArrowRight", "ArrowRight", "ArrowDown", "Home", "End", "PageDown"]) {
+  key(document.activeElement!, k);
+  await wait();
+  keyed.push(at());
+}
+const from = new Date(new Date().getFullYear(), new Date().getMonth(), 10);
+const shift = (by: number) => new Date(from.getFullYear(), from.getMonth(), from.getDate() + by);
+const sunday = 10 - shift(10).getDay();
+const saturday = shift(sunday + 6);
+const last = new Date(saturday.getFullYear(), saturday.getMonth() + 1, saturday.getDate());
+check(
+  "Calendar moves with the keys, skips disabled days, and has one Tab stop",
+  [keyed, document.querySelectorAll('.jl-datepicker__pop .jl-cal__day[tabindex="0"]').length],
+  [[shift(1), shift(3), shift(10), shift(sunday), saturday, last].map((d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })), 1]
 );
 const movedIn = $<HTMLElement>(".jl-datepicker__pop").contains(document.activeElement);
 key(document.body, "Escape");

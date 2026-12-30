@@ -79,6 +79,19 @@ function buildWeeks(viewMonth: Date, weekStartsOn: number) {
   return weeks;
 }
 
+/* Where a key moves from `day`, and which way to look on if that day is disabled. */
+function keyTarget(key: string, day: Date, weekStartsOn: number): [Date, number] | null {
+  const [y, m, d] = [day.getFullYear(), day.getMonth(), day.getDate()];
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+  if (step) return [new Date(y, m, d + step), step];
+  const column = (day.getDay() - weekStartsOn + 7) % 7;
+  if (key === "Home") return [new Date(y, m, d - column), 1];
+  if (key === "End") return [new Date(y, m, d + 6 - column), -1];
+  const months = { PageUp: -1, PageDown: 1 }[key];
+  // Jan 31 goes to the last day of February.
+  return months ? [new Date(y, m + months, Math.min(d, new Date(y, m + months + 1, 0).getDate())), -months] : null;
+}
+
 export interface CalendarProps<R extends boolean = false> extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /** Pick a start and an end day. `value` and `onChange` then use `{ start, end }`. */
   range?: R;
@@ -133,7 +146,13 @@ export function Calendar<R extends boolean = false>({
       ? new Date(toDate(monthProp)!.getFullYear(), toDate(monthProp)!.getMonth(), 1)
       : innerView;
 
+  // The day the arrow keys moved to.
+  const [cursor, setCursor] = React.useState<Date | null>(null);
+  const gridRef = React.useRef<HTMLDivElement>(null);
+  const moved = React.useRef(false);
+
   const setView = (next: Date) => {
+    setCursor(null);
     if (monthProp === undefined) setInnerView(next);
     if (onMonthChange) onMonthChange(next);
   };
@@ -152,6 +171,7 @@ export function Calendar<R extends boolean = false>({
 
   const pick = (d: Date) => {
     if (isDisabled(d)) return;
+    setCursor(d);
     if (range && !draft) return setDraft(d);
     const next = draft ? (d < draft ? { start: d, end: draft } : { start: draft, end: d }) : d;
     setDraft(null);
@@ -159,7 +179,31 @@ export function Calendar<R extends boolean = false>({
     if (onChange) onChange(next as PickerValue<R>);
   };
 
-  const weeks = buildWeeks(view, weekStartsOn);
+  const days = buildWeeks(view, weekStartsOn).flat();
+  const inView = (d: Date | null) => !!d && d.getMonth() === view.getMonth() && d.getFullYear() === view.getFullYear();
+  // Tab stops at one day; the arrow keys move from there.
+  const stop =
+    days.find((d) => sameDay(d, cursor)) ??
+    [start, today].find((d) => inView(d) && !isDisabled(d!)) ??
+    days.find((d) => inView(d) && !isDisabled(d)) ??
+    null;
+
+  const onDayKey = (e: React.KeyboardEvent, from: Date) => {
+    const target = !e.ctrlKey && !e.metaKey && !e.altKey && keyTarget(e.key, from, weekStartsOn);
+    if (!target) return;
+    e.preventDefault();
+    let [day] = target;
+    for (let i = 0; i < 366 && isDisabled(day); i++) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + target[1]);
+    if (isDisabled(day)) return;
+    if (!inView(day)) setView(new Date(day.getFullYear(), day.getMonth(), 1));
+    setCursor(day);
+    moved.current = true;
+  };
+  React.useEffect(() => {
+    if (moved.current) gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+    moved.current = false;
+  }, [cursor]);
+
   const orderedDays = words.weekdays.slice(weekStartsOn).concat(words.weekdays.slice(0, weekStartsOn));
 
   const title = `${words.months[view.getMonth()]} ${view.getFullYear()}`;
@@ -171,9 +215,9 @@ export function Calendar<R extends boolean = false>({
         <div className="jl-cal__title" aria-live="polite">{title}</div>
         <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, 1))} aria-label={words.nextMonth}>{ChevR}</button>
       </div>
-      <div className="jl-cal__grid" role="grid" aria-label={title}>
+      <div ref={gridRef} className="jl-cal__grid" role="grid" aria-label={title}>
         {orderedDays.map((w, i) => <div className="jl-cal__weekday" key={i} role="columnheader">{w}</div>)}
-        {weeks.flat().map((d, i) => {
+        {days.map((d, i) => {
           const outside = d.getMonth() !== view.getMonth();
           const isSel = sameDay(d, start) || sameDay(d, end);
           const inRange = !!start && !!end && d > start && d < end;
@@ -186,6 +230,7 @@ export function Calendar<R extends boolean = false>({
               key={i}
               className="jl-cal__day"
               role="gridcell"
+              tabIndex={sameDay(d, stop) ? 0 : -1}
               disabled={disabled}
               data-outside={outside || undefined}
               data-today={isToday || undefined}
@@ -196,6 +241,7 @@ export function Calendar<R extends boolean = false>({
               aria-selected={isSel || inRange || undefined}
               aria-label={d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
               onClick={() => pick(d)}
+              onKeyDown={(e) => onDayKey(e, d)}
             >
               {d.getDate()}
             </button>
@@ -349,7 +395,7 @@ export function DatePicker<R extends boolean = false>({
   // The popup is rendered at the end of <body>, out of reach of Tab, so focus moves into it.
   React.useEffect(() => {
     if (!open) return;
-    [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day:not([data-outside])", "button"]
+    [".jl-wheels__col", '.jl-cal__day[tabindex="0"]', "button"]
       .map((selector) => popupRef.current?.querySelector<HTMLElement>(`${selector}:not(:disabled)`))
       .find(Boolean)
       ?.focus({ preventScroll: true });
