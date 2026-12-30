@@ -38,7 +38,8 @@
       return ((v - min) / (max - min)) * 100;
     }
     function round(v) {
-      return Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+      var snapped = Math.round((v - min) / step) * step + min;
+      return Math.min(max, Math.max(min, Number(snapped.toFixed(10)))); // 0.30000000000000004 → 0.3
     }
 
     function render() {
@@ -90,9 +91,11 @@
       function up() {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
       }
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     }
 
     track.addEventListener("pointerdown", function (e) {

@@ -32,8 +32,8 @@
       return total ? (size / total) * 100 : 0;
     }
     function setPair(a, b, sa, sb) {
-      a.style.flex = "0 0 " + sa + "%";
-      b.style.flex = "0 0 " + sb + "%";
+      a.style.flex = "0 1 " + sa + "%"; // can shrink, to leave room for the handles
+      b.style.flex = "0 1 " + sb + "%";
       root.dispatchEvent(
         new CustomEvent("jl-resizable:resize", {
           detail: { sizes: panels().map(pct) },

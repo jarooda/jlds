@@ -26,7 +26,7 @@ const ShellCtx = React.createContext<{
   setOpen: (open: boolean) => void;
 }>({ mobile: false, open: false, setOpen: () => {} });
 
-function MenuButton({ className = "", children, ...rest }: AppShellMenuButtonProps) {
+function MenuButton({ onClick, className = "", children, ...rest }: AppShellMenuButtonProps) {
   const { open, setOpen } = React.useContext(ShellCtx);
   return (
     <button
@@ -34,7 +34,10 @@ function MenuButton({ className = "", children, ...rest }: AppShellMenuButtonPro
       className={["jl-appshell__menubtn", className].filter(Boolean).join(" ")}
       aria-label={open ? "Close navigation" : "Open navigation"}
       aria-expanded={open}
-      onClick={() => setOpen(!open)}
+      onClick={(e) => {
+        onClick?.(e);
+        setOpen(!open);
+      }}
       {...rest}
     >
       {children || (
@@ -73,18 +76,24 @@ function AppShellRoot({
     [isControlled, onMobileOpenChange]
   );
 
+  // Read through a ref, so an inline `onMobileOpenChange` doesn't re-run the effect below.
+  const latest = React.useRef({ open, setOpen });
+  React.useEffect(() => {
+    latest.current = { open, setOpen };
+  });
+
   React.useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return;
     const mql = window.matchMedia(`(max-width: ${mobileBreakpoint}px)`);
     // Sync mobile mode and close the drawer whenever we leave mobile.
     const apply = () => {
       setMobile(mql.matches);
-      if (!mql.matches) setOpen(false);
+      if (!mql.matches && latest.current.open) latest.current.setOpen(false);
     };
     apply();
     mql.addEventListener("change", apply);
     return () => mql.removeEventListener("change", apply);
-  }, [mobileBreakpoint, setOpen]);
+  }, [mobileBreakpoint]);
 
   const ctx = React.useMemo(() => ({ mobile, open, setOpen }), [mobile, open, setOpen]);
 

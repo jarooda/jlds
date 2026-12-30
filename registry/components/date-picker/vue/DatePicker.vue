@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import Calendar from "./Calendar.vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
@@ -39,7 +39,9 @@ const emit = defineEmits<{
   (e: "change", date: Date): void;
 }>();
 
-const toDate = (v: DateInput): Date | null => (v == null ? null : v instanceof Date ? v : new Date(v));
+// `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
+const toDate = (v: DateInput): Date | null =>
+  v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
 const defaultFormat = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 const sel = computed(() => toDate(props.modelValue));
@@ -47,35 +49,14 @@ const open = ref(false);
 
 // The calendar is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
 // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-const { anchorRef, popupRef, contains } = useAnchoredPopup({
+const { anchorRef, popupRef } = useAnchoredPopup({
   open,
   align: props.align === "end" ? "end" : "start",
   gap: 8,
+  onDismiss: () => (open.value = false),
 });
 
 const label = computed(() => (sel.value ? (props.format || defaultFormat)(sel.value) : props.placeholder));
-
-function onDown(e: MouseEvent) {
-  // `contains` covers the teleported calendar as well as the trigger.
-  if (!contains(e.target as Node)) open.value = false;
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === "Escape") open.value = false;
-}
-function teardown() {
-  document.removeEventListener("mousedown", onDown);
-  document.removeEventListener("keydown", onKey);
-}
-
-watch(open, (o) => {
-  if (o) {
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-  } else {
-    teardown();
-  }
-});
-onBeforeUnmount(teardown);
 
 function handle(d: Date) {
   emit("update:modelValue", d);

@@ -23,7 +23,9 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const sameDay = (a: Date | null, b: Date | null) =>
   !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
-const toDate = (v: DateInput): Date | null => (v == null ? null : v instanceof Date ? v : new Date(v));
+/* `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local. */
+const toDate = (v: DateInput): Date | null =>
+  v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
 
 function defaultFormat(d: Date) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -193,28 +195,12 @@ export function DatePicker({
 
   // The calendar is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
   // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
     open,
     align: align === "end" ? "end" : "start",
     gap: 8,
+    onDismiss: () => setOpen(false),
   });
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      // `contains` covers the portaled calendar as well as the trigger.
-      if (!contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, contains]);
 
   const handle = (d: Date) => {
     if (value === undefined) setInnerVal(d);

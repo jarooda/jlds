@@ -42,7 +42,9 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 const sameDay = (a: Date | null, b: Date | null) =>
   !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
-const toDate = (v: DateInput): Date | null => (v == null ? null : v instanceof Date ? v : new Date(v));
+// `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
+const toDate = (v: DateInput): Date | null =>
+  v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
 
 const sel = computed(() => toDate(props.modelValue));
 

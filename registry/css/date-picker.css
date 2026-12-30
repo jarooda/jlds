@@ -66,7 +66,8 @@
 .jl-datepicker__value[data-placeholder="true"] { color: var(--text-tertiary); }
 
 .jl-datepicker__pop {
-  position: absolute; top: 100%; left: 0; z-index: 70; margin-top: var(--space-2);
+  position: absolute; top: 100%; left: 0; margin-top: var(--space-2);
+  z-index: 130; /* above Dialog 100, Drawer 110, CommandPalette 120; below Toast 200 */
   background: var(--surface-overlay); border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xl); box-shadow: var(--elevation-popover);
   padding: var(--space-4); transform-origin: top left;

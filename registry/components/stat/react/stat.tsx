@@ -126,7 +126,7 @@ Stat.displayName = "Stat";
 
 const StatGroup: React.FC<StatGroupProps> = ({ columns, className = "", style, children, ...props }) => {
   const gridStyle: React.CSSProperties = columns
-    ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, ...style }
+    ? ({ "--_cols": `repeat(${columns}, minmax(0, 1fr))`, ...style } as React.CSSProperties)
     : (style ?? {});
   return (
     <div

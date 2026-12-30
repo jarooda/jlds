@@ -49,8 +49,10 @@
 .jl-acc-item[data-open="true"] .jl-acc-trigger__chevron { transform: rotate(180deg); }
 
 .jl-acc-region { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--duration-base) var(--ease-emphasized); }
-.jl-acc-item[data-open="true"] .jl-acc-region { grid-template-rows: 1fr; }
-.jl-acc-content { overflow: hidden; }
+.jl-acc-item[data-open="true"] > .jl-acc-region { grid-template-rows: 1fr; }
+.jl-acc-content { overflow: hidden; transition: visibility var(--duration-base); }
+/* Keeps the closed content out of the tab order. */
+.jl-acc-item:not([data-open="true"]) > .jl-acc-region > .jl-acc-content { visibility: hidden; }
 .jl-acc-content__inner {
   padding: 0 var(--space-5) var(--space-5);
   font-size: var(--text-base);
@@ -59,5 +61,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jl-acc-region, .jl-acc-trigger__chevron { transition: none; }
+  .jl-acc-region, .jl-acc-content, .jl-acc-trigger__chevron { transition: none; }
 }

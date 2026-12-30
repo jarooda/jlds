@@ -1,0 +1,131 @@
+import "../../check.js";
+import "../../../registry/css/index.css";
+import { createApp, defineComponent, Fragment, h, ref } from "vue";
+import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
+import { Button } from "../../../registry/components/button/vue";
+import { Combobox } from "../../../registry/components/combobox/vue";
+import { Dialog } from "../../../registry/components/dialog/vue";
+import { FileUpload } from "../../../registry/components/file-upload/vue";
+import { Input } from "../../../registry/components/input/vue";
+import { Popover } from "../../../registry/components/popover/vue";
+import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
+import { ScrollArea } from "../../../registry/components/scroll-area/vue";
+import { SidebarItem, Sidebar } from "../../../registry/components/sidebar/vue";
+import { Toaster, toast } from "../../../registry/components/toast/vue";
+import { TreeView } from "../../../registry/components/tree-view/vue";
+
+declare const check: (name: string, got: unknown, want: unknown) => void;
+declare const key: (el: Element, name: string) => void;
+declare const wait: (ms?: number) => Promise<void>;
+
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+const press = (el: Element) => {
+  el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  (el as HTMLElement).click();
+};
+const log: string[] = [];
+const variant = ref<"primary" | "danger">("primary");
+const open = ref(true);
+const value = ref("carrot");
+const panels = ref(3);
+const label = ref("first");
+const fruit = [
+  { value: "apple", label: "apple", group: "Fruit" },
+  { value: "carrot", label: "carrot", group: "Veg" },
+  { value: "banana", label: "banana", group: "Fruit" },
+];
+
+const App = defineComponent(() => () => [
+  h(Button, { id: "button", variant: variant.value }, () => "Save"),
+  h("div", { id: "input" }, h(Input, { id: "email", class: "mine", "aria-label": label.value, onClick: () => log.push("click") })),
+  h("div", { id: "combobox" }, h(Combobox, {
+    options: fruit,
+    modelValue: value.value,
+    "onUpdate:modelValue": (v: unknown) => { log.push("combobox " + v); value.value = v as string; },
+  })),
+  h("div", { id: "popover" }, h(Popover, null, {
+    trigger: () => h("button", "Filter"),
+    default: () => h("div", { id: "inner" }, h(Combobox, { options: ["A", "B"], "onUpdate:modelValue": (v: unknown) => log.push("nested " + v) })),
+  })),
+  h("div", { id: "avatars" }, h(AvatarGroup, { max: 2 }, () => h(Fragment, [1, 2, 3, 4].map((i) => h(Avatar, { key: i, name: "N " + i }))))),
+  h("div", { id: "scroll" }, h(ScrollArea, { maxHeight: 80 }, () => h("div", { style: "height: 300px" }))),
+  h("div", { id: "upload" }, h(FileUpload, { multiple: true, accept: ".png" })),
+  h("div", { id: "tree" }, h(TreeView, { defaultSelected: "b1", items: [{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }] })),
+  h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
+  h(Sidebar, null, () => h(SidebarItem, { id: "side", label: "Off", disabled: true, onClick: () => log.push("sidebar") })),
+  h(Dialog, { open: open.value, title: "Hi", onClose: () => (open.value = false) }, () => "x"),
+  h(Toaster),
+]);
+createApp(App).mount("#root");
+await wait(100);
+
+key(document.body, "Escape");
+await wait();
+check("a dialog that starts open closes on Escape", open.value, false);
+
+variant.value = "danger";
+label.value = "second";
+await wait();
+check("Button follows its variant", $("#button").classList.contains("jl-btn--danger"), true);
+$("#email").click();
+check("Input puts attributes on the input once", [document.querySelectorAll("#email").length, $("#email").tagName, log.splice(0)], [1, "INPUT", ["click"]]);
+check("Input keeps class on the wrapper", !!$("#input > .jl-input-wrap.mine"), true);
+check("Input attributes stay reactive", $("#email").getAttribute("aria-label"), "second");
+
+const input = $<HTMLInputElement>("#combobox input");
+key(input, "Enter");
+check("Enter on a closed combobox keeps the value", log.splice(0), []);
+key(input, "ArrowDown");
+await wait();
+key(input, "ArrowDown");
+await wait();
+const options = [...document.querySelectorAll<HTMLElement>(".jl-combobox__opt")];
+check("arrow keys follow the drawn order", options.findIndex((o) => o.dataset.active === "true"), 1);
+key(input, "Enter");
+await wait();
+check("Enter picks the highlighted option", log.splice(0), ["combobox banana"]);
+
+press($("#popover button"));
+await wait();
+press($("#inner .jl-combobox__control"));
+await wait();
+press(document.querySelectorAll(".jl-combobox__opt")[1]!);
+await wait();
+check("choosing in a nested popup keeps the popover open", [log.splice(0), !!$("#inner")], [["nested B"], true]);
+key(document.body, "Escape");
+await wait();
+check("Escape closes the popover", !!$("#inner"), false);
+
+check("AvatarGroup counts a v-for", document.querySelectorAll("#avatars .jl-avatar").length, 2);
+check("ScrollArea takes a number", $("#scroll").offsetHeight, 80);
+
+for (const name of ["a.png", "b.png", "c.exe"]) {
+  const data = new DataTransfer();
+  data.items.add(new File(["x"], name));
+  $("#upload .jl-upload__zone").dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+}
+await wait();
+check(
+  "upload appends and rejects by type",
+  [...document.querySelectorAll<HTMLElement>("#upload li")].map((li) => li.dataset.status),
+  ["done", "done", "error"]
+);
+
+check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.textContent), ["A"]);
+
+panels.value = 2;
+await wait();
+check(
+  "removing a panel removes its handle",
+  [document.querySelectorAll("#resizable .jl-resizable__panel").length, document.querySelectorAll("#resizable .jl-resizable__handle").length],
+  [2, 1]
+);
+
+$("#side").click();
+check("a disabled sidebar item does nothing", log.splice(0), []);
+
+toast.promise(Promise.resolve(1), { loading: "Loading", success: "Saved" });
+await wait(100);
+check("a promise toast resolves", $(".jl-toast").textContent!.includes("Saved"), true);
+await wait(5000);
+check("and then goes away", document.querySelectorAll(".jl-toast").length, 0);

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useAttrs, type StyleValue } from "vue";
+
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
+// `class` and `style` go on the wrapper, the rest on the control. Called from the template
+// because attrs aren't reactive in a computed.
+const controlAttrs = () => ({ ...attrs, class: undefined, style: undefined });
 
 type SelectLeafOption = string | { value: string; label: string; disabled?: boolean };
 type SelectOption = SelectLeafOption | { label: string; options: SelectLeafOption[] };
@@ -45,14 +51,14 @@ function onChange(event: Event) {
 </script>
 
 <template>
-  <span class="jl-select-wrap">
+  <span class="jl-select-wrap" :class="$attrs.class" :style="$attrs.style as StyleValue">
     <select
       class="jl-select"
       :class="`jl-select--${props.size}`"
       :data-placeholder="isPlaceholder || undefined"
       :value="props.modelValue"
       :disabled="props.disabled"
-      v-bind="$attrs"
+      v-bind="controlAttrs()"
       @change="onChange"
     >
       <option v-if="props.placeholder" value="" disabled>{{ props.placeholder }}</option>

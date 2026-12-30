@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Regression checks for the plain JS behaviors. Open this file in a browser. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>running</title>
+    <link rel="stylesheet" href="../../registry/css/all.css" />
+  </head>
+  <body>
+    <div id="results"></div>
+
+    <button data-dialog-trigger data-dialog-target="#dialog">Open</button>
+    <div class="jl-dialog__overlay" id="dialog" hidden>
+      <div class="jl-dialog">
+        <div class="jl-popover" id="popover">
+          <button type="button">Filter</button>
+          <div class="jl-popover__pop" hidden>
+            <div class="jl-combobox" id="combobox">
+              <div class="jl-combobox__control"><input class="jl-combobox__input" /></div>
+              <div class="jl-combobox__pop" role="listbox" hidden>
+                <div class="jl-combobox__opt" role="option" data-value="a">A</div>
+                <div class="jl-combobox__opt" role="option" data-value="b">B</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="jl-chart" id="chart" style="width: 500px"
+      data-series='[{"name":"<img src=x onerror=window.hacked=1>","data":[0.1,-0.2]},{"name":"B","data":[0.3]}]'></div>
+
+    <div style="width: 600px">
+      <div class="jl-carousel" id="carousel" data-per-view="3">
+        <div class="jl-carousel__track"><div>1</div><div>2</div><div>3</div><div>4</div></div>
+      </div>
+    </div>
+
+    <div class="jl-upload" id="upload">
+      <div class="jl-upload__zone"><input type="file" accept=".png" multiple hidden /></div>
+    </div>
+
+    <div class="jl-rtable" id="rtable" style="width: 300px">
+      <table class="jl-rtable__table">
+        <thead><tr><th>Name</th><th>Action</th></tr></thead>
+        <tbody><tr><td>x</td><td><button id="rowbtn">Edit</button></td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="jl-slider" id="slider" data-min="0" data-max="1" data-step="0.1">
+      <div class="jl-slider__track">
+        <div class="jl-slider__fill"></div>
+        <div class="jl-slider__thumb" tabindex="0" data-value="0.2"></div>
+      </div>
+      <span class="jl-slider__value"></span>
+    </div>
+
+    <div class="jl-number" id="number" data-min="1">
+      <button class="jl-number__btn--dec">-</button><input class="jl-number__input" /><button class="jl-number__btn--inc">+</button>
+    </div>
+
+    <ul class="jl-tree" id="tree" role="tree">
+      <li class="jl-tree__li">
+        <div class="jl-tree__row" role="treeitem" id="parent">A</div>
+        <ul class="jl-tree__group"><li class="jl-tree__li"><div class="jl-tree__row" role="treeitem" tabindex="0" data-selected="true">A1</div></li></ul>
+      </li>
+    </ul>
+
+    <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
+
+    <script src="../check.js"></script>
+    <script>
+      document.getElementById("rowbtn").addEventListener("click", function () { window.rowClicked = true; });
+    </script>
+    <script src="../../registry/js/all.js"></script>
+    <script>
+      window.addEventListener("load", async function () {
+        const $ = (s, root) => (root || document).querySelector(s);
+        const press = (el) => el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+
+        // Popups inside a dialog
+        const dialog = $("#dialog"), pop = $("#popover .jl-popover__pop"), list = $("#combobox .jl-combobox__pop");
+        const input = $("#combobox input"), combobox = $("#combobox");
+        $("[data-dialog-trigger]").click();
+        $("#popover button").click();
+        $(".jl-combobox__control", combobox).click();
+        list.getAnimations().forEach((a) => a.finish()); // the sheet slides in on a small window
+        const box = list.getBoundingClientRect();
+        check("combobox list is on top of the dialog", list.contains(document.elementFromPoint(box.x + 9, box.y + 9)), true);
+        press(list.children[1]);
+        list.children[1].click();
+        check("choosing in a nested popup keeps the popover open", [combobox.dataset.value, pop.hidden], ["b", false]);
+        key(input, "Enter");
+        check("Enter on a closed combobox keeps the value", combobox.dataset.value, "b");
+        key(document.body, "Escape");
+        check("Escape closes the popover only", [pop.hidden, dialog.hidden], [true, false]);
+        key(document.body, "Escape");
+        check("Escape then closes the dialog", dialog.hidden, true);
+
+        // Chart
+        const chart = $("#chart"), r = chart.getBoundingClientRect();
+        chart.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: r.right - 9, clientY: r.y + 9 }));
+        await wait(100);
+        check("chart shows series names as text", [$(".jl-chart__tip img", chart), window.hacked === undefined], [null, true]);
+        check("chart tooltip skips a missing value", chart.querySelectorAll(".jl-chart__tip-row").length, 1);
+        const ticks = [...chart.querySelectorAll('.jl-chart__axis[text-anchor="end"]')].map((t) => t.textContent);
+        check("chart axis covers small and negative values", [ticks[0], ticks[3]], ["-0.2", "0.3"]);
+
+        // Carousel
+        const track = $("#carousel .jl-carousel__track");
+        track.style.scrollBehavior = "auto";
+        track.scrollLeft = 9999;
+        track.dispatchEvent(new Event("scroll"));
+        check("carousel marks the last dot at the end", $("#carousel .jl-carousel__dots").lastChild.getAttribute("aria-current"), "true");
+
+        // FileUpload
+        const drop = (name) => {
+          const data = new DataTransfer();
+          data.items.add(new File(["x"], name));
+          $("#upload .jl-upload__zone").dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+        };
+        ["a.png", "b.png", "c.exe"].forEach(drop);
+        check("upload appends and rejects by type", [...document.querySelectorAll("#upload li")].map((li) => li.dataset.status), ["done", "done", "error"]);
+
+        // The rest
+        const card = $("#rtable .jl-rtable__card button");
+        if (card) card.click();
+        check("buttons in table cards keep their listeners", window.rowClicked, true);
+        key($("#slider .jl-slider__thumb"), "ArrowRight");
+        check("slider has no float noise", $("#slider .jl-slider__value").textContent, "0.3");
+        $("#number .jl-number__btn--inc").click();
+        check("first step on an empty number is the minimum", $("#number input").value, "1");
+        check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
+        $("#date button").click();
+        check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");
+        key(document.body, "Escape");
+      });
+    </script>
+  </body>
+</html>

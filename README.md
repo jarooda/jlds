@@ -219,6 +219,18 @@ Want everything in one link? Use the bundle, which `@import`s `index.css` plus e
 
 ---
 
+## Checking component behavior
+
+Each `tests.html` runs a few regression checks on the components in `registry/` and lists the results.
+
+```bash
+# Plain JS: open demo/js/tests.html in a browser
+cd demo/react && pnpm vite -c tests/vite.config.js --open /tests.html
+cd demo/vue && npx vite -c tests/vite.config.js --open /tests.html
+```
+
+---
+
 ## Syncing a component after registry changes
 
 When you update a component in `registry/components/<name>/`, sync it to demo projects with:

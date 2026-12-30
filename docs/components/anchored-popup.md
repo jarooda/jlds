@@ -38,20 +38,11 @@ import { useAnchoredPopup, AnchoredPortal } from "@/components/ui/anchored-popup
 
 function Menu() {
   const [open, setOpen] = React.useState(false)
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLButtonElement, HTMLDivElement>({
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLButtonElement, HTMLDivElement>({
     open,
     matchWidth: true,
+    onDismiss: () => setOpen(false), // Escape or a press outside
   })
-
-  React.useEffect(() => {
-    if (!open) return
-    const onDoc = (e: MouseEvent) => {
-      // `contains` covers the portaled popup as well as the trigger
-      if (!contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener("mousedown", onDoc)
-    return () => document.removeEventListener("mousedown", onDoc)
-  }, [open, contains])
 
   return (
     <>
@@ -72,7 +63,11 @@ import { ref } from "vue"
 import { useAnchoredPopup } from "@/components/ui/anchored-popup"
 
 const open = ref(false)
-const { anchorRef, popupRef, contains } = useAnchoredPopup({ open, matchWidth: true })
+const { anchorRef, popupRef } = useAnchoredPopup({
+  open,
+  matchWidth: true,
+  onDismiss: () => (open.value = false), // Escape or a press outside
+})
 </script>
 
 <template>
@@ -104,6 +99,7 @@ handle.release()  // on close: clears positioning and puts the popup back where 
 | `matchWidth` | `boolean` | `false` | Size the popup to the anchor's width — for select-style listboxes |
 | `sheetBreakpoint` | `number` | `600` | Viewport width at or below which the component's CSS docks the popup as a bottom sheet and the positioner steps aside. `0` disables — for popups with no sheet promotion, like Tooltip and the Toolbar menu |
 | `retainOnClose` | `boolean` | `false` | Keep the last position when the popup closes instead of clearing it. For popups that stay mounted and fade out (Tooltip) — clearing would make them jump |
+| `onDismiss` | `() => void` | — | Called on Escape and on a press outside the popup. Escape reaches the topmost popup only, so it doesn't also close a Dialog around it. React and Vue only; with the HTML API use `JLDS.util.onEscape` and `onClickOutside` |
 
 ## Returns
 
@@ -112,7 +108,7 @@ handle.release()  // on close: clears positioning and puts the popup back where 
 | `anchorRef` | ref | Attach to the trigger the popup is positioned against |
 | `popupRef` | ref | Attach to the popup element itself |
 | `docked` | `boolean` (React) / `Ref<boolean>` (Vue) | True while the popup is docked as a bottom sheet |
-| `contains` | `(node) => boolean` | True when `node` is inside the anchor **or** the popup. The popup lives in `<body>`, so a plain `root.contains(e.target)` click-outside test would close on the popup's own clicks — use this instead |
+| `contains` | `(node) => boolean` | True when `node` is inside the anchor, the popup, or a popup opened from inside it. The popup lives in `<body>`, so a plain `root.contains(e.target)` click-outside test would close on the popup's own clicks — use this instead |
 | `update` | `() => void` | Recompute the position |
 
 The HTML `anchorPopup` returns `{ update, release }` instead; `release()` also restores the popup

@@ -32,7 +32,7 @@
 .jl-rtable__table td {
   color: var(--text-primary);
 }
-.jl-rtable--num {
+.jl-rtable__table .jl-rtable--num {
   text-align: right;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;

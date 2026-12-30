@@ -46,13 +46,18 @@ function ResizableRoot({
   ) as React.ReactElement<ResizablePanelProps>[];
   const mins = panels.map((p) => (p.props.minSize != null ? p.props.minSize : 8));
 
-  const [sizes, setSizes] = React.useState<number[]>(() => {
-    const explicit = panels.map((p) => (p.props.defaultSize != null ? p.props.defaultSize : null));
-    const given = explicit.filter((v): v is number => v != null).reduce((a, b) => a + b, 0);
+  const initialSizes = () => {
+    const explicit = panels.map((p) => p.props.defaultSize ?? null);
+    const given = explicit.reduce<number>((a, b) => a + (b ?? 0), 0);
     const missing = explicit.filter((v) => v == null).length;
-    const fill = missing > 0 ? (100 - given) / missing : 0;
-    return explicit.map((v) => (v != null ? v : fill));
-  });
+    const fill = given < 100 ? (100 - given) / missing : 100 / panels.length;
+    const all = explicit.map((v) => v ?? fill);
+    // Defaults that don't add up to 100 (a panel was added or removed) are scaled to fit.
+    const total = all.reduce((a, b) => a + b, 0);
+    return all.map((v) => (v / total) * 100);
+  };
+  const [sizes, setSizes] = React.useState<number[]>(initialSizes);
+  if (sizes.length !== panels.length) setSizes(initialSizes());
 
   const startDrag = (e: React.PointerEvent, i: number) => {
     e.preventDefault();
@@ -123,7 +128,7 @@ function ResizableRoot({
           <div
             key={`p-${i}`}
             className={["jl-resizable__panel", pcls].filter(Boolean).join(" ")}
-            style={{ flexBasis: `${sizes[i]}%`, flexGrow: 0, flexShrink: 0, ...pstyle }}
+            style={{ flexBasis: `${sizes[i]}%`, flexGrow: 0, flexShrink: 1, ...pstyle }}
           >
             {pchildren}
           </div>,

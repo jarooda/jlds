@@ -1,7 +1,7 @@
 .jl-menu { position: relative; display: inline-flex; }
 .jl-menu__pop {
   position: absolute;
-  z-index: 60;
+  z-index: 130; /* above Dialog 100, Drawer 110, CommandPalette 120; below Toast 200 */
   min-width: 200px;
   background: var(--surface-overlay);
   border: 1px solid var(--border-subtle);

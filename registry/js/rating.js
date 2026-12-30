@@ -35,7 +35,8 @@
       });
     }
     function valueAt(i, e) {
-      if (!half) return i + 1;
+      // detail 0 is a keyboard click, which has no pointer position.
+      if (!half || (e.type === "click" && e.detail === 0)) return i + 1;
       var r = btns[i].getBoundingClientRect();
       return e.clientX - r.left < r.width / 2 ? i + 0.5 : i + 1;
     }
@@ -45,7 +46,7 @@
       paint(v);
       if (valueEl) {
         var count = valueEl.querySelector(".jl-rating__count");
-        valueEl.textContent = v.toFixed(half ? 1 : 0);
+        valueEl.textContent = v.toFixed(half || v % 1 ? 1 : 0);
         if (count) valueEl.appendChild(count);
       }
       el.dispatchEvent(new CustomEvent("jl-rating:change", { detail: { value: v }, bubbles: true }));

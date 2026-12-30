@@ -79,9 +79,11 @@ export function Carousel({
     if (!t) return;
     const slideW = (t.clientWidth - gap * (columns - 1)) / columns + gap;
     const idx = Math.round(t.scrollLeft / slideW);
-    setActive(Math.min(pages - 1, Math.max(0, Math.round(idx / columns))));
+    const end = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+    // A part-filled last page stops short of its own offset, so the end counts as that page.
+    setActive(end ? pages - 1 : Math.min(pages - 1, Math.max(0, Math.round(idx / columns))));
     setAtStart(t.scrollLeft <= 2);
-    setAtEnd(t.scrollLeft + t.clientWidth >= t.scrollWidth - 2);
+    setAtEnd(end);
   }, [columns, gap, pages]);
 
   React.useEffect(() => {
@@ -91,8 +93,7 @@ export function Carousel({
   const goToPage = (p: number) => {
     const t = trackRef.current;
     if (!t) return;
-    const target = (t.scrollWidth / pages) * p;
-    t.scrollTo({ left: target, behavior: "smooth" });
+    t.scrollTo({ left: (t.clientWidth + gap) * p, behavior: "smooth" });
   };
   const step = (dir: number) => {
     const t = trackRef.current;
@@ -109,14 +110,19 @@ export function Carousel({
     suppressClick.current = false;
     drag.current = { x: e.clientX, scroll: t.scrollLeft, moved: false };
     t.classList.add("jl-carousel__track--dragging");
-    t.setPointerCapture?.(e.pointerId);
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     const t = trackRef.current;
     if (!t) return;
+    if (!e.buttons) return onPointerUp(); // released outside before the capture below
     const dx = e.clientX - drag.current.x;
-    if (Math.abs(dx) > 3) drag.current.moved = true;
+    if (!drag.current.moved) {
+      if (Math.abs(dx) <= 3) return;
+      drag.current.moved = true;
+      // Only once it is a drag: capturing on press would take the click from the slide.
+      t.setPointerCapture?.(e.pointerId);
+    }
     t.scrollLeft = drag.current.scroll - dx;
   };
   const onPointerUp = () => {

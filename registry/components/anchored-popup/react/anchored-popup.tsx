@@ -33,6 +33,9 @@ export interface UseAnchoredPopupOptions {
   /** Keep the last position when the popup closes instead of clearing it. For popups
    *  that stay mounted and fade out (tooltips) — clearing would make them jump. */
   retainOnClose?: boolean;
+  /** Called on Escape and on a press outside the popup and its anchor. Escape goes to the
+   *  topmost popup only, so it never also closes the popup or Dialog underneath. */
+  onDismiss?: () => void;
 }
 
 export interface AnchoredPopup<A extends HTMLElement = HTMLElement, P extends HTMLElement = HTMLElement> {
@@ -42,9 +45,9 @@ export interface AnchoredPopup<A extends HTMLElement = HTMLElement, P extends HT
   popupRef: React.RefObject<P | null>;
   /** True while the popup is docked as a bottom sheet (positioning is CSS-owned). */
   docked: boolean;
-  /** True when `node` is inside the anchor or the popup — the popup lives in <body>,
-   *  so a plain `root.contains(e.target)` click-outside test would close on its own
-   *  clicks. */
+  /** True when `node` is inside the anchor, the popup, or a popup opened from inside it —
+   *  popups live in <body>, so a plain `root.contains(e.target)` click-outside test
+   *  would close on their clicks. */
   contains: (node: Node | null) => boolean;
   /** Recompute the position — after the popup's contents change size, say. */
   update: () => void;
@@ -52,6 +55,12 @@ export interface AnchoredPopup<A extends HTMLElement = HTMLElement, P extends HT
 
 /** Distance kept between the popup and the viewport edges, in px. */
 const VIEWPORT_MARGIN = 8;
+
+/** Open popup → its anchor, to trace a popup back to the one it was opened from. */
+const anchors = new WeakMap<Element, HTMLElement>();
+
+/** Open popups in stacking order; tooltips are never dismissed. */
+const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])';
 
 /* useLayoutEffect warns when it runs during SSR; the popup is client-only anyway. */
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
@@ -134,6 +143,7 @@ export function useAnchoredPopup<A extends HTMLElement = HTMLElement, P extends 
   matchWidth = false,
   sheetBreakpoint = 600,
   retainOnClose = false,
+  onDismiss,
 }: UseAnchoredPopupOptions): AnchoredPopup<A, P> {
   const anchorRef = React.useRef<A | null>(null);
   const popupRef = React.useRef<P | null>(null);
@@ -160,6 +170,7 @@ export function useAnchoredPopup<A extends HTMLElement = HTMLElement, P extends 
     if (!open || !popup) return;
 
     popup.setAttribute("data-jl-anchored", "");
+    if (anchorRef.current) anchors.set(popup, anchorRef.current);
     update();
 
     // Capture-phase scroll so the popup follows a scrolling ancestor, not just the page.
@@ -179,11 +190,41 @@ export function useAnchoredPopup<A extends HTMLElement = HTMLElement, P extends 
     };
   }, [open, update, retainOnClose]);
 
-  const contains = React.useCallback(
-    (node: Node | null) =>
-      !!node && (!!anchorRef.current?.contains(node) || !!popupRef.current?.contains(node)),
-    []
-  );
+  const contains = React.useCallback((node: Node | null) => {
+    while (node) {
+      if (anchorRef.current?.contains(node) || popupRef.current?.contains(node)) return true;
+      const el = node instanceof Element ? node : node.parentElement;
+      const outer = el?.closest("[data-jl-anchored]");
+      node = (outer && anchors.get(outer)) || null;
+    }
+    return false;
+  }, []);
+
+  const dismissRef = React.useRef(onDismiss);
+  React.useEffect(() => {
+    dismissRef.current = onDismiss;
+  });
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!contains(e.target as Node)) dismissRef.current?.();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !dismissRef.current) return;
+      if (Array.from(document.querySelectorAll(OPEN_POPUPS)).pop() !== popupRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dismissRef.current();
+    };
+    document.addEventListener("mousedown", onDown);
+    // Capture phase, to run before the Escape listener of a Dialog around the trigger.
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [open, contains]);
 
   return { anchorRef, popupRef, docked, contains, update };
 }

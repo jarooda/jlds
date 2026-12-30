@@ -69,7 +69,8 @@
   var J = (window.JLDS = window.JLDS || {});
   var util = (J.util = J.util || {});
 
-  /* Copy text to the clipboard, with a hidden-textarea fallback for old/insecure contexts. */
+  /* Copy text to the clipboard, with a hidden-textarea fallback for old/insecure contexts.
+   * Resolves to whether it worked. */
   util.copy = function (text) {
     function legacy() {
       var ta = document.createElement("textarea");
@@ -78,18 +79,21 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
+      var ok = false;
       try {
-        document.execCommand("copy");
+        ok = document.execCommand("copy");
       } catch (e) {
         /* noop */
       }
       document.body.removeChild(ta);
+      return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).catch(legacy);
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }, legacy);
     }
-    legacy();
-    return Promise.resolve();
+    return Promise.resolve(legacy());
   };
 
   /* True below the --bp-mobile breakpoint. Reads the token from :root via
@@ -106,13 +110,19 @@
   };
 
   /* Call handler when a pointerdown lands outside `el`. Accepts an array of elements
-   * too — an anchored popup lives in <body>, so "outside" means outside both the
-   * component and its popup. Returns a cleanup fn. */
+   * too — an anchored popup lives in <body>, so "outside" means outside the component,
+   * its popup, and any popup opened from inside those. Returns a cleanup fn. */
   util.onClickOutside = function (el, handler) {
     var els = Array.isArray(el) ? el : [el];
     function onDown(e) {
-      for (var i = 0; i < els.length; i++) {
-        if (els[i] && els[i].contains(e.target)) return;
+      var node = e.target;
+      while (node) {
+        for (var i = 0; i < els.length; i++) {
+          if (els[i] && els[i].contains(node)) return;
+        }
+        // A popup opened from inside this one: carry on from its trigger.
+        var outer = node.closest && node.closest("[data-jl-anchored]");
+        node = outer && outer.__jlAnchor;
       }
       handler(e);
     }
@@ -122,13 +132,21 @@
     };
   };
 
-  /* Call handler on Escape. Returns a cleanup fn. */
+  /* Call handler on Escape. Only the most recent one runs, so a popup inside a dialog
+   * closes without closing the dialog. Returns a cleanup fn. */
+  var escapes = [];
   util.onEscape = function (handler) {
     function onKey(e) {
-      if (e.key === "Escape") handler(e);
+      if (e.key !== "Escape" || e.defaultPrevented || escapes[escapes.length - 1] !== onKey) return;
+      e.preventDefault();
+      handler(e);
     }
+    escapes.push(onKey);
     document.addEventListener("keydown", onKey);
     return function () {
+      escapes = escapes.filter(function (k) {
+        return k !== onKey;
+      });
       document.removeEventListener("keydown", onKey);
     };
   };
@@ -213,6 +231,7 @@
     var next = popup.nextSibling;
     if (parent !== document.body) document.body.appendChild(popup);
     popup.setAttribute("data-jl-anchored", "");
+    popup.__jlAnchor = anchor; // for onClickOutside
 
     function docked() {
       if (sheetBp === 0) return false;
@@ -456,8 +475,9 @@
     var backdrop = shell.querySelector(".jl-appshell__backdrop");
     if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
 
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && isOpen()) setOpen(false);
+    // On window, which runs after a popup or dialog inside the shell has handled its Escape.
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !e.defaultPrevented && isOpen()) setOpen(false);
     });
 
     if (mql) {
@@ -668,7 +688,7 @@
               dot.setAttribute("role", "tab");
               dot.setAttribute("aria-label", "Go to slide " + (idx + 1));
               dot.addEventListener("click", function () {
-                track.scrollTo({ left: (track.scrollWidth / p) * idx, behavior: "smooth" });
+                track.scrollTo({ left: (track.clientWidth + gap) * idx, behavior: "smooth" });
               });
               dotsWrap.appendChild(dot);
             })(i);
@@ -694,15 +714,16 @@
       var p = pages(cols);
       var slideW = (track.clientWidth - gap * (cols - 1)) / cols + gap;
       var idx = Math.round(track.scrollLeft / slideW);
-      var active = Math.min(p - 1, Math.max(0, Math.round(idx / cols)));
+      var atStart = track.scrollLeft <= 2;
+      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      // A part-filled last page stops short of its own offset, so the end counts as that page.
+      var active = atEnd ? p - 1 : Math.min(p - 1, Math.max(0, Math.round(idx / cols)));
       if (dotsWrap) {
         Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
           if (i === active) d.setAttribute("aria-current", "true");
           else d.removeAttribute("aria-current");
         });
       }
-      var atStart = track.scrollLeft <= 2;
-      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
       if (prev) prev.disabled = atStart;
       if (next) next.disabled = atEnd;
     }
@@ -717,12 +738,17 @@
       suppressClick = false;
       drag = { x: e.clientX, scroll: track.scrollLeft, moved: false };
       track.classList.add("jl-carousel__track--dragging");
-      if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
     });
     track.addEventListener("pointermove", function (e) {
       if (!drag) return;
+      if (!e.buttons) return endDrag(); // released outside before the capture below
       var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 3) drag.moved = true;
+      if (!drag.moved) {
+        if (Math.abs(dx) <= 3) return;
+        drag.moved = true;
+        // Only once it is a drag: capturing on press would take the click from the slide.
+        if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      }
       track.scrollLeft = drag.scroll - dx;
     });
     function endDrag() {
@@ -926,23 +952,31 @@
       var innerW = Math.max(10, w - padL - padR);
       var innerH = Math.max(10, height - padT - padB);
 
-      var maxV, minV;
+      // The scale covers zero, every value (negatives stack downwards) and the reference line.
+      var scale = [0];
+      if (ref) scale.push(ref.value);
       if (stackedBar) {
-        var sums = labels.map(function (_, i) {
-          return list.reduce(function (a, s) {
-            return a + Math.max(0, s.values[i] || 0);
-          }, 0);
+        labels.forEach(function (_, i) {
+          var up = 0;
+          var down = 0;
+          list.forEach(function (s) {
+            var v = s.values[i] || 0;
+            if (v < 0) down += v;
+            else up += v;
+          });
+          scale.push(up, down);
         });
-        maxV = Math.max.apply(null, [1].concat(sums));
-        minV = 0;
       } else {
-        var all = list.reduce(function (a, s) {
-          return a.concat(s.values);
-        }, []);
-        maxV = Math.max.apply(null, [1].concat(all));
-        minV = isBar ? 0 : Math.min.apply(null, [0].concat(all));
+        list.forEach(function (s) {
+          scale = scale.concat(s.values);
+        });
       }
+      scale = scale.filter(Number.isFinite);
+      var maxV = Math.max.apply(null, scale);
+      var minV = Math.min.apply(null, scale);
       var span = maxV - minV || 1;
+      // Whole numbers on wide scales, enough decimals to tell the ticks apart on small ones.
+      var tickDecimals = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(span / 3))));
       var x = function (i) {
         return padL + (n <= 1 ? innerW / 2 : (innerW * i) / (n - 1));
       };
@@ -965,7 +999,7 @@
       if (showAxis) {
         grid.forEach(function (g) {
           var t = el("text", { class: "jl-chart__axis", x: padL - 8, y: g.yy + 3, "text-anchor": "end" });
-          t.textContent = fmt(Math.round(g.v));
+          t.textContent = fmt(Number(g.v.toFixed(tickDecimals)));
           svg.appendChild(t);
         });
         labels.forEach(function (lb, i) {
@@ -994,12 +1028,15 @@
         if (stackedBar) {
           var bw = Math.min(46, band * 0.62);
           labels.forEach(function (_, i) {
-            var acc = 0;
+            var up = 0;
+            var down = 0;
             list.forEach(function (s) {
-              var val = Math.max(0, s.values[i] || 0);
-              var y0 = y(acc);
-              var y1 = y(acc + val);
-              acc += val;
+              var val = s.values[i] || 0;
+              var from = val < 0 ? down : up;
+              var y0 = y(Math.min(from, from + val));
+              var y1 = y(Math.max(from, from + val));
+              if (val < 0) down += val;
+              else up += val;
               svg.appendChild(
                 el("rect", { class: "jl-chart__bar", x: padL + band * i + (band - bw) / 2, y: y1, width: bw, height: Math.max(0, y0 - y1), rx: 3, style: "--_c:" + s.color })
               );
@@ -1019,6 +1056,7 @@
         }
       } else {
         list.forEach(function (s) {
+          if (!s.values.length) return;
           var lg = el("g", { style: "--_c:" + s.color });
           var d = s.values
             .map(function (v, i) {
@@ -1026,7 +1064,7 @@
             })
             .join(" ");
           if (type === "area") {
-            lg.appendChild(el("path", { class: "jl-chart__area", d: d + " L" + x(n - 1) + "," + (padT + innerH) + " L" + x(0) + "," + (padT + innerH) + " Z" }));
+            lg.appendChild(el("path", { class: "jl-chart__area", d: d + " L" + x(s.values.length - 1) + "," + y(0) + " L" + x(0) + "," + y(0) + " Z" }));
           }
           lg.appendChild(el("path", { class: "jl-chart__line", d: d }));
           if (showDots) {
@@ -1076,23 +1114,29 @@
           b.setAttribute("opacity", 0.55);
         });
       }
+      // Names and labels can come from users: only ever set them as text.
+      function add(parent, tag, text, css) {
+        var node = document.createElement(tag);
+        if (css) node.style.cssText = css;
+        node.textContent = text;
+        return parent.appendChild(node);
+      }
+      tip.textContent = "";
       if (multi) {
-        var rows = list
-          .map(function (s) {
-            return (
-              '<div class="jl-chart__tip-row"><span class="jl-chart__tip-dot" style="background:' +
-              s.color +
-              '"></span><span>' +
-              s.name +
-              '</span> <b style="margin-left:auto">' +
-              fmt(s.values[i]) +
-              "</b></div>"
-            );
-          })
-          .join("");
-        tip.innerHTML = '<div style="margin-bottom:3px;opacity:.75">' + labels[i] + "</div>" + rows;
+        add(tip, "div", labels[i], "margin-bottom:3px;opacity:.75");
+        list.forEach(function (s) {
+          if (s.values[i] == null) return;
+          var row = add(tip, "div", "");
+          row.className = "jl-chart__tip-row";
+          var dot = add(row, "span", "");
+          dot.className = "jl-chart__tip-dot";
+          dot.style.background = s.color;
+          add(row, "span", s.name);
+          add(row, "b", fmt(s.values[i]), "margin-left:auto");
+        });
       } else {
-        tip.innerHTML = labels[i] + " · <b>" + fmt(list[0].values[i]) + "</b>";
+        tip.textContent = labels[i] + " · ";
+        add(tip, "b", fmt(list[0].values[i]));
       }
       tip.style.left = hx + "px";
       tip.style.top = hy - 8 + "px";
@@ -1262,7 +1306,12 @@
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { e.preventDefault(); if (pop.hidden) return open(); setActive(active + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
-      else if (e.key === "Enter") { e.preventDefault(); choose(visible()[active]); }
+      else if (e.key === "Enter") {
+        if (pop.hidden) return; // let the form submit
+        e.preventDefault();
+        choose(visible()[active]);
+      }
+      else if (e.key === "Tab") close();
       else if (e.key === "Escape") { if (!pop.hidden) { e.preventDefault(); close(); } }
     });
     opts.forEach(function (opt) {
@@ -1425,7 +1474,8 @@
   function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function parseISO(s) {
     if (!s) return null;
-    var d = new Date(s);
+    // `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
+    var d = new Date(/^\d{4}-\d\d-\d\d$/.test(s) ? s + "T00:00" : s);
     return isNaN(d.getTime()) ? null : d;
   }
   function toISO(d) {
@@ -1839,8 +1889,8 @@
 /* JLDS behavior — FileUpload. Enhances a .jl-upload: click/keyboard opens the
  * hidden file input, drag-over highlights the zone (data-dragging), and dropped
  * or picked files render as rows in .jl-upload__list (created if absent) with a
- * working × remove button. Reflects the selection and emits
- * jl-upload:change { files }. Requires core.js (or the all.js bundle). */
+ * working × remove button. Files that don't match the input's `accept` get an
+ * error row. Emits jl-upload:change { files } with the accepted ones. Requires core.js (or the all.js bundle). */
 (function () {
   function register(name, fn) {
     var J = (window.JLDS = window.JLDS || {});
@@ -1852,6 +1902,8 @@
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M14 3v5h5" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></svg>';
   var CHECK_ICON =
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ALERT_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 8v5M12 16.5v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   var X_ICON =
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
@@ -1865,6 +1917,18 @@
       i++;
     } while (n >= 1024 && i < u.length - 1);
     return n.toFixed(n < 10 ? 1 : 0) + " " + u[i];
+  }
+
+  /* The browser applies `accept` in its file picker only, not to dropped files. */
+  function matchesAccept(f, accept) {
+    if (!accept) return true;
+    return accept.split(",").some(function (rule) {
+      var r = rule.trim().toLowerCase();
+      if (r[0] === ".") return f.name.toLowerCase().slice(-r.length) === r;
+      // An empty type means the browser doesn't know it, so there is nothing to compare.
+      if (!f.type || r === "*" || r === "*/*") return true;
+      return r.slice(-2) === "/*" ? f.type.indexOf(r.slice(0, -1)) === 0 : f.type === r;
+    });
   }
 
   function initUpload(el) {
@@ -1886,17 +1950,18 @@
       return ul;
     }
 
-    function row(file) {
+    function row(file, error) {
+      var status = error ? "error" : "done";
       var li = document.createElement("li");
       li.className = "jl-upload__item";
-      li.setAttribute("data-status", "done");
+      li.setAttribute("data-status", status);
       li.innerHTML =
         '<span class="jl-upload__fileicon">' + FILE_ICON + "</span>" +
         '<div class="jl-upload__meta"><div class="jl-upload__name"></div><div class="jl-upload__size"></div></div>' +
-        '<span class="jl-upload__status" data-status="done">' + CHECK_ICON + "</span>" +
+        '<span class="jl-upload__status" data-status="' + status + '">' + (error ? ALERT_ICON : CHECK_ICON) + "</span>" +
         '<button type="button" class="jl-upload__remove"></button>';
       li.querySelector(".jl-upload__name").textContent = file.name;
-      li.querySelector(".jl-upload__size").textContent = formatBytes(file.size);
+      li.querySelector(".jl-upload__size").textContent = formatBytes(file.size) + (error ? " · " + error : "");
       var rm = li.querySelector(".jl-upload__remove");
       rm.setAttribute("aria-label", "Remove " + file.name);
       rm.innerHTML = X_ICON;
@@ -1906,12 +1971,19 @@
 
     function accept(files) {
       if (!files || !files.length) return;
-      var multiple = input.multiple;
-      var ul = listEl();
-      if (!multiple) ul.innerHTML = "";
+      var ok = function (f) { return matchesAccept(f, input.accept); };
       var arr = Array.prototype.slice.call(files);
-      (multiple ? arr : arr.slice(0, 1)).forEach(function (f) { ul.appendChild(row(f)); });
-      el.dispatchEvent(new CustomEvent("jl-upload:change", { detail: { files: arr }, bubbles: true }));
+      if (!input.multiple) arr = [arr.find(ok) || arr[0]];
+      var accepted = arr.filter(ok);
+      var ul = listEl();
+      if (!input.multiple) {
+        // A rejected file never replaces an accepted one.
+        ul.querySelectorAll(accepted.length ? "li" : 'li[data-status="error"]').forEach(function (li) { li.remove(); });
+      }
+      arr.forEach(function (f) { ul.appendChild(row(f, ok(f) ? "" : "File type not allowed")); });
+      if (accepted.length) {
+        el.dispatchEvent(new CustomEvent("jl-upload:change", { detail: { files: accepted }, bubbles: true }));
+      }
     }
 
     if (!disabled) {
@@ -1997,9 +2069,7 @@
       );
     }
     function bump(dir) {
-      var b = cur();
-      var start = b == null ? (isFinite(min) ? min : 0) : b;
-      commit(start + dir * step);
+      commit((cur() || 0) + dir * step);
     }
 
     if (dec) dec.addEventListener("click", function () { bump(-1); });
@@ -2141,7 +2211,8 @@
       });
     }
     function valueAt(i, e) {
-      if (!half) return i + 1;
+      // detail 0 is a keyboard click, which has no pointer position.
+      if (!half || (e.type === "click" && e.detail === 0)) return i + 1;
       var r = btns[i].getBoundingClientRect();
       return e.clientX - r.left < r.width / 2 ? i + 0.5 : i + 1;
     }
@@ -2151,7 +2222,7 @@
       paint(v);
       if (valueEl) {
         var count = valueEl.querySelector(".jl-rating__count");
-        valueEl.textContent = v.toFixed(half ? 1 : 0);
+        valueEl.textContent = v.toFixed(half || v % 1 ? 1 : 0);
         if (count) valueEl.appendChild(count);
       }
       el.dispatchEvent(new CustomEvent("jl-rating:change", { detail: { value: v }, bubbles: true }));
@@ -2210,8 +2281,8 @@
       return total ? (size / total) * 100 : 0;
     }
     function setPair(a, b, sa, sb) {
-      a.style.flex = "0 0 " + sa + "%";
-      b.style.flex = "0 0 " + sb + "%";
+      a.style.flex = "0 1 " + sa + "%"; // can shrink, to leave room for the handles
+      b.style.flex = "0 1 " + sb + "%";
       root.dispatchEvent(
         new CustomEvent("jl-resizable:resize", {
           detail: { sizes: panels().map(pct) },
@@ -2330,7 +2401,9 @@
     });
     if (primaryIdx < 0) primaryIdx = 0;
 
-    // Build the cards view once from the table body.
+    // Build the cards view once from the table body. The cells' own nodes move between the
+    // two views (see apply), so listeners and ids survive.
+    var slots = []; // [cell, its place in the card]
     var cards = document.createElement("div");
     cards.className = "jl-rtable__cards";
     cards.hidden = true;
@@ -2341,7 +2414,7 @@
       card.className = "jl-rtable__card" + (clickable ? " jl-rtable__card--clickable" : "");
       var primary = document.createElement("div");
       primary.className = "jl-rtable__card-primary";
-      primary.innerHTML = tds[primaryIdx] ? tds[primaryIdx].innerHTML : "";
+      if (tds[primaryIdx]) slots.push([tds[primaryIdx], primary]);
       card.appendChild(primary);
       cols.forEach(function (c, i) {
         if (i === primaryIdx || c.hideOnStack) return;
@@ -2352,7 +2425,7 @@
         k.textContent = c.header;
         var v = document.createElement("span");
         v.className = "jl-rtable__v" + (c.numeric ? " jl-rtable__v--num" : "");
-        v.innerHTML = tds[i] ? tds[i].innerHTML : "";
+        if (tds[i]) slots.push([tds[i], v]);
         pair.appendChild(k);
         pair.appendChild(v);
         card.appendChild(pair);
@@ -2381,6 +2454,12 @@
 
     function apply() {
       var stacked = (root.clientWidth || 9999) < bp;
+      if (stacked === table.hidden) return;
+      slots.forEach(function (s) {
+        var from = stacked ? s[0] : s[1];
+        var to = stacked ? s[1] : s[0];
+        while (from.firstChild) to.appendChild(from.firstChild);
+      });
       table.hidden = stacked;
       cards.hidden = !stacked;
     }
@@ -2542,7 +2621,8 @@
       return ((v - min) / (max - min)) * 100;
     }
     function round(v) {
-      return Math.min(max, Math.max(min, Math.round((v - min) / step) * step + min));
+      var snapped = Math.round((v - min) / step) * step + min;
+      return Math.min(max, Math.max(min, Number(snapped.toFixed(10)))); // 0.30000000000000004 → 0.3
     }
 
     function render() {
@@ -2594,9 +2674,11 @@
       function up() {
         window.removeEventListener("pointermove", move);
         window.removeEventListener("pointerup", up);
+        window.removeEventListener("pointercancel", up);
       }
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);
+      window.addEventListener("pointercancel", up);
     }
 
     track.addEventListener("pointerdown", function (e) {
@@ -2667,7 +2749,7 @@
 
   function copy(text) {
     var u = window.JLDS && window.JLDS.util;
-    if (u && u.copy) u.copy(text);
+    return u && u.copy ? u.copy(text) : Promise.resolve(false);
   }
 
   function flash(btn, doneClass) {
@@ -2684,8 +2766,9 @@
       btn.addEventListener("click", function () {
         var wrap = btn.closest(wrapSelector);
         var code = wrap && wrap.querySelector(codeSelector);
-        copy(code ? code.textContent : "");
-        flash(btn, doneClass);
+        copy(code ? code.textContent : "").then(function (ok) {
+          if (ok) flash(btn, doneClass);
+        });
       });
     });
   }
@@ -2719,6 +2802,7 @@
 
     var offset = 0;
     var drag = null;
+    var suppressClick = false;
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     function actWidth() {
@@ -2748,6 +2832,7 @@
     }
 
     panel.addEventListener("pointerdown", function (e) {
+      suppressClick = false;
       if (e.pointerType === "mouse") return;
       drag = { x: e.clientX, base: offset, moved: false };
       panel.classList.remove("jl-swiperow__panel--animate");
@@ -2768,6 +2853,7 @@
       var t = isNaN(attr) ? actWidth() * 0.4 : attr;
       if (-offset > t) open();
       else close();
+      suppressClick = drag.moved;
       drag = null;
     }
     panel.addEventListener("pointerup", up);
@@ -2775,13 +2861,18 @@
     panel.addEventListener(
       "click",
       function (e) {
-        if (drag && drag.moved) {
+        if (suppressClick) {
+          suppressClick = false;
           e.stopPropagation();
           e.preventDefault();
         }
       },
       true
     );
+
+    // The actions sit behind the panel until revealed, so keyboard focus reveals them too.
+    actions.addEventListener("focusin", open);
+    actions.addEventListener("focusout", close);
 
     actions.querySelectorAll(".jl-swiperow__action").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -3252,11 +3343,13 @@
     var p = typeof promise === "function" ? promise() : promise;
     Promise.resolve(p)
       .then(function (data) {
+        if (el.__leaving) return; // dismissed while loading
         var m = typeof msgs.success === "function" ? msgs.success(data) : msgs.success;
         dismiss(el);
         show({ tone: "success", description: m || "Done", duration: 4500 });
       })
       .catch(function (err) {
+        if (el.__leaving) return;
         var m = typeof msgs.error === "function" ? msgs.error(err) : msgs.error;
         dismiss(el);
         show({ tone: "danger", description: m || "Something went wrong", duration: 4500 });
@@ -3415,7 +3508,9 @@
       if (open && !bar.contains(e.target) && !menu.contains(e.target)) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && open) setOpen(false);
+      if (e.key !== "Escape" || !open || e.defaultPrevented) return;
+      e.preventDefault(); // so it doesn't also close a dialog around the toolbar
+      setOpen(false);
     });
 
     function measure() {
@@ -3511,6 +3606,8 @@
     var anchored = null;
 
     function open() {
+      // Hover and focus can both ask to open; a timer left behind would reopen after close.
+      clearTimeout(timer);
       timer = setTimeout(function () {
         var u = window.JLDS && window.JLDS.util;
         if (u && u.anchorPopup && !anchored) {
@@ -3600,6 +3697,19 @@
       });
     }
 
+    // Tab lands on one row, which has to be a visible one or the tree can't be reached.
+    function syncTabStop() {
+      var vis = visibleRows();
+      var stop =
+        vis.find(function (r) { return r.getAttribute("tabindex") === "0"; }) ||
+        vis.find(function (r) { return r.hasAttribute("data-selected"); }) ||
+        vis[0];
+      rows().forEach(function (r) {
+        r.tabIndex = r === stop ? 0 : -1;
+      });
+    }
+    syncTabStop();
+
     function select(row) {
       rows().forEach(function (r) {
         r.removeAttribute("data-selected");
@@ -3627,6 +3737,7 @@
       if (childGroup(row)) {
         var open = row.getAttribute("data-expanded") === "true";
         setExpanded(row, !open);
+        syncTabStop();
         tree.dispatchEvent(
           new CustomEvent("jl-tree:toggle", {
             detail: { id: row.dataset.id || null, open: !open },
@@ -3665,8 +3776,10 @@
           break;
         case "ArrowLeft":
           e.preventDefault();
-          if (hasKids && isOpen) setExpanded(row, false);
-          else {
+          if (hasKids && isOpen) {
+            setExpanded(row, false);
+            syncTabStop();
+          } else {
             var parentLi = row.closest(".jl-tree__group");
             parentLi = parentLi && parentLi.closest(".jl-tree__li");
             var prow = parentLi && parentLi.querySelector(":scope > .jl-tree__row");
@@ -3676,10 +3789,12 @@
         case "Enter":
         case " ":
           e.preventDefault();
+          if (row.getAttribute("aria-disabled") === "true") break;
           if (hasKids) {
             setExpanded(row, !isOpen);
+            syncTabStop();
           }
-          if (row.getAttribute("aria-disabled") !== "true") select(row);
+          select(row);
           break;
         default:
           break;

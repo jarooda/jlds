@@ -51,6 +51,19 @@
       });
     }
 
+    // Tab lands on one row, which has to be a visible one or the tree can't be reached.
+    function syncTabStop() {
+      var vis = visibleRows();
+      var stop =
+        vis.find(function (r) { return r.getAttribute("tabindex") === "0"; }) ||
+        vis.find(function (r) { return r.hasAttribute("data-selected"); }) ||
+        vis[0];
+      rows().forEach(function (r) {
+        r.tabIndex = r === stop ? 0 : -1;
+      });
+    }
+    syncTabStop();
+
     function select(row) {
       rows().forEach(function (r) {
         r.removeAttribute("data-selected");
@@ -78,6 +91,7 @@
       if (childGroup(row)) {
         var open = row.getAttribute("data-expanded") === "true";
         setExpanded(row, !open);
+        syncTabStop();
         tree.dispatchEvent(
           new CustomEvent("jl-tree:toggle", {
             detail: { id: row.dataset.id || null, open: !open },
@@ -116,8 +130,10 @@
           break;
         case "ArrowLeft":
           e.preventDefault();
-          if (hasKids && isOpen) setExpanded(row, false);
-          else {
+          if (hasKids && isOpen) {
+            setExpanded(row, false);
+            syncTabStop();
+          } else {
             var parentLi = row.closest(".jl-tree__group");
             parentLi = parentLi && parentLi.closest(".jl-tree__li");
             var prow = parentLi && parentLi.querySelector(":scope > .jl-tree__row");
@@ -127,10 +143,12 @@
         case "Enter":
         case " ":
           e.preventDefault();
+          if (row.getAttribute("aria-disabled") === "true") break;
           if (hasKids) {
             setExpanded(row, !isOpen);
+            syncTabStop();
           }
-          if (row.getAttribute("aria-disabled") !== "true") select(row);
+          select(row);
           break;
         default:
           break;

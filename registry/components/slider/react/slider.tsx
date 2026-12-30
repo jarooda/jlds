@@ -92,13 +92,17 @@ export function Slider({
     const move = (ev: PointerEvent) =>
       applyThumb(dragRef.current!, valueFromClient(ev.clientX), false);
     const up = (ev: PointerEvent) => {
-      applyThumb(dragRef.current!, valueFromClient(ev.clientX), true);
+      // A cancelled touch has no usable position, so it ends on the last value.
+      const v = ev.type === "pointercancel" ? valsRef.current[i] : valueFromClient(ev.clientX);
+      applyThumb(i, v, true);
       dragRef.current = null;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
   };
 
   const onTrackPointerDown = (e: React.PointerEvent) => {

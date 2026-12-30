@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted } from "vue";
+import { ref, computed, watch, nextTick, onMounted, useAttrs, type StyleValue } from "vue";
+
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
+// With a counter, `class` and `style` go on the wrapper and the rest on the textarea. Called
+// from the template because attrs aren't reactive in a computed.
+const controlAttrs = () => ({ ...attrs, class: undefined, style: undefined });
 
 const props = withDefaults(
   defineProps<{
@@ -37,7 +43,7 @@ watch(() => props.modelValue, () => nextTick(fit));
 </script>
 
 <template>
-  <span v-if="showCount" class="jl-textarea-wrap">
+  <span v-if="showCount" class="jl-textarea-wrap" :class="$attrs.class" :style="$attrs.style as StyleValue">
     <textarea
       ref="area"
       class="jl-textarea"
@@ -45,7 +51,7 @@ watch(() => props.modelValue, () => nextTick(fit));
       :value="props.modelValue"
       :aria-invalid="props.invalid || undefined"
       :maxlength="props.maxLength"
-      v-bind="$attrs"
+      v-bind="controlAttrs()"
       @input="onInput"
     />
     <span class="jl-textarea__count" :data-over="over || undefined">

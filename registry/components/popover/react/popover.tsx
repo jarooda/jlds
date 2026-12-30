@@ -40,15 +40,6 @@ export function Popover({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen);
   const open = isControlled ? controlledOpen : uncontrolled;
 
-  // The panel is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
-  // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
-    open,
-    side,
-    align,
-    gap: 8,
-  });
-
   const setOpen = React.useCallback(
     (v: boolean) => {
       if (!isControlled) setUncontrolled(v);
@@ -57,22 +48,15 @@ export function Popover({
     [isControlled, onOpenChange]
   );
 
-  React.useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      // `contains` covers the portaled panel as well as the trigger.
-      if (!contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, setOpen, contains]);
+  // The panel is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
+  // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
+    open,
+    side,
+    align,
+    gap: 8,
+    onDismiss: () => setOpen(false),
+  });
 
   const triggerEl = React.isValidElement(trigger)
     ? React.cloneElement(trigger as React.ReactElement<TriggerProps>, {

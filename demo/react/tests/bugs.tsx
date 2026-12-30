@@ -1,0 +1,138 @@
+import "../../check.js";
+import "../../../registry/css/index.css";
+import * as React from "react";
+import { createRoot } from "react-dom/client";
+import { Button } from "../../../registry/components/button/react";
+import { Combobox } from "../../../registry/components/combobox/react";
+import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
+import { FileUpload } from "../../../registry/components/file-upload/react";
+import { NumberInput } from "../../../registry/components/number-input/react";
+import { Popover } from "../../../registry/components/popover/react";
+import { Resizable } from "../../../registry/components/resizable/react";
+import { Select } from "../../../registry/components/select/react";
+import { Toaster, toast } from "../../../registry/components/toast/react";
+import { TreeView } from "../../../registry/components/tree-view/react";
+
+declare const check: (name: string, got: unknown, want: unknown) => void;
+declare const key: (el: Element, name: string) => void;
+declare const wait: (ms?: number) => Promise<void>;
+
+const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+const press = (el: Element) => {
+  el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+  (el as HTMLElement).click();
+};
+const log: string[] = [];
+const fruit = [
+  { value: "apple", label: "apple", group: "Fruit" },
+  { value: "carrot", label: "carrot", group: "Veg" },
+  { value: "banana", label: "banana", group: "Fruit" },
+];
+
+function App() {
+  const [value, setValue] = React.useState<string | string[] | null>("carrot");
+  const [panels, setPanels] = React.useState(2);
+  return (
+    <>
+      <div id="combobox"><Combobox options={fruit} value={value} onChange={(v) => { log.push("combobox " + v); setValue(v); }} /></div>
+      <div id="popover">
+        <Popover trigger={<button>Filter</button>}>
+          <div id="inner"><Combobox options={["A", "B"]} onChange={(v) => log.push("nested " + v)} /></div>
+        </Popover>
+      </div>
+      <div id="number"><NumberInput max={10} defaultValue={5} onBlur={() => log.push("blur")} /></div>
+      <div id="nan"><NumberInput value={NaN} /></div>
+      <DropdownMenu trigger={<button id="menu">Menu</button>}>
+        <DropdownMenu.Item id="item" onClick={() => log.push("click")} onSelect={() => log.push("select")}>One</DropdownMenu.Item>
+        <DropdownMenu.Item id="disabled" disabled onSelect={() => log.push("disabled")}>Two</DropdownMenu.Item>
+      </DropdownMenu>
+      <form onSubmit={(e) => { e.preventDefault(); log.push("submit"); }}>
+        <Select id="select" placeholder="Pick" options={["A", "B"]} />
+        <Button id="button">Plain</Button>
+      </form>
+      <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
+      <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
+      <button id="add" onClick={() => setPanels(3)}>Add</button>
+      <div id="resizable" style={{ width: 600 }}>
+        <Resizable>{Array.from({ length: panels }, (_, i) => <Resizable.Panel key={i}>{i}</Resizable.Panel>)}</Resizable>
+      </div>
+      <Toaster />
+    </>
+  );
+}
+
+createRoot($("#root")).render(<App />);
+await wait(100);
+
+const input = $<HTMLInputElement>("#combobox input");
+key(input, "Enter");
+check("Enter on a closed combobox keeps the value", log.splice(0), []);
+key(input, "ArrowDown");
+await wait();
+key(input, "ArrowDown");
+await wait();
+const lit = $('.jl-combobox__opt[data-active="true"]').textContent;
+key(input, "Enter");
+await wait();
+check("Enter picks the highlighted option", log.splice(0), ["combobox " + lit]);
+
+press($("#popover button"));
+await wait();
+press($("#inner .jl-combobox__control"));
+await wait();
+press(document.querySelectorAll(".jl-combobox__opt")[1]);
+await wait();
+check("choosing in a nested popup keeps the popover open", [log.splice(0), !!$("#inner")], [["nested B"], true]);
+key(document.body, "Escape");
+await wait();
+check("Escape closes the popover", !!$("#inner"), false);
+
+const number = $<HTMLInputElement>("#number input");
+Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(number, "99");
+number.dispatchEvent(new Event("input", { bubbles: true }));
+number.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+await wait();
+check("NumberInput clamps with an onBlur of your own", [number.value, log.splice(0)], ["10", ["blur"]]);
+check("NumberInput shows NaN as empty", $<HTMLInputElement>("#nan input").value, "");
+
+press($("#menu"));
+await wait();
+$("#disabled").click();
+$("#item").click();
+await wait();
+check("menu items run your onClick and onSelect, not when disabled", log.splice(0), ["click", "select"]);
+
+check("Select starts on its placeholder", $<HTMLSelectElement>("#select").value, "");
+$("#button").click();
+check("Button does not submit a form", log.splice(0), []);
+
+for (const name of ["a.png", "b.png", "c.exe"]) {
+  const data = new DataTransfer();
+  data.items.add(new File(["x"], name));
+  $("#upload .jl-upload__zone").dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+}
+await wait();
+check(
+  "upload appends and rejects by type",
+  [...document.querySelectorAll<HTMLElement>("#upload li")].map((li) => li.dataset.status),
+  ["done", "done", "error"]
+);
+
+check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.textContent), ["A"]);
+
+$("#add").click();
+await wait();
+check(
+  "an added panel gets an equal share",
+  new Set([...document.querySelectorAll<HTMLElement>("#resizable .jl-resizable__panel")].map((p) => p.offsetWidth)).size,
+  1
+);
+
+let done!: (v: unknown) => void;
+toast.promise(new Promise((r) => (done = r)), { loading: "Loading", success: "Saved" });
+await wait();
+$(".jl-toast__close").click();
+await wait(300);
+done(1);
+await wait(50);
+check("a dismissed promise toast stays away", document.querySelectorAll(".jl-toast").length, 0);

@@ -1,7 +1,7 @@
 .jl-tooltip { position: relative; display: inline-flex; }
 .jl-tooltip__pop {
   position: absolute;
-  z-index: 50;
+  z-index: 140; /* above the popups (130), whose contents can have tooltips */
   background: var(--surface-inverse);
   color: var(--text-inverse);
   font-size: var(--text-xs);

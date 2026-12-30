@@ -103,7 +103,7 @@
               dot.setAttribute("role", "tab");
               dot.setAttribute("aria-label", "Go to slide " + (idx + 1));
               dot.addEventListener("click", function () {
-                track.scrollTo({ left: (track.scrollWidth / p) * idx, behavior: "smooth" });
+                track.scrollTo({ left: (track.clientWidth + gap) * idx, behavior: "smooth" });
               });
               dotsWrap.appendChild(dot);
             })(i);
@@ -129,15 +129,16 @@
       var p = pages(cols);
       var slideW = (track.clientWidth - gap * (cols - 1)) / cols + gap;
       var idx = Math.round(track.scrollLeft / slideW);
-      var active = Math.min(p - 1, Math.max(0, Math.round(idx / cols)));
+      var atStart = track.scrollLeft <= 2;
+      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      // A part-filled last page stops short of its own offset, so the end counts as that page.
+      var active = atEnd ? p - 1 : Math.min(p - 1, Math.max(0, Math.round(idx / cols)));
       if (dotsWrap) {
         Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
           if (i === active) d.setAttribute("aria-current", "true");
           else d.removeAttribute("aria-current");
         });
       }
-      var atStart = track.scrollLeft <= 2;
-      var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
       if (prev) prev.disabled = atStart;
       if (next) next.disabled = atEnd;
     }
@@ -152,12 +153,17 @@
       suppressClick = false;
       drag = { x: e.clientX, scroll: track.scrollLeft, moved: false };
       track.classList.add("jl-carousel__track--dragging");
-      if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
     });
     track.addEventListener("pointermove", function (e) {
       if (!drag) return;
+      if (!e.buttons) return endDrag(); // released outside before the capture below
       var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 3) drag.moved = true;
+      if (!drag.moved) {
+        if (Math.abs(dx) <= 3) return;
+        drag.moved = true;
+        // Only once it is a drag: capturing on press would take the click from the slide.
+        if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      }
       track.scrollLeft = drag.scroll - dx;
     });
     function endDrag() {

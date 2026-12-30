@@ -40,7 +40,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const Component = Tag as React.ElementType;
     return (
-      <Component ref={ref} className={cls} {...props}>
+      <Component ref={ref} type={Tag === "button" ? "button" : undefined} className={cls} {...props}>
         {icon}
         {children != null && <span>{children}</span>}
         {trailingIcon}

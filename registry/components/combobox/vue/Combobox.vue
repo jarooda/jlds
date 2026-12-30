@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onBeforeUnmount, type Component } from "vue";
+import { ref, computed, watch, type Component } from "vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
 interface Opt { value: string; label: string; icon?: Component; group?: string; disabled?: boolean }
@@ -50,7 +50,7 @@ const inputRef = ref<HTMLInputElement | null>(null);
 
 // The list is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
 // a scrolling table wrapper) can't crop it, and anchored to the control instead.
-const { anchorRef, popupRef, contains } = useAnchoredPopup({ open, matchWidth: true });
+const { anchorRef, popupRef } = useAnchoredPopup({ open, matchWidth: true, onDismiss: () => close() });
 
 const selected = computed(() =>
   props.multiple ? ((props.modelValue as string[]) || []) : props.modelValue
@@ -88,7 +88,9 @@ const groups = computed(() => {
   });
   return gs;
 });
-const flatCount = computed(() => filtered.value.length + (showCreate.value ? 1 : 0));
+// In drawn order (group by group), so the arrow keys follow the list on screen.
+const flat = computed(() => groups.value.flatMap((g) => g.items));
+const flatCount = computed(() => flat.value.length + (showCreate.value ? 1 : 0));
 
 watch([query, open], () => (active.value = 0));
 
@@ -148,9 +150,9 @@ function onInput(e: Event) {
   emit("inputChange", query.value);
 }
 function flatItemAt(i: number): { type: "opt"; o: Opt } | { type: "create" } | null {
-  const o = filtered.value[i];
+  const o = flat.value[i];
   if (o) return { type: "opt", o };
-  if (showCreate.value && i === filtered.value.length) return { type: "create" };
+  if (showCreate.value && i === flat.value.length) return { type: "create" };
   return null;
 }
 function onKeyDown(e: KeyboardEvent) {
@@ -162,34 +164,23 @@ function onKeyDown(e: KeyboardEvent) {
     e.preventDefault();
     active.value = Math.max(0, active.value - 1);
   } else if (e.key === "Enter") {
+    if (!open.value) return; // let the form submit
     e.preventDefault();
+    if (props.loading) return;
     const item = flatItemAt(active.value);
     if (!item) return;
     if (item.type === "create") create();
     else choose(item.o);
-  } else if (e.key === "Escape") {
-    if (open.value) {
-      e.preventDefault();
-      close();
-    }
+  } else if (e.key === "Tab") {
+    if (open.value) close();
   } else if (e.key === "Backspace" && props.multiple && !query.value && ((selected.value as string[]) || []).length) {
     setValue(((selected.value as string[]) || []).slice(0, -1));
   }
 }
 
-function onDoc(e: MouseEvent) {
-  // `contains` covers the teleported list as well as the control.
-  if (!contains(e.target as Node)) close();
-}
-watch(open, (v) => {
-  if (v) document.addEventListener("mousedown", onDoc);
-  else document.removeEventListener("mousedown", onDoc);
-});
-onBeforeUnmount(() => document.removeEventListener("mousedown", onDoc));
-
 // flat index per option for active highlighting
 function optIndex(o: Opt) {
-  return filtered.value.indexOf(o);
+  return flat.value.indexOf(o);
 }
 
 const cls = computed(() =>
@@ -275,8 +266,8 @@ const cls = computed(() =>
             v-if="showCreate"
             class="jl-combobox__opt"
             role="option"
-            :data-active="filtered.length === active"
-            @mousemove="active = filtered.length"
+            :data-active="flat.length === active"
+            @mousemove="active = flat.length"
             @click="create"
           >
             <span class="jl-combobox__create-mark">

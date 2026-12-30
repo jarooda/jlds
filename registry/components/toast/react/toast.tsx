@@ -72,15 +72,19 @@ toast.promise = (promise, msgs = {}) => {
     description: msgs.loading ?? "Loading…",
     duration: Infinity,
   });
+  // Dismissed while loading: leave it dismissed.
+  const settle = (next: ToastOptions) => {
+    if (_toasts.some((t) => t.id === id)) _add({ ...next, id, duration: 4500 });
+  };
   const p = typeof promise === "function" ? promise() : promise;
   Promise.resolve(p)
     .then((data) => {
       const m = typeof msgs.success === "function" ? msgs.success(data) : msgs.success;
-      _add({ id, tone: "success", description: m ?? "Done", duration: 4500 });
+      settle({ tone: "success", description: m ?? "Done" });
     })
     .catch((err) => {
       const m = typeof msgs.error === "function" ? msgs.error(err) : msgs.error;
-      _add({ id, tone: "danger", description: m ?? "Something went wrong", duration: 4500 });
+      settle({ tone: "danger", description: m ?? "Something went wrong" });
     });
   return id;
 };

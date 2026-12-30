@@ -56,9 +56,7 @@
       );
     }
     function bump(dir) {
-      var b = cur();
-      var start = b == null ? (isFinite(min) ? min : 0) : b;
-      commit(start + dir * step);
+      commit((cur() || 0) + dir * step);
     }
 
     if (dec) dec.addEventListener("click", function () { bump(-1); });

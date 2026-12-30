@@ -59,7 +59,8 @@ function fillFor(i: number): "full" | "half" | "empty" {
 }
 
 function valueAt(i: number, e: MouseEvent) {
-  if (!props.allowHalf) return i + 1;
+  // detail 0 is a keyboard click, which has no pointer position.
+  if (!props.allowHalf || (e.type === "click" && e.detail === 0)) return i + 1;
   const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
   return e.clientX - r.left < r.width / 2 ? i + 0.5 : i + 1;
 }
@@ -117,7 +118,7 @@ function onKey(e: KeyboardEvent) {
       </button>
     </span>
     <span v-if="props.showValue" class="jl-rating__value">
-      {{ props.modelValue.toFixed(props.allowHalf ? 1 : 0) }}
+      {{ props.modelValue.toFixed(props.allowHalf || !Number.isInteger(props.modelValue) ? 1 : 0) }}
       <span v-if="props.count != null" class="jl-rating__count"> ({{ props.count.toLocaleString() }})</span>
     </span>
   </span>

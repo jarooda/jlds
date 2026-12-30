@@ -40,9 +40,11 @@
   width: min(86vw, 320px);
   padding-left: var(--safe-left);
   transform: translateX(-100%);
-  transition: transform var(--duration-base) var(--ease-emphasized);
+  transition: transform var(--duration-base) var(--ease-emphasized), visibility var(--duration-base);
   box-shadow: var(--shadow-2xl);
 }
+/* Keeps the closed drawer out of the tab order. */
+.jl-appshell[data-mobile="true"]:not([data-open="true"]) .jl-appshell__aside { visibility: hidden; }
 /* The sidebar (or any aside child) fills the overlay drawer instead of its own rail width. */
 .jl-appshell[data-mobile="true"] .jl-appshell__aside > * { width: 100%; }
 .jl-appshell[data-mobile="true"][data-open="true"] .jl-appshell__aside { transform: translateX(0); }

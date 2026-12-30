@@ -19,7 +19,7 @@ export interface SnippetProps
 
 function useCopy(text: string): [boolean, () => void] {
   const [done, setDone] = React.useState(false);
-  const copy = React.useCallback(() => {
+  const copy = React.useCallback(async () => {
     const fallback = () => {
       const ta = document.createElement("textarea");
       ta.value = text;
@@ -27,17 +27,14 @@ function useCopy(text: string): [boolean, () => void] {
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
-      try {
-        document.execCommand("copy");
-      } catch {
-        /* noop */
-      }
+      const ok = document.execCommand("copy");
       document.body.removeChild(ta);
+      return ok;
     };
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(fallback);
-    } else {
-      fallback();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      if (!fallback()) return;
     }
     setDone(true);
     setTimeout(() => setDone(false), 1600);

@@ -127,6 +127,8 @@ export function Chart({
   showDots = false,
   showLegend,
   valueFormat = (v) => String(v),
+  onMouseMove,
+  onMouseLeave,
   className = "",
   ...rest
 }: ChartProps) {
@@ -165,17 +167,26 @@ export function Chart({
   const isBar = type === "bar";
   const stackedBar = isBar && stacked && multi;
 
-  let maxV: number, minV: number;
-  if (stackedBar) {
-    const sums = labels.map((_, i) => list.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0));
-    maxV = Math.max(1, ...sums);
-    minV = 0;
-  } else {
-    const all = list.flatMap((s) => s.values);
-    maxV = Math.max(1, ...all);
-    minV = isBar ? 0 : Math.min(0, ...all);
-  }
+  const refLine =
+    referenceLine != null
+      ? typeof referenceLine === "number"
+        ? { value: referenceLine }
+        : referenceLine
+      : null;
+
+  // The scale covers zero, every value (negatives stack downwards) and the reference line.
+  const extremes = stackedBar
+    ? labels.flatMap((_, i) => [
+        list.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0),
+        list.reduce((a, s) => a + Math.min(0, s.values[i] || 0), 0),
+      ])
+    : list.flatMap((s) => s.values);
+  const scale = [0, ...extremes, ...(refLine ? [refLine.value] : [])].filter(Number.isFinite);
+  const maxV = Math.max(...scale);
+  const minV = Math.min(...scale);
   const span = maxV - minV || 1;
+  // Whole numbers on wide scales, enough decimals to tell the ticks apart on small ones.
+  const tickDecimals = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(span / 3))));
 
   const x = (i: number) => padL + (n <= 1 ? innerW / 2 : (innerW * i) / (n - 1));
   const y = (v: number) => padT + innerH - ((v - minV) / span) * innerH;
@@ -192,12 +203,15 @@ export function Chart({
     if (stackedBar) {
       const bw = Math.min(46, band * 0.62);
       labels.forEach((_, i) => {
-        let acc = 0;
+        let up = 0;
+        let down = 0;
         list.forEach((s, si) => {
-          const val = Math.max(0, s.values[i] || 0);
-          const y0 = y(acc);
-          const y1 = y(acc + val);
-          acc += val;
+          const val = s.values[i] || 0;
+          const from = val < 0 ? down : up;
+          const y0 = y(Math.min(from, from + val));
+          const y1 = y(Math.max(from, from + val));
+          if (val < 0) down += val;
+          else up += val;
           const isH = hover && hover.i === i;
           bodies.push(
             <rect
@@ -240,8 +254,9 @@ export function Chart({
     }
   } else {
     list.forEach((s, si) => {
+      if (!s.values.length) return;
       const line = s.values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join(" ");
-      const area = `${line} L${x(n - 1)},${padT + innerH} L${x(0)},${padT + innerH} Z`;
+      const area = `${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`;
       bodies.push(
         <g key={si} style={{ "--_c": s.color } as React.CSSProperties}>
           {type === "area" && <path className="jl-chart__area" d={area} />}
@@ -258,14 +273,8 @@ export function Chart({
     });
   }
 
-  const refLine =
-    referenceLine != null
-      ? typeof referenceLine === "number"
-        ? { value: referenceLine }
-        : referenceLine
-      : null;
-
-  const onMove = (e: React.MouseEvent) => {
+  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    onMouseMove?.(e);
     if (spark || !n || !wrapRef.current) return;
     const rect = wrapRef.current.getBoundingClientRect();
     const px = e.clientX - rect.left;
@@ -285,7 +294,10 @@ export function Chart({
       ref={wrapRef}
       className={["jl-chart", spark ? "jl-chart--spark" : "", className].filter(Boolean).join(" ")}
       onMouseMove={onMove}
-      onMouseLeave={() => setHover(null)}
+      onMouseLeave={(e) => {
+        onMouseLeave?.(e);
+        setHover(null);
+      }}
       {...rest}
     >
       <svg viewBox={`0 0 ${w} ${H}`} height={H} role="img" aria-label="Chart">
@@ -304,7 +316,7 @@ export function Chart({
         {axisOn &&
           gridLines.map((g, i) => (
             <text key={i} className="jl-chart__axis" x={padL - 8} y={g.yy + 3} textAnchor="end">
-              {valueFormat(Math.round(g.v))}
+              {valueFormat(Number(g.v.toFixed(tickDecimals)))}
             </text>
           ))}
         {axisOn &&
@@ -360,13 +372,16 @@ export function Chart({
             {labels[hover.i]}
           </div>
           {multi ? (
-            list.map((s, si) => (
-              <div key={si} className="jl-chart__tip-row">
-                <span className="jl-chart__tip-dot" style={{ background: s.color }} />
-                <span>{s.name}</span>{" "}
-                <b style={{ marginLeft: "auto" }}>{valueFormat(s.values[hover.i])}</b>
-              </div>
-            ))
+            list.map(
+              (s, si) =>
+                s.values[hover.i] != null && (
+                  <div key={si} className="jl-chart__tip-row">
+                    <span className="jl-chart__tip-dot" style={{ background: s.color }} />
+                    <span>{s.name}</span>{" "}
+                    <b style={{ marginLeft: "auto" }}>{valueFormat(s.values[hover.i])}</b>
+                  </div>
+                )
+            )
           ) : (
             <b>{valueFormat(list[0].values[hover.i])}</b>
           )}

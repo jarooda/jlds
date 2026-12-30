@@ -76,7 +76,9 @@
       if (open && !bar.contains(e.target) && !menu.contains(e.target)) setOpen(false);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && open) setOpen(false);
+      if (e.key !== "Escape" || !open || e.defaultPrevented) return;
+      e.preventDefault(); // so it doesn't also close a dialog around the toolbar
+      setOpen(false);
     });
 
     function measure() {

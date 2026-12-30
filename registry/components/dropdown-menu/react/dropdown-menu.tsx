@@ -115,11 +115,12 @@ function DropdownMenuRoot({
 
   // The menu is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
   // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLSpanElement, HTMLDivElement>({
     open,
     side,
     align,
     gap: 8,
+    onDismiss: () => setOpen(false),
   });
   const onMenuKey = useMenuKeys(popupRef);
   const close = React.useCallback(() => setOpen(false), []);
@@ -131,23 +132,6 @@ function DropdownMenuRoot({
     );
     if (first) first.focus();
   }, [open, popupRef]);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      // `contains` covers the portaled menu as well as the trigger.
-      if (!contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, contains]);
 
   const triggerEl = React.isValidElement(trigger)
     ? React.cloneElement(trigger as React.ReactElement<TriggerProps>, {
@@ -192,6 +176,7 @@ function MenuItem({
   tone = "default",
   disabled = false,
   onSelect,
+  onClick,
   className = "",
   children,
   ...rest
@@ -211,6 +196,8 @@ function MenuItem({
       className={cls}
       aria-disabled={disabled || undefined}
       onClick={(e) => {
+        if (disabled) return;
+        onClick?.(e);
         onSelect?.(e);
         close();
       }}
@@ -244,6 +231,7 @@ function MenuCheckboxItem({
   shortcut = null,
   disabled = false,
   closeOnSelect = false,
+  onClick,
   className = "",
   children,
   ...rest
@@ -257,6 +245,8 @@ function MenuCheckboxItem({
       className={["jl-menu__item", className].filter(Boolean).join(" ")}
       aria-disabled={disabled || undefined}
       onClick={(e) => {
+        if (disabled) return;
+        onClick?.(e);
         onCheckedChange?.(!checked, e);
         if (closeOnSelect) close();
       }}
@@ -283,6 +273,7 @@ function MenuRadioItem({
   shortcut = null,
   disabled = false,
   closeOnSelect = false,
+  onClick,
   className = "",
   children,
   ...rest
@@ -298,6 +289,8 @@ function MenuRadioItem({
       className={["jl-menu__item", className].filter(Boolean).join(" ")}
       aria-disabled={disabled || undefined}
       onClick={(e) => {
+        if (disabled) return;
+        onClick?.(e);
         grp?.onChange?.(value, e);
         if (closeOnSelect) close();
       }}

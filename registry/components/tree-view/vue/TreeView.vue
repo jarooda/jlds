@@ -49,6 +49,13 @@ function flatten(nodes: TreeNode[], depth = 0, out: TreeEntry[] = []): TreeEntry
 }
 const visible = computed(() => flatten(props.items));
 
+// The one row Tab lands on. It has to be a visible row, or the tree can't be reached.
+const tabId = computed(() => {
+  const isVisible = (id: string | null) => visible.value.some((v) => v.node.id === id);
+  if (isVisible(focusId.value)) return focusId.value;
+  return isVisible(selected.value) ? selected.value : (visible.value[0]?.node.id ?? null);
+});
+
 function toggle(id: string) {
   const next = expandedSet.value.has(id)
     ? expanded.value.filter((x) => x !== id)
@@ -104,8 +111,9 @@ function onKeydown(e: KeyboardEvent, entry: TreeEntry) {
     case "Enter":
     case " ":
       e.preventDefault();
+      if (node.disabled) break;
       if (hasKids) toggle(node.id);
-      if (!node.disabled) select(node);
+      select(node);
       break;
   }
 }
@@ -113,8 +121,7 @@ function onKeydown(e: KeyboardEvent, entry: TreeEntry) {
 provide<TreeCtx>("jlTree", {
   expandedSet,
   selected,
-  focusId,
-  visible,
+  tabId,
   guides: computed(() => props.guides),
   toggle,
   select,

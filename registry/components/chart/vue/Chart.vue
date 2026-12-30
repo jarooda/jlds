@@ -139,6 +139,14 @@ const legendOn = computed(() =>
 );
 const stackedBar = computed(() => isBar.value && props.stacked && resolved.value.multi);
 
+const refLine = computed<ChartReferenceLine | null>(() =>
+  props.referenceLine != null
+    ? typeof props.referenceLine === "number"
+      ? { value: props.referenceLine }
+      : props.referenceLine
+    : null
+);
+
 const geom = computed(() => {
   const { list, labels } = resolved.value;
   const n = labels.length;
@@ -149,22 +157,24 @@ const geom = computed(() => {
   const innerW = Math.max(10, w.value - padL - padR);
   const innerH = Math.max(10, H.value - padT - padB);
 
-  let maxV: number, minV: number;
-  if (stackedBar.value) {
-    const sums = labels.map((_, i) => list.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0));
-    maxV = Math.max(1, ...sums);
-    minV = 0;
-  } else {
-    const all = list.flatMap((s) => s.values);
-    maxV = Math.max(1, ...all);
-    minV = isBar.value ? 0 : Math.min(0, ...all);
-  }
+  // The scale covers zero, every value (negatives stack downwards) and the reference line.
+  const extremes = stackedBar.value
+    ? labels.flatMap((_, i) => [
+        list.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0),
+        list.reduce((a, s) => a + Math.min(0, s.values[i] || 0), 0),
+      ])
+    : list.flatMap((s) => s.values);
+  const scale = [0, ...extremes, ...(refLine.value ? [refLine.value.value] : [])].filter(Number.isFinite);
+  const maxV = Math.max(...scale);
+  const minV = Math.min(...scale);
   const span = maxV - minV || 1;
+  // Whole numbers on wide scales, enough decimals to tell the ticks apart on small ones.
+  const tickDecimals = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(span / 3))));
   const x = (i: number) => padL + (n <= 1 ? innerW / 2 : (innerW * i) / (n - 1));
   const y = (v: number) => padT + innerH - ((v - minV) / span) * innerH;
   const ticks = 3;
   const gridLines = Array.from({ length: ticks + 1 }, (_, i) => {
-    const v = minV + (span * i) / ticks;
+    const v = Number((minV + (span * i) / ticks).toFixed(tickDecimals));
     return { v, yy: padT + innerH - (innerH * i) / ticks };
   });
   return { n, padL, padR, padT, padB, innerW, innerH, x, y, gridLines };
@@ -179,12 +189,15 @@ const bars = computed(() => {
   if (stackedBar.value) {
     const bw = Math.min(46, band * 0.62);
     for (let i = 0; i < n; i++) {
-      let acc = 0;
+      let up = 0;
+      let down = 0;
       list.forEach((s) => {
-        const val = Math.max(0, s.values[i] || 0);
-        const y0 = y(acc);
-        const y1 = y(acc + val);
-        acc += val;
+        const val = s.values[i] || 0;
+        const from = val < 0 ? down : up;
+        const y0 = y(Math.min(from, from + val));
+        const y1 = y(Math.max(from, from + val));
+        if (val < 0) down += val;
+        else up += val;
         out.push({ x: padL + band * i + (band - bw) / 2, y: y1, w: bw, h: Math.max(0, y0 - y1), color: s.color, i });
       });
     }
@@ -211,28 +224,20 @@ const bars = computed(() => {
 const lines = computed(() => {
   const out: Array<{ color: string; line: string; area: string; dots: Array<{ cx: number; cy: number; i: number }> }> = [];
   if (isBar.value) return out;
-  const { list, labels } = resolved.value;
-  const { x, y, padT, innerH } = geom.value;
-  const n = labels.length;
+  const { list } = resolved.value;
+  const { x, y } = geom.value;
   list.forEach((s) => {
+    if (!s.values.length) return;
     const line = s.values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(v)}`).join(" ");
     out.push({
       color: s.color,
       line,
-      area: `${line} L${x(n - 1)},${padT + innerH} L${x(0)},${padT + innerH} Z`,
+      area: `${line} L${x(s.values.length - 1)},${y(0)} L${x(0)},${y(0)} Z`,
       dots: s.values.map((v, i) => ({ cx: x(i), cy: y(v), i })),
     });
   });
   return out;
 });
-
-const refLine = computed<ChartReferenceLine | null>(() =>
-  props.referenceLine != null
-    ? typeof props.referenceLine === "number"
-      ? { value: props.referenceLine }
-      : props.referenceLine
-    : null
-);
 
 function showXLabel(i: number) {
   const n = geom.value.n;
@@ -293,7 +298,7 @@ function onMove(e: MouseEvent) {
           :y="g.yy + 3"
           text-anchor="end"
         >
-          {{ valueFormat(Math.round(g.v)) }}
+          {{ valueFormat(g.v) }}
         </text>
         <text
           v-for="(lb, i) in resolved.labels"
@@ -372,11 +377,13 @@ function onMove(e: MouseEvent) {
         {{ resolved.labels[hover.i] }}
       </div>
       <template v-if="resolved.multi">
-        <div v-for="(s, si) in resolved.list" :key="si" class="jl-chart__tip-row">
-          <span class="jl-chart__tip-dot" :style="{ background: s.color }" />
-          <span>{{ s.name }}</span>
-          <b style="margin-left: auto">{{ valueFormat(s.values[hover.i] ?? 0) }}</b>
-        </div>
+        <template v-for="(s, si) in resolved.list" :key="si">
+          <div v-if="s.values[hover.i] != null" class="jl-chart__tip-row">
+            <span class="jl-chart__tip-dot" :style="{ background: s.color }" />
+            <span>{{ s.name }}</span>
+            <b style="margin-left: auto">{{ valueFormat(s.values[hover.i]!) }}</b>
+          </div>
+        </template>
       </template>
       <b v-else>{{ valueFormat(resolved.list[0]?.values[hover.i] ?? 0) }}</b>
     </div>

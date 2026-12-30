@@ -178,6 +178,8 @@ function Example() {
 ## Compact & sticky header
 
 `density="compact"` tightens row padding; `stickyHeader` pins the header while the body scrolls.
+The header sticks to the nearest scrolling ancestor or the page, so to scroll the table on its own
+wrap it in an element with a height and `overflow: auto`.
 
 <Preview src="/preview/table/compact.html" />
 

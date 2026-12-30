@@ -63,7 +63,7 @@ export function Pagination({
   };
   const pages = pageList(page, pageCount, siblingCount);
 
-  const from = total != null && pageSize != null ? (page - 1) * pageSize + 1 : null;
+  const from = total != null && pageSize != null ? Math.min((page - 1) * pageSize + 1, total) : null;
   const to = total != null && pageSize != null ? Math.min(page * pageSize, total) : null;
 
   return (

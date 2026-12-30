@@ -46,8 +46,9 @@
     var backdrop = shell.querySelector(".jl-appshell__backdrop");
     if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
 
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && isOpen()) setOpen(false);
+    // On window, which runs after a popup or dialog inside the shell has handled its Escape.
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !e.defaultPrevented && isOpen()) setOpen(false);
     });
 
     if (mql) {

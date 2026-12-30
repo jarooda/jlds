@@ -145,11 +145,13 @@
     var p = typeof promise === "function" ? promise() : promise;
     Promise.resolve(p)
       .then(function (data) {
+        if (el.__leaving) return; // dismissed while loading
         var m = typeof msgs.success === "function" ? msgs.success(data) : msgs.success;
         dismiss(el);
         show({ tone: "success", description: m || "Done", duration: 4500 });
       })
       .catch(function (err) {
+        if (el.__leaving) return;
         var m = typeof msgs.error === "function" ? msgs.error(err) : msgs.error;
         dismiss(el);
         show({ tone: "danger", description: m || "Something went wrong", duration: 4500 });

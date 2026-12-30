@@ -40,7 +40,9 @@
   transition: grid-template-rows var(--duration-base) var(--ease-emphasized);
 }
 .jl-collapsible[data-open="true"] > .jl-collapsible__region { grid-template-rows: 1fr; }
-.jl-collapsible__content { overflow: hidden; min-height: 0; }
+.jl-collapsible__content { overflow: hidden; min-height: 0; transition: visibility var(--duration-base); }
+/* Keeps the closed content out of the tab order. */
+.jl-collapsible:not([data-open="true"]) > .jl-collapsible__region > .jl-collapsible__content { visibility: hidden; }
 .jl-collapsible__inner {
   padding: var(--space-1) var(--space-3) var(--space-3);
   font-size: var(--text-base); color: var(--text-secondary); line-height: var(--leading-normal);
@@ -50,5 +52,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jl-collapsible__region, .jl-collapsible__chevron { transition: none; }
+  .jl-collapsible__region, .jl-collapsible__content, .jl-collapsible__chevron { transition: none; }
 }

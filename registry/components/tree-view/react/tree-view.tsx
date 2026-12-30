@@ -67,6 +67,10 @@ export function TreeView({
 
   const visible = React.useMemo(() => flatten(items, expandedSet), [items, expandedSet]);
 
+  // The one row Tab lands on. It has to be a visible row, or the tree can't be reached.
+  const isVisible = (id: string | null) => visible.some((v) => v.node.id === id);
+  const tabId = isVisible(focusId) ? focusId : isVisible(selected) ? selected : visible[0]?.node.id;
+
   const setExpanded = (next: string[]) => {
     if (!expControlled) setExpInternal(next);
     onExpandedChange?.(next);
@@ -120,8 +124,9 @@ export function TreeView({
       case "Enter":
       case " ":
         e.preventDefault();
+        if (node.disabled) break;
         if (hasKids) toggle(node.id);
-        if (!node.disabled) select(node);
+        select(node);
         break;
       default:
         break;
@@ -139,9 +144,6 @@ export function TreeView({
     const isOpen = expandedSet.has(node.id);
     const isSel = selected === node.id;
     const entry: Entry = { node, depth };
-    const isDefaultFocus =
-      selected === node.id || (selected == null && visible[0] && visible[0].node.id === node.id);
-    const tab = (focusId == null ? isDefaultFocus : focusId === node.id) ? 0 : -1;
     return (
       <li className="jl-tree__li" role="none" key={node.id}>
         <div
@@ -157,7 +159,7 @@ export function TreeView({
           aria-expanded={hasKids ? isOpen : undefined}
           aria-selected={isSel}
           aria-disabled={node.disabled || undefined}
-          tabIndex={tab}
+          tabIndex={node.id === tabId ? 0 : -1}
           style={{ paddingLeft: guides ? undefined : `calc(${depth} * 16px + var(--space-2))` }}
           onClick={() => {
             if (node.disabled) return;
