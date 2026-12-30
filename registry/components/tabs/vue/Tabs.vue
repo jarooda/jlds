@@ -25,6 +25,27 @@ const norm = computed(() =>
   props.items.map((it) => (typeof it === "string" ? { value: it, label: it } : it))
 );
 
+const enabled = computed(() => norm.value.filter((t) => !("disabled" in t && t.disabled)));
+// One Tab stop for the strip: the selected tab, or the first enabled one.
+const stop = computed(() => enabled.value.find((t) => t.value === props.modelValue) ?? enabled.value[0]);
+
+function onKey(e: KeyboardEvent, tab: (typeof norm.value)[number]) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const list = enabled.value;
+  const i = list.indexOf(tab);
+  const n = list.length;
+  let next;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") next = list[(i + 1) % n];
+  else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = list[(i - 1 + n) % n];
+  else if (e.key === "Home") next = list[0];
+  else if (e.key === "End") next = list[n - 1];
+  if (!next) return;
+  e.preventDefault();
+  const strip = (e.currentTarget as HTMLElement).parentElement;
+  (strip?.children[norm.value.indexOf(next)] as HTMLElement).focus();
+  select(next.value);
+}
+
 function select(v: string, disabled?: boolean) {
   if (disabled) return;
   emit("update:modelValue", v);
@@ -47,6 +68,8 @@ function select(v: string, disabled?: boolean) {
       :aria-selected="modelValue === t.value"
       :aria-disabled="('disabled' in t && t.disabled) || undefined"
       :disabled="('disabled' in t && t.disabled) || undefined"
+      :tabindex="t === stop ? 0 : -1"
+      @keydown="onKey($event, t)"
       @click="select(t.value, 'disabled' in t ? t.disabled : false)"
     >
       {{ t.label }}

@@ -57,10 +57,10 @@ export interface AnchoredPopup<A extends HTMLElement = HTMLElement, P extends HT
 const VIEWPORT_MARGIN = 8;
 
 /** Open popup → its anchor, to trace a popup back to the one it was opened from. */
-const anchors = new WeakMap<Element, HTMLElement>();
+export const anchors = new WeakMap<Element, HTMLElement>();
 
 /** Open popups in stacking order; tooltips are never dismissed. */
-const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])';
+export const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])';
 
 /* useLayoutEffect warns when it runs during SSR; the popup is client-only anyway. */
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
