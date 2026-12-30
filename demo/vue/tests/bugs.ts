@@ -38,6 +38,11 @@ const fruit = [
 const App = defineComponent(() => () => [
   h(Button, { id: "button", variant: variant.value }, () => "Save"),
   h("div", { id: "input" }, h(Input, { id: "email", class: "mine", "aria-label": label.value, onClick: () => log.push("click") })),
+  h("form", { id: "login", onSubmit: (e: Event) => e.preventDefault() }, [
+    h(Input, { id: "pass", type: "password", revealable: true }),
+    h(Input, { id: "plain-pass", type: "password" }),
+    h(Input, { id: "not-pass", type: "email", revealable: true }),
+  ]),
   h("div", { id: "combobox" }, h(Combobox, {
     options: fruit,
     modelValue: value.value,
@@ -71,6 +76,18 @@ $("#email").click();
 check("Input puts attributes on the input once", [document.querySelectorAll("#email").length, $("#email").tagName, log.splice(0)], [1, "INPUT", ["click"]]);
 check("Input keeps class on the wrapper", !!$("#input > .jl-input-wrap.mine"), true);
 check("Input attributes stay reactive", $("#email").getAttribute("aria-label"), "second");
+
+const reveal = $<HTMLButtonElement>("#login .jl-input-reveal");
+const secret = $<HTMLInputElement>("#pass");
+const states = [secret.type];
+reveal.click();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+$<HTMLFormElement>("#login").requestSubmit();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
+check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

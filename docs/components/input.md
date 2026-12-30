@@ -187,6 +187,50 @@ Add `invalid` for error styling (red border + danger focus ring) or `disabled`.
 
 :::
 
+## Show password
+
+`revealable` adds a button to a `type="password"` field that shows and hides what was typed. It hides
+the password again when the form is submitted, so the browser doesn't remember it as plain text.
+
+<Preview src="/preview/input/password.html" />
+
+::: code-group
+
+```html [HTML]
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/input.js" defer></script>
+
+<div class="jl-field">
+  <label class="jl-field__label" for="password">Password</label>
+  <div class="jl-input-wrap jl-input-wrap--md">
+    <input id="password" class="jl-input" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" />
+    <button type="button" class="jl-input-reveal" aria-label="Show password" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /><path class="jl-input-reveal__slash" d="M4 4l16 16" /></svg>
+    </button>
+  </div>
+</div>
+```
+
+```vue [Vue]
+<template>
+  <Field label="Password" html-for="password">
+    <Input id="password" v-model="password" type="password" revealable autocomplete="current-password" />
+  </Field>
+</template>
+```
+
+```tsx [React]
+<Field label="Password" htmlFor="password">
+  <Input id="password" type="password" revealable autoComplete="current-password" />
+</Field>
+```
+
+:::
+
+Use `autocomplete="new-password"` on a sign-up form, so password managers offer a strong one. If your
+app isn't in English, translate the button's name with `revealLabel` (HTML: `aria-label`). Keep the
+name the same in both states: screen readers already say whether the button is pressed.
+
 ## Props
 
 ### React
@@ -203,6 +247,8 @@ Add `invalid` for error styling (red border + danger focus ring) or `disabled`.
 | `suffix` | `React.ReactNode` | — | Inline text/node after the field |
 | `clearable` | `boolean` | `false` | Show a × to clear a non-empty controlled value |
 | `onClear` | `(e) => void` | — | Clear handler (defaults to emitting an empty-value change) |
+| `revealable` | `boolean` | `false` | Show a show/hide button on a `type="password"` field |
+| `revealLabel` | `string` | `"Show password"` | Name of that button for screen readers |
 | `invalid` | `boolean` | `false` | Show error styling |
 
 ### Vue
@@ -216,6 +262,8 @@ inner `<input>`.
 | `prefix` | `string` | — | Inline text before the field (or `prefix` slot) |
 | `suffix` | `string` | — | Inline text after the field (or `suffix` slot) |
 | `clearable` | `boolean` | `false` | Show a × to clear; emits `clear` and sets value to `""` |
+| `revealable` | `boolean` | `false` | Show a show/hide button on a `type="password"` field |
+| `revealLabel` | `string` | `"Show password"` | Name of that button for screen readers |
 | `invalid` | `boolean` | `false` | Show error styling |
 | `disabled` | `boolean` | `false` | Disable the field |
 | `modelValue` | `string \| number` | — | Bound value (`v-model`) |
@@ -232,5 +280,7 @@ inner `<input>`.
 | `.jl-input-adorn` | Leading/trailing icon or text slot |
 | `.jl-input-affix` | Inline prefix/suffix text addon |
 | `.jl-input-clear` | Clear (×) button |
+| `.jl-input-reveal` | Show/hide button for a password. Needs `input.js` |
+| `.jl-input-reveal__slash` | The line through its icon, drawn while the password shows |
 | `[data-invalid="true"]` | Error styling (on the wrapper) |
 | `[data-disabled="true"]` | Disabled styling (on the wrapper) |

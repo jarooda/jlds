@@ -6,6 +6,7 @@ import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
+import { Input } from "../../../registry/components/input/react";
 import { NumberInput } from "../../../registry/components/number-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
@@ -50,6 +51,11 @@ function App() {
         <Select id="select" placeholder="Pick" options={["A", "B"]} />
         <Button id="button">Plain</Button>
       </form>
+      <form id="login" onSubmit={(e) => e.preventDefault()}>
+        <Input id="pass" type="password" revealable />
+        <Input id="plain-pass" type="password" />
+        <Input id="not-pass" type="email" revealable />
+      </form>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -63,6 +69,18 @@ function App() {
 
 createRoot($("#root")).render(<App />);
 await wait(100);
+
+const reveal = $<HTMLButtonElement>("#login .jl-input-reveal");
+const secret = $<HTMLInputElement>("#pass");
+const states = [secret.type];
+reveal.click();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+$<HTMLFormElement>("#login").requestSubmit();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
+check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

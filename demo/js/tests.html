@@ -59,6 +59,10 @@
       <button class="jl-number__btn--dec">-</button><input class="jl-number__input" /><button class="jl-number__btn--inc">+</button>
     </div>
 
+    <form id="login" onsubmit="return false">
+      <div class="jl-input-wrap"><input class="jl-input" id="pass" type="password" /><button type="button" class="jl-input-reveal" aria-label="Show password" aria-pressed="false"></button></div>
+    </form>
+
     <ul class="jl-tree" id="tree" role="tree">
       <li class="jl-tree__li">
         <div class="jl-tree__row" role="treeitem" id="parent">A</div>
@@ -130,6 +134,13 @@
         check("slider has no float noise", $("#slider .jl-slider__value").textContent, "0.3");
         $("#number .jl-number__btn--inc").click();
         check("first step on an empty number is the minimum", $("#number input").value, "1");
+        const secret = $("#pass"), reveal = $("#login .jl-input-reveal");
+        const states = [secret.type];
+        reveal.click();
+        states.push(secret.type, reveal.getAttribute("aria-pressed"));
+        $("#login").requestSubmit();
+        states.push(secret.type, reveal.getAttribute("aria-pressed"));
+        check("input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
         check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");
