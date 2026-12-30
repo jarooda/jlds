@@ -31,6 +31,7 @@ full workflow.
 
 [Page Header](/components/page-header) ·
 [Tabs](/components/tabs) ·
+[Item](/components/item) ·
 [Field](/components/field) ·
 [Input](/components/input) ·
 [Textarea](/components/textarea) ·

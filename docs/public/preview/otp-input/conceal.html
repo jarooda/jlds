@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/field.css">
+    <link rel="stylesheet" href="/css/otp-input.css">
+    <style>
+      body { margin: 0; padding: var(--space-4); }
+      .jl-field { max-width: 304px; margin-inline: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="jl-field">
+      <label class="jl-field__label" for="pin">PIN</label>
+      <div class="jl-otp" style="--length: 4">
+        <div class="jl-otp__cells" aria-hidden="true">
+          <span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span>
+        </div>
+        <input id="pin" class="jl-otp__input" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" />
+      </div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/otp-input.js"></script>
+    <script src="/preview/resize.js"></script>
+  </body>
+</html>

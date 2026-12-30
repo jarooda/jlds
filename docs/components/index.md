@@ -1,6 +1,6 @@
 # Components
 
-61 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+66 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -29,6 +29,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Input](/components/input) | Single-line text field with optional leading icon and trailing content | Responsive |
 | [Textarea](/components/textarea) | Multi-line text field | Responsive |
 | [Number Input](/components/number-input) | Numeric field with −/+ steppers and min/max limits | Responsive |
+| [OTP Input](/components/otp-input) | One-time code field with paste and SMS autofill | Responsive |
 | [Select](/components/select) | Styled native dropdown | Adaptive |
 | [Combobox](/components/combobox) | Searchable select: single or multiple, creatable, and async | Adaptive |
 | [Date Picker](/components/date-picker) | A button that opens a calendar, plus a standalone Calendar | Adaptive |
@@ -49,6 +50,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Drawer](/components/drawer) | A panel that slides in from an edge | Adaptive |
 | [Popover](/components/popover) | A floating panel anchored to a trigger | Adaptive |
 | [Dropdown Menu](/components/dropdown-menu) | A trigger that opens a floating list of actions | Adaptive |
+| [Context Menu](/components/context-menu) | Actions on right-click or long press | Adaptive |
 | [Tooltip](/components/tooltip) | Hover/focus hint that wraps a single trigger element | Adaptive |
 | [Command Palette](/components/command-palette) | A ⌘K launcher with fuzzy search and grouped results | Same at every size |
 | [Anchored Popup](/components/anchored-popup) | Positioning primitive that keeps a popup from being clipped. The overlays install it for you | Adaptive |
@@ -60,6 +62,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Sidebar](/components/sidebar) | App navigation that can collapse to an icon rail | Adaptive |
 | [Bottom Nav](/components/bottom-nav) | Fixed tab bar for phones, the counterpart to Sidebar | Adaptive |
 | [Tabs](/components/tabs) | Horizontal section switcher | Responsive |
+| [Link](/components/link) | Text link for sentences, or a quiet one that stands alone | Responsive |
 | [Breadcrumb](/components/breadcrumb) | Hierarchical location trail | Responsive |
 | [Pagination](/components/pagination) | Page navigation for tables and lists | Responsive |
 | [Stepper](/components/stepper) | Progress through an ordered sequence of steps | Responsive |
@@ -74,6 +77,8 @@ The last column says how a component behaves on small screens. For the details, 
 | [Stat](/components/stat) | A metric tile: label, large value, and an optional trend | Responsive |
 | [Timeline](/components/timeline) | A vertical feed of events | Same at every size |
 | [Tree View](/components/tree-view) | Nested, expandable tree for files or navigation | Same at every size |
+| [Item](/components/item) | A list row: media, title, description, and a value or control | Responsive |
+| [Description List](/components/description-list) | Label and value pairs, in aligned columns or with values on the right | Same at every size |
 | [Swipe Row](/components/swipe-row) | List row whose actions show on swipe or hover | Adaptive |
 | [Avatar](/components/avatar) | User image that falls back to initials, with a status dot | Same at every size |
 | [Badge](/components/badge) | Compact status or metadata label | Same at every size |

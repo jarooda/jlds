@@ -380,6 +380,62 @@
     };
   };
 
+  function menuItems(pop) {
+    return Array.prototype.slice
+      .call(pop.querySelectorAll('[role^="menuitem"]'))
+      .filter(function (el) {
+        return el.getAttribute("aria-disabled") !== "true";
+      });
+  }
+
+  /* Arrow keys and item clicks for a .jl-menu__pop: Dropdown Menu and Context Menu. */
+  util.menuPanel = function (pop, close) {
+    pop.addEventListener("keydown", function (e) {
+      var list = menuItems(pop);
+      if (!list.length) return;
+      var i = list.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list[(i + 1) % list.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        list[(i - 1 + list.length) % list.length].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      }
+    });
+
+    pop.querySelectorAll(".jl-menu__item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (item.getAttribute("aria-disabled") === "true") return;
+        var role = item.getAttribute("role");
+        if (role === "menuitemcheckbox") {
+          item.setAttribute(
+            "aria-checked",
+            item.getAttribute("aria-checked") === "true" ? "false" : "true"
+          );
+          if (item.hasAttribute("data-close-on-select")) close();
+          return;
+        }
+        if (role === "menuitemradio") {
+          var parent = item.parentElement;
+          if (parent) {
+            parent.querySelectorAll('[role="menuitemradio"]').forEach(function (r) {
+              r.setAttribute("aria-checked", r === item ? "true" : "false");
+            });
+          }
+          if (item.hasAttribute("data-close-on-select")) close();
+          return;
+        }
+        close();
+      });
+    });
+  };
+
   var FOCUSABLE =
     'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
@@ -1517,6 +1573,140 @@
   });
 })();
 
+/* ---- context-menu.js ---- */
+/* JLDS behavior — ContextMenu. Opens the .jl-menu__pop[hidden] inside a .jl-context-menu at the
+ * pointer, on right-click, long press, Shift+F10 and the Menu key. Requires core.js and
+ * util.js (or the all.js bundle). */
+(function () {
+  function register(name, fn) {
+    var J = (window.JLDS = window.JLDS || {});
+    if (J.register) J.register(name, fn);
+    else (J._pending = J._pending || []).push([name, fn]);
+  }
+
+  /* Text fields keep the browser's own menu, for paste and spelling. */
+  function isEditable(target) {
+    return !!target.closest("input, textarea, [contenteditable]");
+  }
+
+  /* Turn a long press (iOS sends no contextmenu event) and Shift+F10 (macOS sends none) into a
+   * contextmenu event, so there is one way in. */
+  function listenForMenuRequests(region) {
+    var timer;
+    var x = 0;
+    var y = 0;
+    var held = false;
+
+    // True when the event was handled, so a menu opened.
+    function ask(target, clientX, clientY) {
+      return !target.dispatchEvent(
+        new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: clientX, clientY: clientY })
+      );
+    }
+    function stop() {
+      clearTimeout(timer);
+    }
+
+    region.addEventListener("pointerdown", function (e) {
+      stop(); // a second finger cancels too
+      held = false;
+      if (e.pointerType !== "touch" || !e.isPrimary || isEditable(e.target)) return;
+      x = e.clientX;
+      y = e.clientY;
+      timer = setTimeout(function () {
+        held = ask(e.target, x, y);
+      }, 500);
+    });
+    region.addEventListener("pointermove", function (e) {
+      if (Math.hypot(e.clientX - x, e.clientY - y) > 10) stop();
+    });
+    region.addEventListener("pointerup", stop);
+    region.addEventListener("pointercancel", stop);
+    region.addEventListener("contextmenu", stop); // Android sends its own
+    // Lifting the finger must not also click what is under it.
+    region.addEventListener(
+      "touchend",
+      function (e) {
+        if (held) e.preventDefault();
+        held = false;
+      },
+      { passive: false }
+    );
+    region.addEventListener("keydown", function (e) {
+      if (e.key !== "F10" || !e.shiftKey || e.defaultPrevented || isEditable(e.target)) return;
+      e.preventDefault();
+      var r = e.target.getBoundingClientRect();
+      ask(e.target, r.left, r.bottom);
+    });
+  }
+
+  function initContextMenu(region) {
+    if (region.__jlContextMenu) return;
+    region.__jlContextMenu = true;
+    var pop = region.querySelector(":scope > .jl-menu__pop");
+    if (!pop) return;
+    pop.hidden = true;
+
+    // Placed where the pointer was; the menu is anchored to it, and it scrolls with the region.
+    var point = document.createElement("span");
+    point.className = "jl-context-menu__point";
+    point.setAttribute("aria-hidden", "true");
+    region.appendChild(point);
+
+    var anchored = null;
+    var cleanup = null;
+    var returnTo = null;
+
+    function close() {
+      if (pop.hidden) return;
+      // Not when an item already moved focus somewhere, such as to a rename field.
+      if (pop.contains(document.activeElement) && returnTo) returnTo.focus({ preventScroll: true });
+      pop.hidden = true;
+      anchored.release();
+      cleanup();
+    }
+
+    region.addEventListener("contextmenu", function (e) {
+      if (e.defaultPrevented || isEditable(e.target)) return;
+      e.preventDefault();
+      var r = region.getBoundingClientRect();
+      point.style.left = e.clientX - r.left - region.clientLeft + region.scrollLeft + "px";
+      point.style.top = e.clientY - r.top - region.clientTop + region.scrollTop + "px";
+      if (!pop.hidden) {
+        anchored.update();
+        return;
+      }
+      var u = window.JLDS.util;
+      returnTo = document.activeElement;
+      pop.hidden = false;
+      anchored = u.anchorPopup(point, pop, { gap: 0 });
+      var a = u.onClickOutside([point, pop], close);
+      var b = u.onEscape(close);
+      cleanup = function () {
+        a();
+        b();
+      };
+      var first = pop.querySelector('[role^="menuitem"]:not([aria-disabled="true"])');
+      if (first) first.focus({ preventScroll: true });
+    });
+
+    pop.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+    pop.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab") return;
+      e.preventDefault();
+      close();
+    });
+    window.JLDS.util.menuPanel(pop, close);
+    listenForMenuRequests(region);
+  }
+
+  register("context-menu", function (root) {
+    root.querySelectorAll(".jl-context-menu").forEach(initContextMenu);
+  });
+})();
+
 /* ---- date-picker.js ---- */
 /* JLDS behavior — DatePicker / Calendar. Builds the month grid for any .jl-cal
  * (nav between months, click to select; emits jl-cal:change) and wires
@@ -1966,14 +2156,6 @@
     else (J._pending = J._pending || []).push([name, fn]);
   }
 
-  function items(pop) {
-    return Array.prototype.slice
-      .call(pop.querySelectorAll('[role^="menuitem"]'))
-      .filter(function (el) {
-        return el.getAttribute("aria-disabled") !== "true";
-      });
-  }
-
   function initMenu(menu) {
     if (menu.__jlMenu) return;
     menu.__jlMenu = true;
@@ -2016,7 +2198,7 @@
         a();
         b();
       };
-      var first = items(pop)[0];
+      var first = pop.querySelector('[role^="menuitem"]:not([aria-disabled="true"])');
       if (first) first.focus();
     }
 
@@ -2030,50 +2212,7 @@
       else close();
     });
 
-    pop.addEventListener("keydown", function (e) {
-      var list = items(pop);
-      if (!list.length) return;
-      var i = list.indexOf(document.activeElement);
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        list[(i + 1) % list.length].focus();
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        list[(i - 1 + list.length) % list.length].focus();
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        list[0].focus();
-      } else if (e.key === "End") {
-        e.preventDefault();
-        list[list.length - 1].focus();
-      }
-    });
-
-    pop.querySelectorAll(".jl-menu__item").forEach(function (item) {
-      item.addEventListener("click", function () {
-        if (item.getAttribute("aria-disabled") === "true") return;
-        var role = item.getAttribute("role");
-        if (role === "menuitemcheckbox") {
-          item.setAttribute(
-            "aria-checked",
-            item.getAttribute("aria-checked") === "true" ? "false" : "true"
-          );
-          if (item.hasAttribute("data-close-on-select")) close();
-          return;
-        }
-        if (role === "menuitemradio") {
-          var parent = item.parentElement;
-          if (parent) {
-            parent.querySelectorAll('[role="menuitemradio"]').forEach(function (r) {
-              r.setAttribute("aria-checked", r === item ? "true" : "false");
-            });
-          }
-          if (item.hasAttribute("data-close-on-select")) close();
-          return;
-        }
-        close();
-      });
-    });
+    window.JLDS.util.menuPanel(pop, close);
   }
 
   register("menu", function (root) {
@@ -2331,6 +2470,71 @@
 
   register("number", function (root) {
     root.querySelectorAll(".jl-number").forEach(initNumber);
+  });
+})();
+
+/* ---- otp-input.js ---- */
+/* JLDS behavior — OTP input. Requires core.js (or all.js).
+ * Contract: .jl-otp holding one .jl-otp__cell per digit and a .jl-otp__input. Accepts digits, or
+ * what data-mask on .jl-otp allows: # digit, @ letter, * either; other characters are separators.
+ * Emits jl-otp:complete, with the code in detail.value, when the last cell is filled. */
+(function () {
+  function register(name, fn) {
+    var J = (window.JLDS = window.JLDS || {});
+    if (J.register) J.register(name, fn);
+    else (J._pending = J._pending || []).push([name, fn]);
+  }
+
+  var SYMBOLS = { "#": /[0-9]/, "@": /[a-zA-Z]/, "*": /[a-zA-Z0-9]/ };
+
+  // Keeps the characters that fit, in order, and drops the rest.
+  function fit(text, cells) {
+    var out = "";
+    text.split("").forEach(function (c) {
+      var accepts = cells[out.length];
+      if (accepts && accepts.test(c)) out += c;
+    });
+    return out;
+  }
+
+  function initOtp(el) {
+    if (el.__jlOtp) return;
+    var input = el.querySelector(".jl-otp__input");
+    if (!input) return;
+    el.__jlOtp = true;
+
+    var count = el.querySelectorAll(".jl-otp__cell").length;
+    var cells = (el.dataset.mask || "#".repeat(count))
+      .split("")
+      .map(function (c) { return SYMBOLS[c]; })
+      .filter(Boolean);
+    var last = input.value;
+
+    input.addEventListener("input", function () {
+      var next = fit(input.value, cells);
+      if (input.value !== next) {
+        var caret = fit(input.value.slice(0, input.selectionStart), cells).length;
+        input.value = next;
+        input.setSelectionRange(caret, caret);
+      }
+      if (next !== last && next.length === cells.length) {
+        el.dispatchEvent(new CustomEvent("jl-otp:complete", { detail: { value: next }, bubbles: true }));
+      }
+      last = next;
+    });
+
+    input.addEventListener("paste", function (e) {
+      var code = fit(e.clipboardData.getData("text"), cells);
+      if (input.readOnly || code.length < cells.length) return;
+      // A whole code replaces what is there, wherever the caret is.
+      e.preventDefault();
+      input.value = code;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  register("otp", function (root) {
+    root.querySelectorAll(".jl-otp").forEach(initOtp);
   });
 })();
 

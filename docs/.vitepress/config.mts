@@ -6,15 +6,15 @@ import { npmVersion, pinVersion } from '../scripts/npm-version.mjs'
 const componentGroups: Record<string, string[]> = {
   'Actions': ['button', 'icon-button', 'toggle', 'segmented-control', 'toolbar'],
   'Forms': [
-    'field', 'input', 'textarea', 'number-input', 'select', 'combobox', 'date-picker', 'time-picker', 'wheel', 'checkbox',
+    'field', 'input', 'textarea', 'number-input', 'otp-input', 'select', 'combobox', 'date-picker', 'time-picker', 'wheel', 'checkbox',
     'radio-group', 'switch', 'slider', 'rating', 'file-upload'
   ],
   'Overlays': [
-    'dialog', 'drawer', 'popover', 'dropdown-menu', 'tooltip', 'command-palette', 'anchored-popup'
+    'dialog', 'drawer', 'popover', 'dropdown-menu', 'context-menu', 'tooltip', 'command-palette', 'anchored-popup'
   ],
-  'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'breadcrumb', 'pagination', 'stepper'],
+  'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'link', 'breadcrumb', 'pagination', 'stepper'],
   'Data display': [
-    'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'swipe-row', 'avatar',
+    'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'item', 'description-list', 'swipe-row', 'avatar',
     'badge', 'tag', 'kbd', 'snippet'
   ],
   'Feedback': ['alert', 'banner', 'toast', 'progress', 'spinner', 'skeleton', 'empty-state'],
@@ -24,7 +24,7 @@ const componentGroups: Record<string, string[]> = {
   ]
 }
 
-const titleCase = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash && ' ') + c.toUpperCase())
+const titleCase = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash && ' ') + c.toUpperCase()).replace('Otp', 'OTP')
 
 // Fail the build if a component page is missing from the sidebar, or the reverse.
 {

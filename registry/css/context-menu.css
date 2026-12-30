@@ -1,0 +1,10 @@
+/* The menu itself is .jl-menu__pop from dropdown-menu.css. */
+.jl-context-menu { position: relative; }
+/* Placed where the pointer was; the menu is anchored to it. */
+.jl-context-menu__point { position: absolute; width: 0; height: 0; pointer-events: none; }
+
+/* A long press opens the menu, so it must not also select text or open the iOS preview. */
+@media (pointer: coarse) {
+  .jl-context-menu { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .jl-context-menu :is(input, textarea, [contenteditable]) { -webkit-user-select: text; user-select: text; }
+}
