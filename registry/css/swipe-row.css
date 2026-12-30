@@ -36,10 +36,10 @@
   background: var(--accent);
 }
 .jl-swiperow__action[data-tone="danger"] {
-  background: var(--danger, #dc2626);
+  background: var(--danger-solid, var(--danger));
 }
 .jl-swiperow__action[data-tone="warning"] {
-  background: var(--warning, #d97706);
+  background: var(--warning-solid, var(--warning));
 }
 .jl-swiperow__action:focus-visible {
   outline: 2px solid var(--text-on-brand);

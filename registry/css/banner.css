@@ -44,9 +44,9 @@
 
 /* Solid variants */
 .jl-banner--solid { color: var(--text-on-brand); }
-.jl-banner--solid.jl-banner--info    { background: var(--info); }
-.jl-banner--solid.jl-banner--success { background: var(--success); }
-.jl-banner--solid.jl-banner--warning { background: var(--warning); }
-.jl-banner--solid.jl-banner--danger  { background: var(--danger); }
+.jl-banner--solid.jl-banner--info    { background: var(--info-solid, var(--info)); }
+.jl-banner--solid.jl-banner--success { background: var(--success-solid, var(--success)); }
+.jl-banner--solid.jl-banner--warning { background: var(--warning-solid, var(--warning)); }
+.jl-banner--solid.jl-banner--danger  { background: var(--danger-solid, var(--danger)); }
 .jl-banner--solid.jl-banner--accent  { background: var(--accent); color: var(--text-on-brand); }
 .jl-banner--solid.jl-banner--neutral { background: var(--surface-inverse); color: var(--text-inverse); }

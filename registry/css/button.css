@@ -62,7 +62,7 @@
 .jl-btn--subtle:hover:not(:disabled) { background: var(--accent-muted); }
 
 .jl-btn--danger {
-  background: var(--danger);
+  background: var(--danger-solid, var(--danger));
   color: var(--text-on-brand);
   box-shadow: var(--shadow-xs);
 }
