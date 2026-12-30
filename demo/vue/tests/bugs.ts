@@ -11,6 +11,7 @@ import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
 import { Item } from "../../../registry/components/item/vue";
 import { Link } from "../../../registry/components/link/vue";
+import { OtpInput } from "../../../registry/components/otp-input/vue";
 import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
@@ -90,6 +91,9 @@ const App = defineComponent(() => () => [
   ]),
   h(Link, { id: "link", href: "#x" }, () => "In"),
   h(Link, { id: "link-out", href: "#x", external: true }, () => "Out"),
+  h(OtpInput, { id: "pin", "aria-label": "PIN", length: 4, conceal: true }),
+  h(OtpInput, { id: "mask", "aria-label": "Invite", mask: "@@@-#*", onComplete: (v: string) => log.push("mask " + v) }),
+  h(OtpInput, { id: "otp", "aria-label": "Code", onComplete: (v: string) => log.push("otp " + v) }),
   h(Item, { id: "row-plain", title: "Plain" }),
   h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
   h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
@@ -134,6 +138,35 @@ check(
   "Link opens a new tab and says so only when external",
   ["#link", "#link-out"].map((s) => [$(s).getAttribute("target"), $(s).getAttribute("rel"), $(s + " svg")?.getAttribute("aria-label") ?? null]),
   [[null, null, null], ["_blank", "noopener", "(opens in a new tab)"]]
+);
+
+const otpType = (text: string, id = "#otp") => {
+  const el = $<HTMLInputElement>(id);
+  el.value = text;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const otpPaste = (text: string) => {
+  const data = new DataTransfer();
+  data.setData("text", text);
+  $("#otp").dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+};
+otpType("12a");
+await wait();
+const partial = $<HTMLInputElement>("#otp").value;
+otpPaste("123-456");
+await wait();
+otpPaste("987 654");
+await wait();
+otpType("9876543");
+await wait();
+check("OtpInput conceals a PIN only when asked", [$<HTMLInputElement>("#pin").type, $<HTMLInputElement>("#otp").type], ["password", "text"]);
+check("OtpInput keeps digits, replaces on paste, and completes once per code", [partial, $<HTMLInputElement>("#otp").value, log.splice(0)], ["12", "987654", ["otp 123456", "otp 987654"]]);
+otpType("1ab-c-x9z!", "#mask");
+await wait();
+check(
+  "OtpInput follows its mask and leaves separators out",
+  [$<HTMLInputElement>("#mask").value, log.splice(0), $("#mask").closest(".jl-otp")!.querySelectorAll(".jl-otp__cell").length, $<HTMLInputElement>("#mask").validity.valid],
+  ["abc9z", ["mask abc9z"], 5, true]
 );
 
 const input = $<HTMLInputElement>("#combobox input");

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/field.css">
+    <link rel="stylesheet" href="/css/otp-input.css">
+    <style>
+      body { margin: 0; padding: var(--space-4); }
+      .jl-field { max-width: 304px; margin-inline: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="jl-field">
+      <label class="jl-field__label" for="code-busy">Verification code</label>
+      <div class="jl-otp">
+        <div class="jl-otp__cells" aria-hidden="true">
+          <span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span>
+        </div>
+        <input id="code-busy" class="jl-otp__input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" value="482913" readonly aria-busy="true" />
+      </div>
+      <div class="jl-field__hint" role="status">Checking the code…</div>
+    </div>
+    <script src="/js/core.js"></script>
+    <script src="/js/otp-input.js"></script>
+    <script src="/preview/resize.js"></script>
+  </body>
+</html>

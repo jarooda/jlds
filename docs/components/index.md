@@ -1,6 +1,6 @@
 # Components
 
-62 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+63 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -29,6 +29,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Input](/components/input) | Single-line text field with optional leading icon and trailing content | Responsive |
 | [Textarea](/components/textarea) | Multi-line text field | Responsive |
 | [Number Input](/components/number-input) | Numeric field with −/+ steppers and min/max limits | Responsive |
+| [OTP Input](/components/otp-input) | One-time code field with paste and SMS autofill | Responsive |
 | [Select](/components/select) | Styled native dropdown | Adaptive |
 | [Combobox](/components/combobox) | Searchable select: single or multiple, creatable, and async | Adaptive |
 | [Date Picker](/components/date-picker) | A button that opens a calendar, plus a standalone Calendar | Adaptive |

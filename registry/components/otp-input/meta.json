@@ -1,0 +1,14 @@
+{
+  "name": "otp-input",
+  "description": "One-time code field for two-step sign-in and email codes. One real input drawn as cells, so paste and SMS autofill work.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["otp-input.tsx", "index.ts"],
+    "vue": ["OtpInput.vue", "index.ts"]
+  },
+  "registryDependencies": []
+}
