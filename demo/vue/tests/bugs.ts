@@ -7,6 +7,7 @@ import { Combobox } from "../../../registry/components/combobox/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
+import { Item } from "../../../registry/components/item/vue";
 import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
@@ -54,6 +55,10 @@ const App = defineComponent(() => () => [
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
   h(Sidebar, null, () => h(SidebarItem, { id: "side", label: "Off", disabled: true, onClick: () => log.push("sidebar") })),
   h(Dialog, { open: open.value, title: "Hi", onClose: () => (open.value = false) }, () => "x"),
+  h(Item, { id: "row-plain", title: "Plain" }),
+  h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
+  h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
+  h(Item, { id: "row-off-link", title: "Off", href: "#x", disabled: true, onClick: () => log.push("off link") }),
   h(Toaster),
 ]);
 createApp(App).mount("#root");
@@ -71,6 +76,14 @@ $("#email").click();
 check("Input puts attributes on the input once", [document.querySelectorAll("#email").length, $("#email").tagName, log.splice(0)], [1, "INPUT", ["click"]]);
 check("Input keeps class on the wrapper", !!$("#input > .jl-input-wrap.mine"), true);
 check("Input attributes stay reactive", $("#email").getAttribute("aria-label"), "second");
+
+const row = (id: string) => $("#row-" + id);
+for (const id of ["off", "off-link", "on"]) row(id).click();
+check(
+  "Item picks its element and ignores clicks when disabled",
+  [row("plain").tagName, row("off-link").tagName, row("on").tagName, (row("off") as HTMLButtonElement).disabled, row("off-link").hasAttribute("href"), log.splice(0)],
+  ["DIV", "A", "BUTTON", true, false, ["row"]]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

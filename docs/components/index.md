@@ -1,6 +1,6 @@
 # Components
 
-59 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+60 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -72,6 +72,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Stat](/components/stat) | A metric tile: label, large value, and an optional trend | Responsive |
 | [Timeline](/components/timeline) | A vertical feed of events | Same at every size |
 | [Tree View](/components/tree-view) | Nested, expandable tree for files or navigation | Same at every size |
+| [Item](/components/item) | A list row: media, title, description, and a value or control | Responsive |
 | [Swipe Row](/components/swipe-row) | List row whose actions show on swipe or hover | Adaptive |
 | [Avatar](/components/avatar) | User image that falls back to initials, with a status dot | Same at every size |
 | [Badge](/components/badge) | Compact status or metadata label | Same at every size |

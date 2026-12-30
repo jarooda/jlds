@@ -14,7 +14,7 @@ const componentGroups: Record<string, string[]> = {
   ],
   'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'breadcrumb', 'pagination', 'stepper'],
   'Data display': [
-    'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'swipe-row', 'avatar',
+    'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'item', 'swipe-row', 'avatar',
     'badge', 'tag', 'kbd', 'snippet'
   ],
   'Feedback': ['alert', 'banner', 'toast', 'progress', 'spinner', 'skeleton', 'empty-state'],

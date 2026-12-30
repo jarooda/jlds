@@ -1,0 +1,71 @@
+.jl-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+.jl-item--start { align-items: flex-start; }
+.jl-item__media { display: inline-flex; flex: none; color: var(--text-secondary); }
+.jl-item__body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.jl-item__title { display: block; font-weight: var(--weight-medium); }
+.jl-item__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+.jl-item__trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 60%;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A wide control: a fixed column on desktop, full width below the text on phones. */
+.jl-item--stack { gap: var(--space-3) var(--space-4); }
+.jl-item--stack > .jl-item__trailing { flex: 0 1 300px; }
+.jl-item--stack > .jl-item__trailing > * { flex: 1; min-width: 0; }
+
+/* The whole row is a link or a button. */
+.jl-item--interactive {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.jl-item--interactive:hover { background: var(--surface-hover); }
+.jl-item--interactive:active { background: var(--surface-active); }
+/* Drawn inside the row, so a clipping Card can't cut it off. */
+.jl-item--interactive:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.jl-item--interactive:disabled,
+.jl-item--interactive[aria-disabled="true"] { opacity: 0.5; background: none; cursor: not-allowed; }
+
+.jl-item-group { margin: 0; padding: 0; list-style: none; }
+.jl-item-group > * + * { border-top: 1px solid var(--border-subtle); }
+.jl-item-group .jl-item { padding-block: var(--space-3); }
+.jl-item-group > .jl-item:first-child:not(.jl-item--interactive) { padding-top: 0; }
+.jl-item-group > .jl-item:last-child:not(.jl-item--interactive) { padding-bottom: 0; }
+.jl-item-group > .jl-item--interactive { border-radius: 0; }
+
+@media (max-width: 600px) {
+  .jl-item--stack { flex-wrap: wrap; }
+  .jl-item--stack > .jl-item__trailing { flex-basis: 100%; max-width: none; }
+}

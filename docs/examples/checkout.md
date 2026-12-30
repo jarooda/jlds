@@ -29,6 +29,7 @@ full workflow.
 
 [Stepper](/components/stepper) ·
 [Card](/components/card) ·
+[Item](/components/item) ·
 [Field](/components/field) ·
 [Input](/components/input) ·
 [Select](/components/select) ·

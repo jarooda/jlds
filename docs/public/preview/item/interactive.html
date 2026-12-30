@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/item.css">
+    <style>
+      body { margin: 0; padding: var(--space-4); }
+      .jl-item-group { max-width: 560px; margin-inline: auto; }
+    </style>
+  </head>
+  <body>
+    <div class="jl-item-group">
+      <a class="jl-item jl-item--interactive" href="#profile">
+        <span class="jl-item__body">
+          <span class="jl-item__title">Profile</span>
+          <span class="jl-item__desc">Name, photo, and bio</span>
+        </span>
+        <span class="jl-item__trailing"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></span>
+      </a>
+      <button type="button" class="jl-item jl-item--interactive">
+        <span class="jl-item__body"><span class="jl-item__title">Export data</span></span>
+      </button>
+      <button type="button" class="jl-item jl-item--interactive" disabled>
+        <span class="jl-item__body">
+          <span class="jl-item__title">Transfer ownership</span>
+          <span class="jl-item__desc">Only the owner can do this</span>
+        </span>
+      </button>
+    </div>
+    <script src="/preview/resize.js"></script>
+  </body>
+</html>

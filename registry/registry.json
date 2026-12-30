@@ -413,6 +413,13 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "item",
+      "description": "A list row: media, title, description, and trailing content or a control. ItemGroup adds dividers.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }

@@ -6,6 +6,7 @@ import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
+import { Item } from "../../../registry/components/item/react";
 import { NumberInput } from "../../../registry/components/number-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
@@ -56,6 +57,10 @@ function App() {
       <div id="resizable" style={{ width: 600 }}>
         <Resizable>{Array.from({ length: panels }, (_, i) => <Resizable.Panel key={i}>{i}</Resizable.Panel>)}</Resizable>
       </div>
+      <Item id="row-plain" title="Plain" />
+      <Item id="row-on" title="On" onClick={() => log.push("row")} />
+      <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
+      <Item id="row-off-link" title="Off" href="#x" disabled onClick={() => log.push("off link")} />
       <Toaster />
     </>
   );
@@ -101,6 +106,14 @@ $("#disabled").click();
 $("#item").click();
 await wait();
 check("menu items run your onClick and onSelect, not when disabled", log.splice(0), ["click", "select"]);
+
+const row = (id: string) => $("#row-" + id);
+for (const id of ["off", "off-link", "on"]) row(id).click();
+check(
+  "Item picks its element and ignores clicks when disabled",
+  [row("plain").tagName, row("off-link").tagName, row("on").tagName, (row("off") as HTMLButtonElement).disabled, row("off-link").hasAttribute("href"), log.splice(0)],
+  ["DIV", "A", "BUTTON", true, false, ["row"]]
+);
 
 check("Select starts on its placeholder", $<HTMLSelectElement>("#select").value, "");
 $("#button").click();
