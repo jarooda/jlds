@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/css/index.css" />
     <link rel="stylesheet" href="/css/stepper.css" />
     <link rel="stylesheet" href="/css/card.css" />
+    <link rel="stylesheet" href="/css/item.css" />
     <link rel="stylesheet" href="/css/field.css" />
     <link rel="stylesheet" href="/css/input.css" />
     <link rel="stylesheet" href="/css/select.css" />
@@ -40,10 +41,7 @@
       .sum { position: sticky; top: var(--space-5); }
       .sum-line { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--text-secondary); }
       .sum-line + .sum-line { margin-top: var(--space-2); }
-      .sum-item { display: flex; align-items: center; gap: var(--space-3); }
-      .sum-item__thumb { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--text-brand); display: grid; place-items: center; font-weight: var(--weight-semibold); }
-      .sum-item__name { font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-primary); }
-      .sum-item__meta { font-size: var(--text-xs); color: var(--text-secondary); }
+      .sum-thumb { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--text-brand); align-items: center; justify-content: center; font-weight: var(--weight-semibold); }
       .sum-total { display: flex; justify-content: space-between; align-items: baseline; }
       .sum-total__val, .sum-line span:last-child { font-variant-numeric: tabular-nums; }
       .sum-total__val { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--text-primary); }
@@ -148,15 +146,15 @@
           <div class="jl-card jl-card--flat co-card sum">
             <div class="jl-card__header"><div class="jl-card__header-text"><div class="jl-card__title card-title">Order summary</div></div></div>
             <div class="jl-card__body">
-              <div class="sum-item">
-                <span class="sum-item__thumb" aria-hidden="true">W</span>
-                <div style="flex:1"><div class="sum-item__name">Walnut desk shelf</div><div class="sum-item__meta">Qty 1</div></div>
-                <span style="font-size:var(--text-sm);font-weight:var(--weight-medium)">$180</span>
+              <div class="jl-item">
+                <span class="jl-item__media sum-thumb" aria-hidden="true">W</span>
+                <span class="jl-item__body"><span class="jl-item__title">Walnut desk shelf</span><span class="jl-item__desc">Qty 1</span></span>
+                <span class="jl-item__trailing">$180</span>
               </div>
-              <div class="sum-item">
-                <span class="sum-item__thumb" aria-hidden="true">C</span>
-                <div style="flex:1"><div class="sum-item__name">Cable tray</div><div class="sum-item__meta">Qty 3, $8 each</div></div>
-                <span style="font-size:var(--text-sm);font-weight:var(--weight-medium)">$24</span>
+              <div class="jl-item">
+                <span class="jl-item__media sum-thumb" aria-hidden="true">C</span>
+                <span class="jl-item__body"><span class="jl-item__title">Cable tray</span><span class="jl-item__desc">Qty 3, $8 each</span></span>
+                <span class="jl-item__trailing">$24</span>
               </div>
 
               <hr class="jl-divider jl-divider--h" role="separator" />

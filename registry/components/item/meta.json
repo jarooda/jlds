@@ -1,0 +1,14 @@
+{
+  "name": "item",
+  "description": "A list row: media, title, description, and trailing content or a control. ItemGroup adds dividers.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["item.tsx", "index.ts"],
+    "vue": ["Item.vue", "ItemGroup.vue", "index.ts"]
+  },
+  "registryDependencies": []
+}

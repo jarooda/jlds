@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/page-header.css" />
     <link rel="stylesheet" href="/css/tabs.css" />
     <link rel="stylesheet" href="/css/card.css" />
+    <link rel="stylesheet" href="/css/item.css" />
     <link rel="stylesheet" href="/css/field.css" />
     <link rel="stylesheet" href="/css/input.css" />
     <link rel="stylesheet" href="/css/textarea.css" />
@@ -35,28 +36,14 @@
 
       .set-panel:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-5); }
       .set-tabs { margin-top: calc(var(--space-2) * -1); }
-      .set-card .jl-card__body { display: flex; flex-direction: column; }
 
-      /* A settings row: label + description on the left, control on the right. */
-      .set-row { display: grid; grid-template-columns: 1fr minmax(200px, 300px); gap: var(--space-4); align-items: center; padding: var(--space-4) 0; }
-      .set-row:first-child { padding-top: 0; }
-      .set-row:last-child { padding-bottom: 0; }
-      .set-row + .set-row { border-top: 1px solid var(--border-subtle); }
-      .set-row__title { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--text-primary); }
-      .set-row__title .jl-iconbtn { margin-block: calc(var(--space-3) * -1); }
-      .set-row__desc { margin-top: 2px; font-size: var(--text-xs); color: var(--text-secondary); max-width: 46ch; }
-      .set-row__control { justify-self: end; width: 100%; }
-      .set-row__value { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--text-sm); }
-      .set-row--top { align-items: start; }
+      /* The info button beside a title must not make the row taller. */
+      .set-title { display: flex; align-items: center; gap: var(--space-1); }
+      .set-title .jl-iconbtn { margin-block: calc(var(--space-3) * -1); }
 
       .avatar-row { display: flex; align-items: center; gap: var(--space-4); }
 
       .set-foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
-
-      @media (max-width: 620px) {
-        .set-row { grid-template-columns: 1fr; }
-        .set-row__control { justify-self: stretch; }
-      }
     </style>
   </head>
   <body>
@@ -86,49 +73,57 @@
               </div>
             </div>
             <div class="jl-card__body">
-              <div class="set-row set-row--top">
-                <div>
-                  <div class="set-row__title">Photo</div>
-                  <div class="set-row__desc">PNG or JPG, up to 5 MB.</div>
-                </div>
-                <div class="set-row__control avatar-row">
-                  <span class="jl-avatar" style="width:52px;height:52px;font-size:19px;background:#0ea5e9">JW</span>
-                  <div class="jl-upload" style="flex:1">
-                    <div class="jl-upload__zone" role="button" tabindex="0" style="padding:var(--space-3)">
-                      <div class="jl-upload__title"><b>Upload</b> or drop</div>
-                      <input type="file" accept=".png,.jpg" style="display:none" />
+              <div class="jl-item-group">
+                <div class="jl-item jl-item--stack jl-item--start">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Photo</div>
+                    <div class="jl-item__desc">PNG or JPG, up to 5 MB.</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="avatar-row">
+                      <span class="jl-avatar" style="width:52px;height:52px;font-size:19px;background:#0ea5e9">JW</span>
+                      <div class="jl-upload" style="flex:1">
+                        <div class="jl-upload__zone" role="button" tabindex="0" style="padding:var(--space-3)">
+                          <div class="jl-upload__title"><b>Upload</b> or drop</div>
+                          <input type="file" accept=".png,.jpg" style="display:none" />
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="set-row">
-                <div>
-                  <div class="set-row__title">Full name</div>
-                </div>
-                <div class="set-row__control jl-input-wrap jl-input-wrap--md">
-                  <input class="jl-input" type="text" value="Jane Wibowo" aria-label="Full name" />
-                </div>
-              </div>
-              <div class="set-row">
-                <div>
-                  <div class="set-row__title">
-                    Email
-                    <span class="jl-popover">
-                      <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--sm" aria-label="About your email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
-                      <div class="jl-popover__pop" role="dialog" aria-label="About your email" data-side="top" data-align="start" hidden><span class="jl-popover__arrow" aria-hidden="true"></span>Used for sign-in and account notices.</div>
-                    </span>
+                <div class="jl-item jl-item--stack">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Full name</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="jl-input-wrap jl-input-wrap--md">
+                      <input class="jl-input" type="text" value="Jane Wibowo" aria-label="Full name" />
+                    </div>
                   </div>
                 </div>
-                <div class="set-row__control jl-input-wrap jl-input-wrap--md">
-                  <input class="jl-input" type="email" value="jane@acme.com" aria-label="Email" />
+                <div class="jl-item jl-item--stack">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title set-title">
+                      Email
+                      <span class="jl-popover">
+                        <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--sm" aria-label="About your email"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+                        <div class="jl-popover__pop" role="dialog" aria-label="About your email" data-side="top" data-align="start" hidden><span class="jl-popover__arrow" aria-hidden="true"></span>Used for sign-in and account notices.</div>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="jl-input-wrap jl-input-wrap--md">
+                      <input class="jl-input" type="email" value="jane@acme.com" aria-label="Email" />
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="set-row set-row--top">
-                <div>
-                  <div class="set-row__title">Bio</div>
-                </div>
-                <div class="set-row__control">
-                  <textarea class="jl-textarea" aria-label="Bio" rows="3">Product designer at Acme. I like clean systems and strong defaults.</textarea>
+                <div class="jl-item jl-item--stack jl-item--start">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Bio</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <textarea class="jl-textarea" aria-label="Bio" rows="3">Product designer at Acme. I like clean systems and strong defaults.</textarea>
+                  </div>
                 </div>
               </div>
             </div>
@@ -142,40 +137,48 @@
               </div>
             </div>
             <div class="jl-card__body">
-              <div class="set-row">
-                <div>
-                  <div class="set-row__title">Language</div>
-                </div>
-                <span class="set-row__control jl-select-wrap">
-                  <select class="jl-select jl-select--md" aria-label="Language">
-                    <option>English (US)</option>
-                    <option>English (UK)</option>
-                    <option>Bahasa Indonesia</option>
-                  </select>
-                  <span class="jl-select-chevron"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
-                </span>
-              </div>
-              <div class="set-row set-row--top">
-                <div>
-                  <div class="set-row__title">
-                    Density
-                    <span class="jl-popover">
-                      <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--sm" aria-label="About density"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
-                      <div class="jl-popover__pop" role="dialog" aria-label="About density" data-side="top" data-align="start" hidden><span class="jl-popover__arrow" aria-hidden="true"></span>Sets the row spacing in tables and lists.</div>
+              <div class="jl-item-group">
+                <div class="jl-item jl-item--stack">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Language</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <span class="jl-select-wrap">
+                      <select class="jl-select jl-select--md" aria-label="Language">
+                        <option>English (US)</option>
+                        <option>English (UK)</option>
+                        <option>Bahasa Indonesia</option>
+                      </select>
+                      <span class="jl-select-chevron"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
                     </span>
                   </div>
                 </div>
-                <div class="set-row__control jl-radiogroup" role="radiogroup" aria-label="Density">
-                  <label class="jl-radio"><input type="radio" class="jl-radio__input" name="density" value="comfortable" checked /><span class="jl-radio__dot"></span><span class="jl-radio__body"><span class="jl-radio__label">Comfortable</span></span></label>
-                  <label class="jl-radio"><input type="radio" class="jl-radio__input" name="density" value="compact" /><span class="jl-radio__dot"></span><span class="jl-radio__body"><span class="jl-radio__label">Compact</span></span></label>
+                <div class="jl-item jl-item--stack jl-item--start">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title set-title">
+                      Density
+                      <span class="jl-popover">
+                        <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--sm" aria-label="About density"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+                        <div class="jl-popover__pop" role="dialog" aria-label="About density" data-side="top" data-align="start" hidden><span class="jl-popover__arrow" aria-hidden="true"></span>Sets the row spacing in tables and lists.</div>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="jl-radiogroup" role="radiogroup" aria-label="Density">
+                      <label class="jl-radio"><input type="radio" class="jl-radio__input" name="density" value="comfortable" checked /><span class="jl-radio__dot"></span><span class="jl-radio__body"><span class="jl-radio__label">Comfortable</span></span></label>
+                      <label class="jl-radio"><input type="radio" class="jl-radio__input" name="density" value="compact" /><span class="jl-radio__dot"></span><span class="jl-radio__body"><span class="jl-radio__label">Compact</span></span></label>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="set-row set-row--top">
-                <div>
-                  <div class="set-row__title">Sidebar width</div>
-                </div>
-                <div class="set-row__control jl-slider jl-slider--md" data-min="0" data-max="100" data-step="1">
-                  <div class="jl-slider__track"><span class="jl-slider__fill"></span><button type="button" class="jl-slider__thumb" data-value="60" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" tabindex="0" aria-label="Sidebar width"></button></div>
+                <div class="jl-item jl-item--stack jl-item--start">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Sidebar width</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="jl-slider jl-slider--md" data-min="0" data-max="100" data-step="1">
+                      <div class="jl-slider__track"><span class="jl-slider__fill"></span><button type="button" class="jl-slider__thumb" data-value="60" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" tabindex="0" aria-label="Sidebar width"></button></div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -199,24 +202,32 @@
         <div id="p-billing" role="tabpanel" class="set-panel" hidden>
           <div class="jl-card jl-card--flat set-card">
             <div class="jl-card__body">
-              <div class="set-row">
-                <div><div class="set-row__title">Plan</div></div>
-                <div class="set-row__control set-row__value">Pro <button type="button" class="jl-btn jl-btn--secondary jl-btn--sm">Change plan</button></div>
-              </div>
-              <div class="set-row">
-                <div>
-                  <div class="set-row__title">Seats</div>
-                  <div class="set-row__desc">$8 per seat each month. Changes apply to your next invoice.</div>
+              <div class="jl-item-group">
+                <div class="jl-item">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Plan</div>
+                  </div>
+                  <div class="jl-item__trailing">Pro <button type="button" class="jl-btn jl-btn--secondary jl-btn--sm">Change plan</button></div>
                 </div>
-                <div class="set-row__control jl-number jl-number--md" data-min="1" data-max="50" data-step="1" style="max-width:150px;margin-left:auto">
-                  <button type="button" class="jl-number__btn jl-number__btn--dec" aria-label="Decrease" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
-                  <input class="jl-number__input" type="text" inputmode="decimal" role="spinbutton" value="8" aria-label="Seats" />
-                  <button type="button" class="jl-number__btn jl-number__btn--inc" aria-label="Increase" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+                <div class="jl-item">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Seats</div>
+                    <div class="jl-item__desc">$8 per seat each month. Changes apply to your next invoice.</div>
+                  </div>
+                  <div class="jl-item__trailing">
+                    <div class="jl-number jl-number--md" data-min="1" data-max="50" data-step="1" style="width:150px">
+                      <button type="button" class="jl-number__btn jl-number__btn--dec" aria-label="Decrease" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+                      <input class="jl-number__input" type="text" inputmode="decimal" role="spinbutton" value="8" aria-label="Seats" />
+                      <button type="button" class="jl-number__btn jl-number__btn--inc" aria-label="Increase" tabindex="-1"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <div class="set-row">
-                <div><div class="set-row__title">Payment method</div></div>
-                <div class="set-row__control set-row__value">Visa ending 4242 <button type="button" class="jl-btn jl-btn--secondary jl-btn--sm">Replace</button></div>
+                <div class="jl-item">
+                  <div class="jl-item__body">
+                    <div class="jl-item__title">Payment method</div>
+                  </div>
+                  <div class="jl-item__trailing">Visa ending 4242 <button type="button" class="jl-btn jl-btn--secondary jl-btn--sm">Replace</button></div>
+                </div>
               </div>
             </div>
           </div>

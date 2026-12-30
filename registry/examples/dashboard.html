@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="/css/stat.css" />
     <link rel="stylesheet" href="/css/chart.css" />
     <link rel="stylesheet" href="/css/card.css" />
+    <link rel="stylesheet" href="/css/item.css" />
     <link rel="stylesheet" href="/css/table.css" />
     <link rel="stylesheet" href="/css/badge.css" />
     <link rel="stylesheet" href="/css/avatar.css" />
@@ -54,9 +55,6 @@
       .card-title { font-family: var(--font-display); font-weight: var(--weight-semibold); }
       .chart-tint { color: var(--accent); }
 
-      .name-cell { display: inline-flex; align-items: center; gap: var(--space-3); }
-      .name-cell__name { font-weight: var(--weight-medium); color: var(--text-primary); }
-      .name-cell__mail { font-size: var(--text-xs); color: var(--text-secondary); }
 
       /* Responsive: collapse the KPI + chart grids as the frame narrows. */
       @media (max-width: 900px) {
@@ -252,9 +250,9 @@
                   <tbody class="jl-table__body">
                     <tr>
                       <td>
-                        <span class="name-cell">
-                          <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#7c5cff">AL</span>
-                          <span><span class="name-cell__name">Ada Lovelace</span><br /><span class="name-cell__mail">ada@example.com</span></span>
+                        <span class="jl-item">
+                          <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#7c5cff">AL</span></span>
+                          <span class="jl-item__body"><span class="jl-item__title">Ada Lovelace</span><span class="jl-item__desc">ada@example.com</span></span>
                         </span>
                       </td>
                       <td class="col-hide-sm">Pro</td>
@@ -264,9 +262,9 @@
                     </tr>
                     <tr>
                       <td>
-                        <span class="name-cell">
-                          <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0ea5e9">AT</span>
-                          <span><span class="name-cell__name">Alan Turing</span><br /><span class="name-cell__mail">alan@example.com</span></span>
+                        <span class="jl-item">
+                          <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0ea5e9">AT</span></span>
+                          <span class="jl-item__body"><span class="jl-item__title">Alan Turing</span><span class="jl-item__desc">alan@example.com</span></span>
                         </span>
                       </td>
                       <td class="col-hide-sm">Starter</td>
@@ -276,9 +274,9 @@
                     </tr>
                     <tr>
                       <td>
-                        <span class="name-cell">
-                          <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#f59e0b">GH</span>
-                          <span><span class="name-cell__name">Grace Hopper</span><br /><span class="name-cell__mail">grace@example.com</span></span>
+                        <span class="jl-item">
+                          <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#f59e0b">GH</span></span>
+                          <span class="jl-item__body"><span class="jl-item__title">Grace Hopper</span><span class="jl-item__desc">grace@example.com</span></span>
                         </span>
                       </td>
                       <td class="col-hide-sm">Pro</td>
@@ -288,9 +286,9 @@
                     </tr>
                     <tr>
                       <td>
-                        <span class="name-cell">
-                          <span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#10b981">KJ</span>
-                          <span><span class="name-cell__name">Katherine Johnson</span><br /><span class="name-cell__mail">katherine@example.com</span></span>
+                        <span class="jl-item">
+                          <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#10b981">KJ</span></span>
+                          <span class="jl-item__body"><span class="jl-item__title">Katherine Johnson</span><span class="jl-item__desc">katherine@example.com</span></span>
                         </span>
                       </td>
                       <td class="col-hide-sm">Enterprise</td>
