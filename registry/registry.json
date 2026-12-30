@@ -420,6 +420,13 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "description-list",
+      "description": "Label and value pairs in a real <dl>, as aligned columns or with values on the right.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }

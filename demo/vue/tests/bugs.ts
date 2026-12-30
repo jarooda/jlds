@@ -4,6 +4,7 @@ import { createApp, defineComponent, Fragment, h, ref } from "vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
+import { DescriptionList, DescriptionListItem } from "../../../registry/components/description-list/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
@@ -55,6 +56,10 @@ const App = defineComponent(() => () => [
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
   h(Sidebar, null, () => h(SidebarItem, { id: "side", label: "Off", disabled: true, onClick: () => log.push("sidebar") })),
   h(Dialog, { open: open.value, title: "Hi", onClose: () => (open.value = false) }, () => "x"),
+  h(DescriptionList, { id: "facts" }, () => [
+    h(DescriptionListItem, { label: "Node" }, () => "22"),
+    h(DescriptionListItem, { label: "Domain" }, () => ""),
+  ]),
   h(Item, { id: "row-plain", title: "Plain" }),
   h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
   h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
@@ -83,6 +88,12 @@ check(
   "Item picks its element and ignores clicks when disabled",
   [row("plain").tagName, row("off-link").tagName, row("on").tagName, (row("off") as HTMLButtonElement).disabled, row("off-link").hasAttribute("href"), log.splice(0)],
   ["DIV", "A", "BUTTON", true, false, ["row"]]
+);
+
+check(
+  "DescriptionList pairs labels with values and marks an empty one",
+  [...document.querySelectorAll("#facts dd")].map((dd) => [dd.previousElementSibling!.textContent, dd.textContent, getComputedStyle(dd, "::before").content]),
+  [["Node", "22", "none"], ["Domain", "", '"—"']]
 );
 
 const input = $<HTMLInputElement>("#combobox input");

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/stepper.css" />
     <link rel="stylesheet" href="/css/card.css" />
     <link rel="stylesheet" href="/css/item.css" />
+    <link rel="stylesheet" href="/css/description-list.css" />
     <link rel="stylesheet" href="/css/field.css" />
     <link rel="stylesheet" href="/css/input.css" />
     <link rel="stylesheet" href="/css/select.css" />
@@ -39,12 +40,9 @@
 
       /* Order summary */
       .sum { position: sticky; top: var(--space-5); }
-      .sum-line { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--text-secondary); }
-      .sum-line + .sum-line { margin-top: var(--space-2); }
+      .sum-total .jl-dl__label { font-weight: var(--weight-medium); color: var(--text-primary); }
+      .sum-total .jl-dl__value { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-semibold); }
       .sum-thumb { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--accent-subtle); color: var(--text-brand); align-items: center; justify-content: center; font-weight: var(--weight-semibold); }
-      .sum-total { display: flex; justify-content: space-between; align-items: baseline; }
-      .sum-total__val, .sum-line span:last-child { font-variant-numeric: tabular-nums; }
-      .sum-total__val { font-family: var(--font-display); font-size: var(--text-xl); font-weight: var(--weight-semibold); color: var(--text-primary); }
 
       @media (max-width: 820px) {
         .co-cols { grid-template-columns: 1fr; }
@@ -159,16 +157,16 @@
 
               <hr class="jl-divider jl-divider--h" role="separator" />
 
-              <div>
-                <div class="sum-line"><span>Subtotal</span><span>$204.00</span></div>
-                <div class="sum-line"><span>Discount (WELCOME10)</span><span>−$20.40</span></div>
-                <div class="sum-line"><span>Shipping</span><span>Free</span></div>
-                <div class="sum-line"><span>Tax</span><span>$14.70</span></div>
-              </div>
+              <dl class="jl-dl jl-dl--split">
+                <div class="jl-dl__row"><dt class="jl-dl__label">Subtotal</dt><dd class="jl-dl__value">$204.00</dd></div>
+                <div class="jl-dl__row"><dt class="jl-dl__label">Discount (WELCOME10)</dt><dd class="jl-dl__value">−$20.40</dd></div>
+                <div class="jl-dl__row"><dt class="jl-dl__label">Shipping</dt><dd class="jl-dl__value">Free</dd></div>
+                <div class="jl-dl__row"><dt class="jl-dl__label">Tax</dt><dd class="jl-dl__value">$14.70</dd></div>
+              </dl>
 
               <hr class="jl-divider jl-divider--h" role="separator" />
 
-              <div class="sum-total"><span style="font-weight:var(--weight-medium);color:var(--text-primary)">Total</span><span class="sum-total__val">$198.30</span></div>
+              <dl class="jl-dl jl-dl--split sum-total"><div class="jl-dl__row"><dt class="jl-dl__label">Total</dt><dd class="jl-dl__value">$198.30</dd></div></dl>
 
               <button class="jl-btn jl-btn--primary jl-btn--md jl-btn--block">Pay $198.30</button>
             </div>
