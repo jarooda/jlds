@@ -1,7 +1,7 @@
 /* ============================================================
    JLDS brand applied to the VitePress docs theme.
-   Maps VitePress's accent (--vp-c-brand-*) onto the JLDS
-   deep-emerald ramp so the docs chrome matches the components.
+   Maps VitePress's accent, surfaces, text, and fonts onto the
+   JLDS tokens so the docs chrome matches the components.
    Light-first, with a brighter accent in dark mode — mirroring
    how JLDS itself deepens on light and lightens on dark.
    ============================================================ */
@@ -25,9 +25,28 @@
   --vp-button-brand-hover-text: #ffffff;
   --vp-button-brand-active-text: #ffffff;
 
-  /* Home hero wordmark — emerald gradient */
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(120deg, #2ea67c 30%, #157053);
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+
+  /* Type: the JLDS faces, loaded in config.mts */
+  --vp-font-family-base: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Surfaces, borders, and text: the JLDS light theme */
+  --vp-c-bg: #f3f5f3;
+  --vp-c-bg-alt: #ecefec;
+  --vp-c-bg-elv: #ffffff;
+  --vp-c-bg-soft: #e8ebe8;
+  --vp-c-border: #c4cbc6;
+  --vp-c-divider: #d8ddd9;
+  --vp-c-gutter: #d8ddd9;
+  --vp-c-text-1: #161b18;
+  --vp-c-text-2: #5a655f;
+  --vp-c-text-3: #626d67; /* darker than --text-tertiary, which is too faint to read */
+  --vp-code-block-bg: #ffffff;
+  --vp-code-bg: #e8ebe8;
+  --vp-c-gray-1: #d8ddd9;
+  --vp-c-gray-2: #e3e7e4;
+  --vp-c-gray-3: #e3e7e4;
 }
 
 .dark {
@@ -38,4 +57,63 @@
 
   --vp-button-brand-hover-bg: #2ea67c;
   --vp-button-brand-active-bg: #157053;
+
+  /* The JLDS dark theme */
+  --vp-c-bg: #0a0d0c;
+  --vp-c-bg-alt: #101412;
+  --vp-c-bg-elv: #181d1a;
+  --vp-c-bg-soft: #181d1a;
+  --vp-c-border: #3c453f;
+  --vp-c-divider: #2b332e;
+  --vp-c-gutter: #1f2622;
+  --vp-c-text-1: #eaf1ed;
+  --vp-c-text-2: #a3b0aa;
+  --vp-c-text-3: #84918b;
+  --vp-code-block-bg: #101412;
+  --vp-c-gray-1: #3c453f;
+  --vp-c-gray-2: #2b332e;
+  --vp-c-gray-3: #2b332e;
+}
+
+/* Keep prose near 75 characters a line. Tables, code, and previews use the full column. */
+.vp-doc > div > :is(p, ul, ol, blockquote) {
+  max-width: 56ch;
+}
+
+/* Homepage hero: a live JLDS form in place of VitePress's fixed-size, glowing image. */
+.VPHomeHero.VPHero.has-image .container { text-align: left; }
+.VPHomeHero.VPHero.has-image :is(.name, .text, .tagline) { margin-inline: 0; }
+.VPHomeHero.VPHero.has-image .actions { justify-content: flex-start; }
+.VPHomeHero.VPHero.has-image .image { order: 3; margin: 32px 0 0; }
+.VPHomeHero.VPHero.has-image .image-container {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0;
+  transform: none;
+}
+.VPHomeHero.VPHero.has-image .image-bg { display: none; }
+.VPHomeHero.VPHero.has-image .jlds-preview-stage { margin: 0; }
+@media (min-width: 960px) {
+  .VPHomeHero.VPHero.has-image .container { align-items: center; gap: 48px; }
+  .VPHomeHero.VPHero.has-image .main { flex: 1 1 0; width: auto; }
+  .VPHomeHero.VPHero.has-image .image { flex: 0 1 480px; min-height: 0; margin: 0; }
+}
+
+.home-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 28px 48px;
+  margin: 24px 0 0;
+}
+.home-facts dt { font-weight: 600; }
+.home-facts dd { margin: 4px 0 0; max-width: 62ch; color: var(--vp-c-text-2); }
+
+.vp-doc kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 6px;
+  font: 500 12px var(--vp-font-family-mono);
+  white-space: nowrap;
 }

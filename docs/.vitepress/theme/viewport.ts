@@ -19,6 +19,9 @@ export const VIEWPORTS: Viewport[] = [
 
 export const viewportWidth = ref<number | null>(null)
 
+// How many <Preview>s the current page has. The control hides itself at zero.
+export const previewCount = ref(0)
+
 // Whether the floating viewport toolbar is collapsed to its handle on the right.
 // Kept in the store so the choice persists as the reader navigates between pages.
 export const viewportCollapsed = ref(true)

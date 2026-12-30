@@ -22,7 +22,7 @@ const mdUrl = computed(() => `${HOST}/${page.value.relativePath}`)
 
 <style scoped>
 .agent-hint {
-  margin-bottom: 16px;
+  margin: 32px 0 0;
   font-size: 12px;
   line-height: 20px;
   color: var(--vp-c-text-2);

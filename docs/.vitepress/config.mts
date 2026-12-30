@@ -68,9 +68,15 @@ export default defineConfig({
   sitemap: { hostname: 'https://jlds.jaluwibowo.id' },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    // Geist, from the same stylesheet URL the components load, so it is fetched once.
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }]
   ],
   markdown: {
+    // The default light theme's oranges and greens fall below 4.5:1 on code blocks.
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark' },
     config(md) {
       md.core.ruler.before('normalize', 'pin-version', (state) => {
         state.src = pinVersion(state.src)
