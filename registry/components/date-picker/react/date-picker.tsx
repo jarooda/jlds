@@ -183,6 +183,141 @@ export function Calendar<R extends boolean = false>({
   );
 }
 
+const ROW = 44; // height of .jl-wheels__opt
+
+interface WheelProps {
+  label: string;
+  items: { text: string | number; disabled?: boolean }[];
+  index: number;
+  onIndex: (index: number) => void;
+}
+
+/** One column that scrolls and snaps; the row in the middle is the value. */
+function Wheel({ label, items, index, onIndex }: WheelProps) {
+  const id = React.useId();
+  const ref = React.useRef<HTMLDivElement>(null);
+  // The row the scroll position stands for, so only outside changes move the wheel, never a flick.
+  const seen = React.useRef(-1);
+  React.useLayoutEffect(() => {
+    if (index === seen.current) return;
+    seen.current = index;
+    ref.current!.scrollTop = index * ROW;
+  }, [index]);
+
+  const keys: Record<string, number> = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: items.length - 1 };
+  return (
+    <div
+      ref={ref}
+      className="jl-wheels__col"
+      role="listbox"
+      tabIndex={0}
+      aria-label={label}
+      aria-activedescendant={`${id}-${index}`}
+      onScroll={(e) => {
+        const i = Math.max(0, Math.min(items.length - 1, Math.round(e.currentTarget.scrollTop / ROW)));
+        if (i === seen.current) return;
+        seen.current = i;
+        onIndex(i);
+      }}
+      onKeyDown={(e) => {
+        if (!(e.key in keys)) return;
+        e.preventDefault();
+        if (items[keys[e.key]]) onIndex(keys[e.key]);
+      }}
+    >
+      {items.map((item, i) => (
+        <div
+          key={i}
+          id={`${id}-${i}`}
+          className="jl-wheels__opt"
+          role="option"
+          aria-selected={i === index}
+          aria-disabled={item.disabled || undefined}
+          onClick={() => ref.current!.scrollTo({ top: i * ROW, behavior: "smooth" })}
+        >
+          <span>{item.text}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface DateWheelsProps {
+  range?: boolean;
+  start: Date | null;
+  end: Date | null;
+  min: Date | null;
+  max: Date | null;
+  disabledDate?: (date: Date) => boolean;
+  format: (date: Date) => string;
+  onDone: (value: Date | DateRange) => void;
+}
+
+/** What DatePicker shows on phones in place of the Calendar. */
+function DateWheels({ range, start, end, min, max, disabledDate, format, onDone }: DateWheelsProps) {
+  const [picks, setPicks] = React.useState(() => {
+    let first = start || new Date();
+    if (!start && min && first < min) first = min;
+    if (!start && max && first > max) first = max;
+    return [first, end || first].map((d) => ({ y: d.getFullYear(), m: d.getMonth(), d: d.getDate() }));
+  });
+  const [active, setActive] = React.useState(0);
+  const pick = picks[active];
+  const set = (part: Partial<typeof pick>) => setPicks((all) => all.map((p, i) => (i === active ? { ...p, ...part } : p)));
+
+  const daysIn = (p: typeof pick) => new Date(p.y, p.m + 1, 0).getDate();
+  // `d` keeps the 31 while the month wheel rolls past shorter months.
+  const dates = picks.map((p) => new Date(p.y, p.m, Math.min(p.d, daysIn(p))));
+  const isDisabled = (d: Date) =>
+    (!!min && d < startOfDay(min)) || (!!max && d > startOfDay(max)) || !!(disabledDate && disabledDate(d));
+
+  const thisYear = new Date().getFullYear();
+  const [firstYear] = React.useState(() => Math.min(min ? min.getFullYear() : thisYear - 100, ...picks.map((p) => p.y)));
+  const [lastYear] = React.useState(() => Math.max(max ? max.getFullYear() : thisYear + 50, ...picks.map((p) => p.y)));
+
+  return (
+    <div className="jl-wheels">
+      {range ? (
+        <div className="jl-wheels__ends" role="group" aria-label="Date to change">
+          {["Start", "End"].map((name, i) => (
+            <button type="button" key={name} className="jl-wheels__end" aria-pressed={active === i} onClick={() => setActive(i)}>
+              <span>{name}</span> {format(dates[i])}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="jl-wheels__title">{format(dates[0])}</div>
+      )}
+      <div className="jl-wheels__cols">
+        <Wheel
+          label="Day"
+          items={Array.from({ length: daysIn(pick) }, (_, i) => ({ text: i + 1, disabled: isDisabled(new Date(pick.y, pick.m, i + 1)) }))}
+          index={dates[active].getDate() - 1}
+          onIndex={(i) => set({ d: i + 1 })}
+        />
+        <Wheel label="Month" items={MONTHS.map((text) => ({ text }))} index={pick.m} onIndex={(m) => set({ m })} />
+        <Wheel
+          label="Year"
+          items={Array.from({ length: lastYear - firstYear + 1 }, (_, i) => ({ text: firstYear + i }))}
+          index={pick.y - firstYear}
+          onIndex={(i) => set({ y: firstYear + i })}
+        />
+      </div>
+      <button
+        type="button"
+        className="jl-wheels__done"
+        disabled={dates.slice(0, range ? 2 : 1).some(isDisabled)}
+        onClick={() => {
+          const [a, b] = dates;
+          onDone(range ? (a <= b ? { start: a, end: b } : { start: b, end: a }) : a);
+        }}
+      >
+        Done
+      </button>
+    </div>
+  );
+}
+
 export interface DatePickerProps<R extends boolean = false> extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onChange" | "defaultValue"> {
   /** Pick a start and an end day. `value` and `onChange` then use `{ start, end }`. */
   range?: R;
@@ -202,7 +337,7 @@ export interface DatePickerProps<R extends boolean = false> extends Omit<React.H
 }
 
 /**
- * DatePicker — a trigger button that opens a Calendar in a popover and shows the chosen date or range.
+ * DatePicker — a trigger button that opens a Calendar in a popover (wheels on phones) and shows the chosen date or range.
  */
 export function DatePicker<R extends boolean = false>({
   range,
@@ -259,15 +394,28 @@ export function DatePicker<R extends boolean = false>({
       {open && (
         <AnchoredPortal>
           <div ref={popupRef} className="jl-datepicker__pop" role="dialog" data-align={align}>
-            <Calendar<R>
-              range={range}
-              value={current}
-              onChange={handle}
-              min={min}
-              max={max}
-              disabledDate={disabledDate}
-              weekStartsOn={weekStartsOn}
-            />
+            {window.matchMedia("(max-width: 600px)").matches ? (
+              <DateWheels
+                range={range}
+                start={start}
+                end={end}
+                min={toDate(min)}
+                max={toDate(max)}
+                disabledDate={disabledDate}
+                format={format}
+                onDone={(next) => handle(next as PickerValue<R>)}
+              />
+            ) : (
+              <Calendar<R>
+                range={range}
+                value={current}
+                onChange={handle}
+                min={min}
+                max={max}
+                disabledDate={disabledDate}
+                weekStartsOn={weekStartsOn}
+              />
+            )}
           </div>
         </AnchoredPortal>
       )}

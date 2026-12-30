@@ -72,6 +72,7 @@
 
     <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
 
+    <div class="jl-datepicker" id="phone" data-value="2024-01-31"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
     <div class="jl-cal" id="range" data-range data-value="2024-01-15/2024-01-16"></div>
 
     <script src="../check.js"></script>
@@ -160,6 +161,25 @@
           [kept, ranges, document.querySelectorAll("#range [data-in-range]").length, day("2024-01-10").dataset.rangeStart, day("2024-01-20").dataset.rangeEnd],
           [true, ["2024-01-10/2024-01-20"], 9, "true", "true"]
         );
+
+        const realPhone = JLDS.util.isMobile;
+        JLDS.util.isMobile = () => true;
+        $("#phone button").click();
+        const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+        const middle = () => $('[aria-selected="true"]', dayWheel).textContent;
+        const picked = [];
+        $("#phone").addEventListener("jl-datepicker:change", (e) => picked.push(e.detail.value));
+        key(monthWheel, "ArrowDown");
+        await wait(100);
+        picked.push(middle());
+        key(monthWheel, "ArrowDown");
+        await wait(100);
+        picked.push(middle());
+        dayWheel.scrollTop = 44 * 4;
+        dayWheel.dispatchEvent(new Event("scroll")); // the browser sends none while the tab is hidden
+        $(".jl-wheels__done").click();
+        check("the date picker shows wheels on phones and reports on Done", [picked, !!$(".jl-wheels")], [["29", "31", "2024-03-05"], false]);
+        JLDS.util.isMobile = realPhone;
       });
     </script>
   </body>

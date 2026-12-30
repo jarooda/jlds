@@ -60,6 +60,7 @@ function App() {
       </form>
       <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
       <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
+      <div id="wheels"><DatePicker defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -95,6 +96,11 @@ check(
   [true, true, true]
 );
 
+const realMedia = window.matchMedia;
+const phone = (on: boolean) => {
+  window.matchMedia = (q) => (q.includes("600px") ? ({ matches: on } as MediaQueryList) : realMedia.call(window, q));
+};
+phone(false);
 $("#range button").click();
 await wait();
 const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".jl-datepicker__pop .jl-cal__day:not([data-outside])")][n - 1];
@@ -113,6 +119,30 @@ check(
 );
 key(document.body, "Escape");
 await wait();
+
+phone(true);
+$("#wheels button").click();
+await wait(50);
+const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+const middle = () => dayWheel.querySelector('[aria-selected="true"]')!.textContent;
+key(monthWheel, "ArrowDown");
+await wait(50);
+const february = middle();
+key(monthWheel, "ArrowDown");
+await wait(50);
+const march = middle();
+dayWheel.scrollTop = 44 * 4;
+dayWheel.dispatchEvent(new Event("scroll")); // the browser sends none while the tab is hidden
+await wait(50);
+const unsaved = log.length;
+$(".jl-wheels__done").click();
+await wait();
+check(
+  "DatePicker shows wheels on phones and reports on Done",
+  [february, march, unsaved, log.splice(0), !!$(".jl-wheels")],
+  ["29", "31", 0, ["2024-3-5"], false]
+);
+window.matchMedia = realMedia;
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

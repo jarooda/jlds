@@ -141,12 +141,22 @@ const [dates, setDates] = useState<DateRange | null>(null)
 - `min`, `max` and `disabledDate` limit which days can be picked. A range can still span a disabled
   day, so check for that yourself if it matters, for example with booked nights.
 
+## On phones
+
+At 600px and below, `DatePicker` opens a bottom sheet with day, month and year wheels instead of the
+calendar. With `range`, Start and End buttons above the wheels choose which date you are setting.
+Nothing is saved until **Done**; closing the sheet keeps the old value. Done is disabled while the
+date is outside `min` / `max` or matches `disabledDate`. You don't have to add anything for this.
+
+An inline `Calendar` keeps its month grid at every size.
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
 | <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open or close the calendar. On a day, select it |
-| <kbd>Tab</kbd> | Move through the month buttons and days |
+| <kbd>Tab</kbd> | Move through the month buttons and days, or the wheels |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Turn the focused wheel |
 | <kbd>Esc</kbd> | Close the calendar |
 
 ## Props
@@ -186,6 +196,7 @@ supports `v-model:month`.
 | `.jl-datepicker__trigger` + `[aria-expanded]` | The button and open state |
 | `.jl-datepicker__icon` / `__value[data-placeholder]` | Leading icon and value text |
 | `.jl-datepicker__pop[data-align]` | The popover (built by JS) |
+| `.jl-wheels` | The wheels shown on phones (built by JS) |
 | `.jl-cal` + `--sm` + `[data-value]` / `[data-week-start]` | Calendar grid and config |
 | `.jl-cal__header` / `__nav` / `__title` | Month header and nav buttons |
 | `.jl-cal__grid` / `__weekday` / `__day` | Grid, weekday labels, and day cells |

@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="R extends boolean = false">
 import { computed, ref } from "vue";
 import Calendar, { type DateRange } from "./Calendar.vue";
+import DateWheels from "./DateWheels.vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
 type DatePickerSize = "sm" | "md";
@@ -54,6 +55,12 @@ const dates = computed(() => {
   return ends.map((d) => toDate(d as DateInput)).filter((d) => d !== null);
 });
 const open = ref(false);
+// Phones get wheels in place of the calendar. Decided on each opening.
+const phone = ref(false);
+function toggle() {
+  phone.value = window.matchMedia("(max-width: 600px)").matches;
+  open.value = !open.value;
+}
 
 // The calendar is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
 // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
@@ -89,7 +96,7 @@ function handle(next: PickerValue) {
       :disabled="props.disabled"
       aria-haspopup="dialog"
       :aria-expanded="open"
-      @click="open = !open"
+      @click="toggle"
     >
       <span class="jl-datepicker__icon">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.2" stroke="currentColor" stroke-width="1.75" /><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
@@ -98,7 +105,19 @@ function handle(next: PickerValue) {
     </button>
     <Teleport to="body">
       <div v-if="open" ref="popupRef" class="jl-datepicker__pop" role="dialog" :data-align="props.align">
+        <DateWheels
+          v-if="phone"
+          :range="props.range"
+          :start="dates[0] ?? null"
+          :end="dates[1] ?? null"
+          :min="toDate(props.min)"
+          :max="toDate(props.max)"
+          :disabled-date="props.disabledDate"
+          :format="props.format || defaultFormat"
+          @done="handle($event as PickerValue)"
+        />
         <Calendar
+          v-else
           :range="props.range"
           :model-value="props.modelValue"
           :min="props.min"

@@ -8,7 +8,7 @@
   "files": {
     "shared": [],
     "react": ["date-picker.tsx", "index.ts"],
-    "vue": ["Calendar.vue", "DatePicker.vue", "index.ts"]
+    "vue": ["Calendar.vue", "DatePicker.vue", "DateWheels.vue", "index.ts"]
   },
   "registryDependencies": ["anchored-popup"]
 }
