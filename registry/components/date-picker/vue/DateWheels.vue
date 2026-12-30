@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { Wheel } from "../wheel";
-import type { DateRange } from "./Calendar.vue";
+import type { DateLabels, DateRange } from "./Calendar.vue";
 
 /** What DatePicker shows on phones in place of the Calendar. */
 const props = defineProps<{
@@ -11,11 +11,10 @@ const props = defineProps<{
   min: Date | null;
   max: Date | null;
   disabledDate?: (date: Date) => boolean;
+  words: DateLabels;
   format: (date: Date) => string;
 }>();
 const emit = defineEmits<{ (e: "done", value: Date | DateRange): void }>();
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 interface Pick {
   y: number;
@@ -39,18 +38,18 @@ const thisYear = new Date().getFullYear();
 const firstYear = Math.min(props.min ? props.min.getFullYear() : thisYear - 100, ...picks.value.map((p) => p.y));
 const lastYear = Math.max(props.max ? props.max.getFullYear() : thisYear + 50, ...picks.value.map((p) => p.y));
 const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => ({ text: firstYear + i, disabled: false }));
-const months = MONTHS.map((text) => ({ text, disabled: false }));
 
 const wheels = computed(() => {
   const p = picks.value[active.value];
   const days = Array.from({ length: daysIn(p) }, (_, i) => ({ text: i + 1, disabled: isDisabled(new Date(p.y, p.m, i + 1)) }));
   return [
-    { label: "Day", items: days, index: dates.value[active.value].getDate() - 1, set: (i: number) => (p.d = i + 1) },
-    { label: "Month", items: months, index: p.m, set: (i: number) => (p.m = i) },
-    { label: "Year", items: years, index: p.y - firstYear, set: (i: number) => (p.y = firstYear + i) },
+    { label: props.words.day, items: days, index: dates.value[active.value].getDate() - 1, set: (i: number) => (p.d = i + 1) },
+    { label: props.words.month, items: props.words.months.map((text) => ({ text, disabled: false })), index: p.m, set: (i: number) => (p.m = i) },
+    { label: props.words.year, items: years, index: p.y - firstYear, set: (i: number) => (p.y = firstYear + i) },
   ];
 });
 
+const blocked = computed(() => dates.value.slice(0, props.range ? 2 : 1).some(isDisabled));
 function done() {
   const [a, b] = dates.value;
   emit("done", props.range ? (a <= b ? { start: a, end: b } : { start: b, end: a }) : a);
@@ -59,10 +58,10 @@ function done() {
 
 <template>
   <div class="jl-wheels">
-    <div v-if="props.range" class="jl-wheels__ends" role="group" aria-label="Date to change">
+    <div v-if="props.range" class="jl-wheels__ends" role="group" :aria-label="props.words.dateToChange">
       <button
-        v-for="(name, i) in ['Start', 'End']"
-        :key="name"
+        v-for="(name, i) in [props.words.start, props.words.end]"
+        :key="i"
         type="button"
         class="jl-wheels__end"
         :aria-pressed="active === i"
@@ -82,8 +81,8 @@ function done() {
         @update:index="wheel.set"
       />
     </div>
-    <button type="button" class="jl-wheels__done" :disabled="dates.slice(0, props.range ? 2 : 1).some(isDisabled)" @click="done">
-      Done
+    <button type="button" class="jl-wheels__done" :disabled="blocked" @click="done">
+      {{ blocked ? props.words.unavailable : props.words.done }}
     </button>
   </div>
 </template>

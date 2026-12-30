@@ -25,8 +25,24 @@ const CalIcon = (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.2" stroke="currentColor" strokeWidth="1.75" /><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /></svg>
 );
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** Every word the picker shows or reads out. Pass `labels` to translate them. */
+const DATE_LABELS = {
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], // from Sunday, whatever `weekStartsOn` is
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  /** The wheels, on phones. */
+  dateToChange: "Date to change",
+  start: "Start",
+  end: "End",
+  day: "Day",
+  month: "Month",
+  year: "Year",
+  done: "Done",
+  /** Takes the place of `done` when the date can't be picked. */
+  unavailable: "Not available",
+};
+export type DateLabels = typeof DATE_LABELS;
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a: Date | null, b: Date | null) =>
@@ -75,6 +91,8 @@ export interface CalendarProps<R extends boolean = false> extends Omit<React.HTM
   min?: DateInput;
   max?: DateInput;
   disabledDate?: (date: Date) => boolean;
+  /** Your own words, for translation. */
+  labels?: Partial<DateLabels>;
   weekStartsOn?: number;
   size?: DatePickerSize;
 }
@@ -94,11 +112,13 @@ export function Calendar<R extends boolean = false>({
   min,
   max,
   disabledDate,
+  labels,
   weekStartsOn = 0,
   size = "md",
   className = "",
   ...rest
 }: CalendarProps<R>) {
+  const words = { ...DATE_LABELS, ...labels };
   const [innerSel, setInnerSel] = React.useState<unknown>(defaultValue);
   // The first day of a range, until the second is picked.
   const [draft, setDraft] = React.useState<Date | null>(null);
@@ -140,17 +160,19 @@ export function Calendar<R extends boolean = false>({
   };
 
   const weeks = buildWeeks(view, weekStartsOn);
-  const orderedDays = WEEKDAYS.slice(weekStartsOn).concat(WEEKDAYS.slice(0, weekStartsOn));
+  const orderedDays = words.weekdays.slice(weekStartsOn).concat(words.weekdays.slice(0, weekStartsOn));
+
+  const title = `${words.months[view.getMonth()]} ${view.getFullYear()}`;
 
   return (
     <div className={["jl-cal", size === "sm" ? "jl-cal--sm" : "", className].filter(Boolean).join(" ")} data-range={range || undefined} {...rest}>
       <div className="jl-cal__header">
-        <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, -1))} aria-label="Previous month">{ChevL}</button>
-        <div className="jl-cal__title" aria-live="polite">{MONTHS[view.getMonth()]} {view.getFullYear()}</div>
-        <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, 1))} aria-label="Next month">{ChevR}</button>
+        <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, -1))} aria-label={words.previousMonth}>{ChevL}</button>
+        <div className="jl-cal__title" aria-live="polite">{title}</div>
+        <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, 1))} aria-label={words.nextMonth}>{ChevR}</button>
       </div>
-      <div className="jl-cal__grid" role="grid">
-        {orderedDays.map((w) => <div className="jl-cal__weekday" key={w} role="columnheader">{w}</div>)}
+      <div className="jl-cal__grid" role="grid" aria-label={title}>
+        {orderedDays.map((w, i) => <div className="jl-cal__weekday" key={i} role="columnheader">{w}</div>)}
         {weeks.flat().map((d, i) => {
           const outside = d.getMonth() !== view.getMonth();
           const isSel = sameDay(d, start) || sameDay(d, end);
@@ -191,12 +213,13 @@ interface DateWheelsProps {
   min: Date | null;
   max: Date | null;
   disabledDate?: (date: Date) => boolean;
+  words: DateLabels;
   format: (date: Date) => string;
   onDone: (value: Date | DateRange) => void;
 }
 
 /** What DatePicker shows on phones in place of the Calendar. */
-function DateWheels({ range, start, end, min, max, disabledDate, format, onDone }: DateWheelsProps) {
+function DateWheels({ range, start, end, min, max, disabledDate, words, format, onDone }: DateWheelsProps) {
   const [picks, setPicks] = React.useState(() => {
     let first = start || new Date();
     if (!start && min && first < min) first = min;
@@ -217,12 +240,14 @@ function DateWheels({ range, start, end, min, max, disabledDate, format, onDone 
   const [firstYear] = React.useState(() => Math.min(min ? min.getFullYear() : thisYear - 100, ...picks.map((p) => p.y)));
   const [lastYear] = React.useState(() => Math.max(max ? max.getFullYear() : thisYear + 50, ...picks.map((p) => p.y)));
 
+  const blocked = dates.slice(0, range ? 2 : 1).some(isDisabled);
+
   return (
     <div className="jl-wheels">
       {range ? (
-        <div className="jl-wheels__ends" role="group" aria-label="Date to change">
-          {["Start", "End"].map((name, i) => (
-            <button type="button" key={name} className="jl-wheels__end" aria-pressed={active === i} onClick={() => setActive(i)}>
+        <div className="jl-wheels__ends" role="group" aria-label={words.dateToChange}>
+          {[words.start, words.end].map((name, i) => (
+            <button type="button" key={i} className="jl-wheels__end" aria-pressed={active === i} onClick={() => setActive(i)}>
               <span>{name}</span> {format(dates[i])}
             </button>
           ))}
@@ -232,14 +257,14 @@ function DateWheels({ range, start, end, min, max, disabledDate, format, onDone 
       )}
       <div className="jl-wheels__cols">
         <Wheel
-          label="Day"
+          label={words.day}
           items={Array.from({ length: daysIn(pick) }, (_, i) => ({ text: i + 1, disabled: isDisabled(new Date(pick.y, pick.m, i + 1)) }))}
           index={dates[active].getDate() - 1}
           onIndex={(i) => set({ d: i + 1 })}
         />
-        <Wheel label="Month" items={MONTHS.map((text) => ({ text }))} index={pick.m} onIndex={(m) => set({ m })} />
+        <Wheel label={words.month} items={words.months.map((text) => ({ text }))} index={pick.m} onIndex={(m) => set({ m })} />
         <Wheel
-          label="Year"
+          label={words.year}
           items={Array.from({ length: lastYear - firstYear + 1 }, (_, i) => ({ text: firstYear + i }))}
           index={pick.y - firstYear}
           onIndex={(i) => set({ y: firstYear + i })}
@@ -248,13 +273,13 @@ function DateWheels({ range, start, end, min, max, disabledDate, format, onDone 
       <button
         type="button"
         className="jl-wheels__done"
-        disabled={dates.slice(0, range ? 2 : 1).some(isDisabled)}
+        disabled={blocked}
         onClick={() => {
           const [a, b] = dates;
           onDone(range ? (a <= b ? { start: a, end: b } : { start: b, end: a }) : a);
         }}
       >
-        Done
+        {blocked ? words.unavailable : words.done}
       </button>
     </div>
   );
@@ -272,6 +297,8 @@ export interface DatePickerProps<R extends boolean = false> extends Omit<React.H
   min?: DateInput;
   max?: DateInput;
   disabledDate?: (date: Date) => boolean;
+  /** Your own words, for translation. */
+  labels?: Partial<DateLabels>;
   weekStartsOn?: number;
   disabled?: boolean;
   size?: DatePickerSize;
@@ -291,6 +318,7 @@ export function DatePicker<R extends boolean = false>({
   min,
   max,
   disabledDate,
+  labels,
   weekStartsOn = 0,
   disabled = false,
   size = "md",
@@ -302,6 +330,12 @@ export function DatePicker<R extends boolean = false>({
   const current = value !== undefined ? value : innerVal;
   const { start, end } = toSpan(current);
   const [open, setOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    if (popupRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+    setOpen(false);
+  };
 
   // The calendar is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
   // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
@@ -309,24 +343,34 @@ export function DatePicker<R extends boolean = false>({
     open,
     align: align === "end" ? "end" : "start",
     gap: 8,
-    onDismiss: () => setOpen(false),
+    onDismiss: close,
   });
+
+  // The popup is rendered at the end of <body>, out of reach of Tab, so focus moves into it.
+  React.useEffect(() => {
+    if (!open) return;
+    [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day:not([data-outside])", "button"]
+      .map((selector) => popupRef.current?.querySelector<HTMLElement>(`${selector}:not(:disabled)`))
+      .find(Boolean)
+      ?.focus({ preventScroll: true });
+  }, [open, popupRef]);
 
   const handle = (next: PickerValue<R>) => {
     if (value === undefined) setInnerVal(next as PickerInput<R>);
     if (onChange) onChange(next);
-    setOpen(false);
+    close();
   };
 
   return (
     <span className={["jl-datepicker", size === "sm" ? "jl-datepicker--sm" : "", className].filter(Boolean).join(" ")} ref={anchorRef} {...rest}>
       <button
+        ref={triggerRef}
         type="button"
         className="jl-datepicker__trigger"
         disabled={disabled}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         <span className="jl-datepicker__icon">{CalIcon}</span>
         <span className="jl-datepicker__value" data-placeholder={!start || undefined}>
@@ -335,7 +379,7 @@ export function DatePicker<R extends boolean = false>({
       </button>
       {open && (
         <AnchoredPortal>
-          <div ref={popupRef} className="jl-datepicker__pop" role="dialog" data-align={align}>
+          <div ref={popupRef} className="jl-datepicker__pop" role="dialog" aria-label={placeholder} data-align={align}>
             {window.matchMedia("(max-width: 600px)").matches ? (
               <DateWheels
                 range={range}
@@ -344,6 +388,7 @@ export function DatePicker<R extends boolean = false>({
                 min={toDate(min)}
                 max={toDate(max)}
                 disabledDate={disabledDate}
+                words={{ ...DATE_LABELS, ...labels }}
                 format={format}
                 onDone={(next) => handle(next as PickerValue<R>)}
               />
@@ -355,6 +400,7 @@ export function DatePicker<R extends boolean = false>({
                 min={min}
                 max={max}
                 disabledDate={disabledDate}
+                labels={labels}
                 weekStartsOn={weekStartsOn}
               />
             )}

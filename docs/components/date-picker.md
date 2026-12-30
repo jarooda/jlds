@@ -151,14 +151,39 @@ date is outside `min` / `max` or matches `disabledDate`. You don't have to add a
 
 An inline `Calendar` keeps its month grid at every size.
 
+## Translate
+
+Dates follow the reader's locale. For the other words, pass `labels`; any you leave out stay in
+English. In HTML, put the same object in `data-labels` as JSON.
+
+::: code-group
+
+```html [HTML]
+<div class="jl-datepicker" data-labels='{"done": "Selesai", "start": "Mulai", "end": "Akhir"}'>…</div>
+```
+
+```tsx [React]
+<DatePicker labels={{ done: "Selesai", start: "Mulai", end: "Akhir" }} />
+```
+
+```vue [Vue]
+<DatePicker v-model="date" :labels="{ done: 'Selesai', start: 'Mulai', end: 'Akhir' }" />
+```
+
+:::
+
+The words are `months` (12), `weekdays` (7, from Sunday), `previousMonth`, `nextMonth`,
+`dateToChange`, `start`, `end`, `day`, `month`, `year`, `done`, and `unavailable`, which takes the
+place of `done` when the date can't be picked.
+
 ## Keyboard
 
 | Key | Action |
 |---|---|
-| <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open or close the calendar. On a day, select it |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open the calendar and move to the chosen day, or today. On a day, select it |
 | <kbd>Tab</kbd> | Move through the month buttons and days, or the wheels |
 | <kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> | Turn the focused wheel |
-| <kbd>Esc</kbd> | Close the calendar |
+| <kbd>Esc</kbd> | Close the calendar and go back to the trigger |
 
 ## Props
 
@@ -176,13 +201,14 @@ An inline `Calendar` keeps its month grid at every size.
 | `format` | `(date: Date) => string` | locale short | Format the displayed value; used for both ends of a range |
 | `min` / `max` | `Date \| string \| number` | — | Selectable range bounds |
 | `disabledDate` | `(date: Date) => boolean` | — | Disable individual days |
+| `labels` | `Partial<DateLabels>` | English | [Your own words](#translate) |
 | `weekStartsOn` | `number` | `0` | First weekday (0 = Sunday) |
 | `disabled` | `boolean` | `false` | Disable the trigger |
 | `size` | `"sm" \| "md"` | `"md"` | Trigger / calendar density |
 | `align` | `"start" \| "end"` | `"start"` | Popover edge alignment |
 
 `Calendar` shares `range` / `value` / `defaultValue` / `onChange` / `min` / `max` / `disabledDate` /
-`weekStartsOn` / `size`, plus `month` / `defaultMonth` / `onMonthChange` for the visible month.
+`labels` / `weekStartsOn` / `size`, plus `month` / `defaultMonth` / `onMonthChange` for the visible month.
 
 ### Vue
 

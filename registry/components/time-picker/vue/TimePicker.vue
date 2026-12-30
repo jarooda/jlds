@@ -1,3 +1,18 @@
+<script lang="ts">
+/** Every word the wheels show or read out. Pass `labels` to translate them. */
+const TIME_LABELS = {
+  hour: "Hour",
+  minute: "Minute",
+  half: "AM or PM",
+  am: "AM",
+  pm: "PM",
+  done: "Done",
+  /** Takes the place of `done` outside `min` and `max`. */
+  unavailable: "Not available",
+};
+export type TimeLabels = typeof TIME_LABELS;
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useAnchoredPopup } from "../anchored-popup";
@@ -14,6 +29,8 @@ const props = withDefaults(
     /** Earliest and latest time allowed, "HH:MM". */
     min?: string;
     max?: string;
+    /** Your own words, for translation. */
+    labels?: Partial<TimeLabels>;
     disabled?: boolean;
     size?: "sm" | "md";
     align?: "start" | "end";
@@ -25,6 +42,7 @@ const props = withDefaults(
     minuteStep: 1,
     min: "00:00",
     max: "23:59",
+    labels: undefined,
     disabled: false,
     size: "md",
     align: "start",
@@ -59,11 +77,14 @@ const pm = computed(() => (h.value >= 12 ? 12 : 0));
 const at = (hour: number, minute: number) => `${pad(hour)}:${pad(minute)}`;
 const outside = (t: string) => t < props.min || t > props.max;
 
+const words = computed(() => ({ ...TIME_LABELS, ...props.labels }));
+const blocked = computed(() => outside(at(h.value, m.value)));
+
 const wheels = computed(() => {
   const step = props.minuteStep;
   const list = [
     {
-      label: "Hour",
+      label: words.value.hour,
       items: Array.from({ length: twelve.value ? 12 : 24 }, (_, i) => {
         const hour = twelve.value ? i + pm.value : i;
         return { text: twelve.value ? i || 12 : pad(i), disabled: at(hour, 59) < props.min || at(hour, 0) > props.max };
@@ -72,7 +93,7 @@ const wheels = computed(() => {
       set: (i: number) => (h.value = twelve.value ? i + pm.value : i),
     },
     {
-      label: "Minute",
+      label: words.value.minute,
       items: Array.from({ length: Math.ceil(60 / step) }, (_, i) => ({ text: pad(i * step), disabled: outside(at(h.value, i * step)) })),
       index: m.value / step,
       set: (i: number) => (m.value = i * step),
@@ -80,8 +101,8 @@ const wheels = computed(() => {
   ];
   if (twelve.value)
     list.push({
-      label: "AM or PM",
-      items: ["AM", "PM"].map((text) => ({ text, disabled: false })),
+      label: words.value.half,
+      items: [words.value.am, words.value.pm].map((text) => ({ text, disabled: false })),
       index: pm.value / 12,
       set: (i: number) => (h.value = (h.value % 12) + i * 12),
     });
@@ -144,7 +165,7 @@ function done() {
               @update:index="wheel.set"
             />
           </div>
-          <button type="button" class="jl-wheels__done" :disabled="outside(at(h, m))" @click="done">Done</button>
+          <button type="button" class="jl-wheels__done" :disabled="blocked" @click="done">{{ blocked ? words.unavailable : words.done }}</button>
         </div>
       </div>
     </Teleport>

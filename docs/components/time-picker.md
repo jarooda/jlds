@@ -110,6 +110,7 @@ A range that crosses midnight, such as 22:00 to 06:00, isn't supported.
 | `hour12` | `boolean` | reader's locale | AM/PM or 24-hour. Set it if you render on a server, whose locale can differ |
 | `minuteStep` | `number` | `1` | Minutes between rows. Use one that divides 60 |
 | `min` / `max` | `string` | — | Earliest and latest time, `"HH:MM"` |
+| `labels` | `Partial<TimeLabels>` | English | Your own words: `hour`, `minute`, `half`, `am`, `pm`, `done`, and `unavailable`, which takes the place of `done` outside `min` and `max` |
 | `disabled` | `boolean` | `false` | Disable the trigger |
 | `size` | `"sm" \| "md"` | `"md"` | Trigger density |
 | `align` | `"start" \| "end"` | `"start"` | Popover edge alignment |
@@ -120,8 +121,8 @@ Same options. `value`/`onChange` become **`v-model`** (with a `@change` emit).
 
 ### HTML
 
-Set `data-value`, `data-min`, `data-max`, `data-minute-step`, `data-hour12` and `data-align` on
-`.jl-timepicker`. Done updates `data-value` and sends `jl-timepicker:change` with
+Set `data-value`, `data-min`, `data-max`, `data-minute-step`, `data-hour12`, `data-align` and
+`data-labels` (the words above, as JSON) on `.jl-timepicker`. Done updates `data-value` and sends `jl-timepicker:change` with
 `event.detail.value`.
 
 ## CSS classes (HTML)

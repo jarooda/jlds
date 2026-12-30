@@ -91,7 +91,7 @@ function App() {
       </form>
       <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
       <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
-      <div id="wheels"><DatePicker defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
+      <div id="wheels"><DatePicker labels={{ day: "Hari" }} defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
       <div id="time"><TimePicker hour12 defaultValue="09:30" max="17:30" minuteStep={15} onChange={(t) => log.push(t)} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
@@ -153,13 +153,16 @@ check(
   [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
   [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
 );
+const movedIn = $<HTMLElement>(".jl-datepicker__pop").contains(document.activeElement);
 key(document.body, "Escape");
 await wait();
+check("DatePicker moves focus into the calendar and Escape gives it back", [movedIn, document.activeElement === $("#range button")], [true, true]);
 
 phone(true);
 $("#wheels button").click();
 await wait(50);
 const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+check("DatePicker takes your own words and keeps the rest", [dayWheel, monthWheel].map((w) => w.getAttribute("aria-label")), ["Hari", "Month"]);
 const middle = () => dayWheel.querySelector('[aria-selected="true"]')!.textContent;
 key(monthWheel, "ArrowDown");
 await wait(50);

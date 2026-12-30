@@ -51,7 +51,7 @@ export function Wheel({ label, items, index, onIndex }: WheelProps) {
           role="option"
           aria-selected={i === index}
           aria-disabled={item.disabled || undefined}
-          onClick={() => ref.current!.scrollTo({ top: i * ROW, behavior: "smooth" })}
+          onClick={() => ref.current!.scrollTo({ top: i * ROW, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
         >
           <span>{item.text}</span>
         </div>

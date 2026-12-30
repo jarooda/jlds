@@ -2,7 +2,7 @@
  * Done writes the time to .jl-timepicker__value and data-value (24-hour HH:MM) and
  * emits jl-timepicker:change. Options on .jl-timepicker: data-min, data-max (HH:MM),
  * data-minute-step, data-hour12 ("true" / "false", default: the reader's locale),
- * data-align. Requires core.js + util.js (or the all.js bundle). */
+ * data-labels (JSON, to translate; see LABELS), data-align. Requires core.js + util.js (or the all.js bundle). */
 (function () {
   function register(name, fn) {
     var J = (window.JLDS = window.JLDS || {});
@@ -12,6 +12,8 @@
 
   function pad(n) { return String(n).padStart(2, "0"); }
   function at(h, m) { return pad(h) + ":" + pad(m); }
+
+  var LABELS = { hour: "Hour", minute: "Minute", half: "AM or PM", am: "AM", pm: "PM", done: "Done", unavailable: "Not available" };
 
   function initTimePicker(tp) {
     if (tp.__jlTimePicker) return;
@@ -23,6 +25,7 @@
 
     function open() {
       var u = window.JLDS.util;
+      var words = u.labels(tp, LABELS);
       var value = tp.getAttribute("data-value");
       var min = tp.getAttribute("data-min") || "00:00";
       var max = tp.getAttribute("data-max") || "23:59";
@@ -42,15 +45,15 @@
       pop.setAttribute("role", "dialog");
       pop.setAttribute("aria-label", trigger.textContent.trim());
       pop.setAttribute("data-align", tp.getAttribute("data-align") || "start");
-      pop.innerHTML = '<div class="jl-wheels"><div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button></div>';
+      pop.innerHTML = '<div class="jl-wheels"><div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done"></button></div>';
       var cols = pop.querySelector(".jl-wheels__cols");
       var done = pop.querySelector(".jl-wheels__done");
 
       function outside(t) { return t < min || t > max; }
       function pm() { return h >= 12 ? 12 : 0; }
-      var hours = u.wheel("Hour", function (i) { h = hour12 ? i + pm() : i; update(); });
-      var minutes = u.wheel("Minute", function (i) { m = i * step; update(); });
-      var half = hour12 && u.wheel("AM or PM", function (i) { h = (h % 12) + i * 12; update(); });
+      var hours = u.wheel(words.hour, function (i) { h = hour12 ? i + pm() : i; update(); });
+      var minutes = u.wheel(words.minute, function (i) { m = i * step; update(); });
+      var half = hour12 && u.wheel(words.half, function (i) { h = (h % 12) + i * 12; update(); });
       cols.appendChild(hours.el);
       cols.appendChild(minutes.el);
       if (half) cols.appendChild(half.el);
@@ -65,8 +68,9 @@
         items = [];
         for (var j = 0; j < 60; j += step) items.push({ text: pad(j), disabled: outside(at(h, j)) });
         minutes.show(items, m / step);
-        if (half) half.show([{ text: "AM" }, { text: "PM" }], pm() / 12);
+        if (half) half.show([{ text: words.am }, { text: words.pm }], pm() / 12);
         done.disabled = outside(at(h, m));
+        done.textContent = done.disabled ? words.unavailable : words.done;
       }
 
       tp.appendChild(pop);

@@ -154,6 +154,16 @@
   var ROW = 44; // height of .jl-wheels__opt
   var wheelId = 0;
 
+  /* A component's own words, with those in `el`'s data-labels (a JSON object) over them. */
+  util.labels = function (el, words) {
+    try {
+      return Object.assign({}, words, JSON.parse(el.getAttribute("data-labels")));
+    } catch (e) {
+      console.warn("JLDS: data-labels is not valid JSON", el);
+      return words;
+    }
+  };
+
   /* One column that scrolls and snaps; the row in the middle is the value. Append `el`, then
    * call show([{ text, disabled }], index). onIndex(i) runs when the user turns it. */
   util.wheel = function (label, onIndex) {
@@ -203,7 +213,7 @@
     });
     el.addEventListener("click", function (e) {
       var opt = e.target.closest(".jl-wheels__opt");
-      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: "smooth" });
+      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
     return { el: el, show: show };
   };
@@ -1524,8 +1534,20 @@
     else (J._pending = J._pending || []).push([name, fn]);
   }
 
-  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  // Set data-labels (JSON) on .jl-datepicker or a standalone .jl-cal to translate these.
+  var LABELS = {
+    months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+    weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], // from Sunday
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+    dateToChange: "Date to change",
+    start: "Start",
+    end: "End",
+    day: "Day",
+    month: "Month",
+    year: "Year",
+    done: "Done",
+  };
   var CHEV_L = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CHEV_R = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -1545,6 +1567,7 @@
   /* Render the grid of a .jl-cal into `cal`, using internal state. onPick(value) fires on select.
    * Returns a function that goes back to data-value, dropping a half-picked range. */
   function mountCal(cal, onPick) {
+    var words = JLDS.util.labels(cal.closest(".jl-datepicker") || cal, LABELS);
     var weekStart = parseInt(cal.getAttribute("data-week-start") || "0", 10) || 0;
     var draft = null; // the first day of a range, until the second is picked
     var view;
@@ -1559,17 +1582,18 @@
       var spans = start && end && start < end;
       // The grid is rebuilt, so put focus back on the same button.
       var had = cal.contains(document.activeElement) && document.activeElement;
-      var ordered = WEEKDAYS.slice(weekStart).concat(WEEKDAYS.slice(0, weekStart));
+      var ordered = words.weekdays.slice(weekStart).concat(words.weekdays.slice(0, weekStart));
       var first = new Date(view.getFullYear(), view.getMonth(), 1);
       var lead = (first.getDay() - weekStart + 7) % 7;
       var cur = new Date(first);
       cur.setDate(1 - lead);
 
+      var title = words.months[view.getMonth()] + " " + view.getFullYear();
       var html = '<div class="jl-cal__header">' +
-        '<button type="button" class="jl-cal__nav" data-nav="-1" aria-label="Previous month">' + CHEV_L + "</button>" +
-        '<div class="jl-cal__title" aria-live="polite">' + MONTHS[view.getMonth()] + " " + view.getFullYear() + "</div>" +
-        '<button type="button" class="jl-cal__nav" data-nav="1" aria-label="Next month">' + CHEV_R + "</button>" +
-        "</div><div class=\"jl-cal__grid\" role=\"grid\">";
+        '<button type="button" class="jl-cal__nav" data-nav="-1" aria-label="' + words.previousMonth + '">' + CHEV_L + "</button>" +
+        '<div class="jl-cal__title" aria-live="polite">' + title + "</div>" +
+        '<button type="button" class="jl-cal__nav" data-nav="1" aria-label="' + words.nextMonth + '">' + CHEV_R + "</button>" +
+        '</div><div class="jl-cal__grid" role="grid" aria-label="' + title + '">';
       ordered.forEach(function (w) { html += '<div class="jl-cal__weekday" role="columnheader">' + w + "</div>"; });
       for (var i = 0; i < 42; i++) {
         var d = new Date(cur);
@@ -1578,6 +1602,7 @@
         var inRange = spans && iso > start && iso < end;
         var outside = d.getMonth() !== view.getMonth();
         html += '<button type="button" class="jl-cal__day" role="gridcell" data-iso="' + iso + '"' +
+          ' aria-label="' + d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + '"' +
           (outside ? ' data-outside="true"' : "") +
           (sameDay(d, today) ? ' data-today="true"' : "") +
           (selected ? ' data-selected="true"' : "") +
@@ -1633,7 +1658,7 @@
   }
 
   /* Adds the wheels to a visible `pop`. onDone(value) fires on Done. Returns their element. */
-  function mountWheels(pop, value, range, onDone) {
+  function mountWheels(pop, value, range, words, onDone) {
     var ends = (value || "").split("/").map(parseISO);
     var picks = [ends[0] || new Date(), ends[1] || ends[0] || new Date()].map(function (d) {
       return { y: d.getFullYear(), m: d.getMonth(), d: d.getDate() };
@@ -1651,17 +1676,17 @@
     var box = document.createElement("div");
     box.className = "jl-wheels";
     box.innerHTML = (range
-      ? '<div class="jl-wheels__ends" role="group" aria-label="Date to change">' +
-        ["Start", "End"].map(function (name) {
+      ? '<div class="jl-wheels__ends" role="group" aria-label="' + words.dateToChange + '">' +
+        [words.start, words.end].map(function (name) {
           return '<button type="button" class="jl-wheels__end"><span>' + name + "</span> <b></b></button>";
         }).join("") + "</div>"
       : '<div class="jl-wheels__title"></div>') +
-      '<div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button>';
+      '<div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">' + words.done + "</button>";
     var buttons = box.querySelectorAll(".jl-wheels__end");
 
-    var day = JLDS.util.wheel("Day", function (i) { picks[active].d = i + 1; update(); });
-    var month = JLDS.util.wheel("Month", function (i) { picks[active].m = i; update(); });
-    var year = JLDS.util.wheel("Year", function (i) { picks[active].y = firstYear + i; update(); });
+    var day = JLDS.util.wheel(words.day, function (i) { picks[active].d = i + 1; update(); });
+    var month = JLDS.util.wheel(words.month, function (i) { picks[active].m = i; update(); });
+    var year = JLDS.util.wheel(words.year, function (i) { picks[active].y = firstYear + i; update(); });
     [day, month, year].forEach(function (w) { box.querySelector(".jl-wheels__cols").appendChild(w.el); });
 
     function update() {
@@ -1669,7 +1694,7 @@
       var days = [];
       for (var i = 1; i <= daysIn(p); i++) days.push({ text: i });
       day.show(days, dateOf(p).getDate() - 1);
-      month.show(MONTHS.map(function (m) { return { text: m }; }), p.m);
+      month.show(words.months.map(function (m) { return { text: m }; }), p.m);
       year.show(years, p.y - firstYear);
       if (!range) box.querySelector(".jl-wheels__title").textContent = fmt(dateOf(p));
       buttons.forEach(function (b, n) {
@@ -1727,6 +1752,7 @@
 
     function close() {
       if (!pop || pop.hidden) return;
+      if (pop.contains(document.activeElement)) trigger.focus();
       pop.hidden = true;
       reset();
       if (wheels) { wheels.remove(); wheels = null; }
@@ -1735,6 +1761,7 @@
       if (cleanup) { cleanup(); cleanup = null; }
     }
     function open() {
+      var name = trigger.textContent.trim();
       if (!pop) {
         pop = document.createElement("div");
         pop.className = "jl-datepicker__pop";
@@ -1747,6 +1774,7 @@
         dp.appendChild(pop);
         mount();
       }
+      if (!pop.hasAttribute("aria-label")) pop.setAttribute("aria-label", name);
       pop.hidden = false;
       trigger.setAttribute("aria-expanded", "true");
       var u = window.JLDS && window.JLDS.util;
@@ -1760,7 +1788,12 @@
         });
       }
       cal.hidden = !!(u && u.isMobile && u.isMobile());
-      if (cal.hidden) wheels = mountWheels(pop, cal.getAttribute("data-value"), cal.hasAttribute("data-range"), commit);
+      if (cal.hidden) wheels = mountWheels(pop, cal.getAttribute("data-value"), cal.hasAttribute("data-range"), u.labels(dp, LABELS), commit);
+      // It is now at the end of <body>, out of reach of Tab, so focus moves into it.
+      var first = [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day"]
+        .map(function (s) { return pop.querySelector(cal.hidden ? ".jl-wheels__col" : s); })
+        .filter(Boolean)[0];
+      if (first) first.focus({ preventScroll: true });
       var offOutside = u && u.onClickOutside ? u.onClickOutside([dp, pop], close) : function () {};
       var offEsc = u && u.onEscape ? u.onEscape(close) : function () {};
       cleanup = function () { offOutside(); offEsc(); };
@@ -3404,7 +3437,7 @@
  * Done writes the time to .jl-timepicker__value and data-value (24-hour HH:MM) and
  * emits jl-timepicker:change. Options on .jl-timepicker: data-min, data-max (HH:MM),
  * data-minute-step, data-hour12 ("true" / "false", default: the reader's locale),
- * data-align. Requires core.js + util.js (or the all.js bundle). */
+ * data-labels (JSON, to translate; see LABELS), data-align. Requires core.js + util.js (or the all.js bundle). */
 (function () {
   function register(name, fn) {
     var J = (window.JLDS = window.JLDS || {});
@@ -3414,6 +3447,8 @@
 
   function pad(n) { return String(n).padStart(2, "0"); }
   function at(h, m) { return pad(h) + ":" + pad(m); }
+
+  var LABELS = { hour: "Hour", minute: "Minute", half: "AM or PM", am: "AM", pm: "PM", done: "Done", unavailable: "Not available" };
 
   function initTimePicker(tp) {
     if (tp.__jlTimePicker) return;
@@ -3425,6 +3460,7 @@
 
     function open() {
       var u = window.JLDS.util;
+      var words = u.labels(tp, LABELS);
       var value = tp.getAttribute("data-value");
       var min = tp.getAttribute("data-min") || "00:00";
       var max = tp.getAttribute("data-max") || "23:59";
@@ -3444,15 +3480,15 @@
       pop.setAttribute("role", "dialog");
       pop.setAttribute("aria-label", trigger.textContent.trim());
       pop.setAttribute("data-align", tp.getAttribute("data-align") || "start");
-      pop.innerHTML = '<div class="jl-wheels"><div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button></div>';
+      pop.innerHTML = '<div class="jl-wheels"><div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done"></button></div>';
       var cols = pop.querySelector(".jl-wheels__cols");
       var done = pop.querySelector(".jl-wheels__done");
 
       function outside(t) { return t < min || t > max; }
       function pm() { return h >= 12 ? 12 : 0; }
-      var hours = u.wheel("Hour", function (i) { h = hour12 ? i + pm() : i; update(); });
-      var minutes = u.wheel("Minute", function (i) { m = i * step; update(); });
-      var half = hour12 && u.wheel("AM or PM", function (i) { h = (h % 12) + i * 12; update(); });
+      var hours = u.wheel(words.hour, function (i) { h = hour12 ? i + pm() : i; update(); });
+      var minutes = u.wheel(words.minute, function (i) { m = i * step; update(); });
+      var half = hour12 && u.wheel(words.half, function (i) { h = (h % 12) + i * 12; update(); });
       cols.appendChild(hours.el);
       cols.appendChild(minutes.el);
       if (half) cols.appendChild(half.el);
@@ -3467,8 +3503,9 @@
         items = [];
         for (var j = 0; j < 60; j += step) items.push({ text: pad(j), disabled: outside(at(h, j)) });
         minutes.show(items, m / step);
-        if (half) half.show([{ text: "AM" }, { text: "PM" }], pm() / 12);
+        if (half) half.show([{ text: words.am }, { text: words.pm }], pm() / 12);
         done.disabled = outside(at(h, m));
+        done.textContent = done.disabled ? words.unavailable : words.done;
       }
 
       tp.appendChild(pop);

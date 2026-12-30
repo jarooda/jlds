@@ -72,7 +72,7 @@
 
     <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
 
-    <div class="jl-datepicker" id="phone" data-value="2024-01-31"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
+    <div class="jl-datepicker" id="phone" data-labels='{"day":"Hari"}' data-value="2024-01-31"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
     <div class="jl-timepicker" id="time" data-value="09:30" data-max="17:30" data-minute-step="15" data-hour12="true"><button class="jl-timepicker__trigger"><span class="jl-timepicker__value"></span></button></div>
     <div class="jl-cal" id="range" data-range data-value="2024-01-15/2024-01-16"></div>
 
@@ -148,7 +148,9 @@
         check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");
+        const focusedDay = document.activeElement.getAttribute("aria-label");
         key(document.body, "Escape");
+        check("the calendar takes focus on a day with its full date, and Escape gives it back", [/2024/.test(focusedDay), document.activeElement === $("#date button")], [true, true]);
 
         const ranges = [];
         $("#range").addEventListener("jl-cal:change", (e) => ranges.push(e.detail.value));
@@ -167,6 +169,7 @@
         JLDS.util.isMobile = () => true;
         $("#phone button").click();
         const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+        check("data-labels replaces only the words it has", [dayWheel, monthWheel].map((w) => w.getAttribute("aria-label")), ["Hari", "Month"]);
         const middle = () => $('[aria-selected="true"]', dayWheel).textContent;
         const picked = [];
         $("#phone").addEventListener("jl-datepicker:change", (e) => picked.push(e.detail.value));

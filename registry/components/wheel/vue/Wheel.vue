@@ -29,6 +29,10 @@ function onScroll() {
   emit("update:index", i);
 }
 
+function rollTo(i: number) {
+  el.value!.scrollTo({ top: i * ROW, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
 function onKeydown(e: KeyboardEvent) {
   const { index, items } = props;
   const keys: Record<string, number> = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: items.length - 1 };
@@ -57,7 +61,7 @@ function onKeydown(e: KeyboardEvent) {
       role="option"
       :aria-selected="i === props.index"
       :aria-disabled="item.disabled || undefined"
-      @click="el!.scrollTo({ top: i * ROW, behavior: 'smooth' })"
+      @click="rollTo(i)"
     >
       <span>{{ item.text }}</span>
     </div>

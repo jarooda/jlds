@@ -92,6 +92,16 @@
   var ROW = 44; // height of .jl-wheels__opt
   var wheelId = 0;
 
+  /* A component's own words, with those in `el`'s data-labels (a JSON object) over them. */
+  util.labels = function (el, words) {
+    try {
+      return Object.assign({}, words, JSON.parse(el.getAttribute("data-labels")));
+    } catch (e) {
+      console.warn("JLDS: data-labels is not valid JSON", el);
+      return words;
+    }
+  };
+
   /* One column that scrolls and snaps; the row in the middle is the value. Append `el`, then
    * call show([{ text, disabled }], index). onIndex(i) runs when the user turns it. */
   util.wheel = function (label, onIndex) {
@@ -141,7 +151,7 @@
     });
     el.addEventListener("click", function (e) {
       var opt = e.target.closest(".jl-wheels__opt");
-      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: "smooth" });
+      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
     return { el: el, show: show };
   };

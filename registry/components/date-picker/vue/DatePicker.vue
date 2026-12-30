@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="R extends boolean = false">
-import { computed, ref } from "vue";
-import Calendar, { type DateRange } from "./Calendar.vue";
+import { computed, nextTick, ref } from "vue";
+import Calendar, { DATE_LABELS, type DateLabels, type DateRange } from "./Calendar.vue";
 import DateWheels from "./DateWheels.vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
@@ -20,6 +20,8 @@ const props = withDefaults(
     min?: DateInput;
     max?: DateInput;
     disabledDate?: (date: Date) => boolean;
+    /** Your own words, for translation. */
+    labels?: Partial<DateLabels>;
     weekStartsOn?: number;
     disabled?: boolean;
     size?: DatePickerSize;
@@ -31,6 +33,7 @@ const props = withDefaults(
     min: undefined,
     max: undefined,
     disabledDate: undefined,
+    labels: undefined,
     weekStartsOn: 0,
     disabled: false,
     size: "md",
@@ -57,9 +60,20 @@ const dates = computed(() => {
 const open = ref(false);
 // Phones get wheels in place of the calendar. Decided on each opening.
 const phone = ref(false);
-function toggle() {
+const trigger = ref<HTMLButtonElement>();
+async function show() {
   phone.value = window.matchMedia("(max-width: 600px)").matches;
-  open.value = !open.value;
+  open.value = true;
+  // The popup is rendered at the end of <body>, out of reach of Tab, so focus moves into it.
+  await nextTick();
+  [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day:not([data-outside])", "button"]
+    .map((selector) => (popupRef.value as HTMLElement | null)?.querySelector<HTMLElement>(`${selector}:not(:disabled)`))
+    .find(Boolean)
+    ?.focus({ preventScroll: true });
+}
+function close() {
+  if ((popupRef.value as HTMLElement | null)?.contains(document.activeElement)) trigger.value?.focus();
+  open.value = false;
 }
 
 // The calendar is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
@@ -68,19 +82,16 @@ const { anchorRef, popupRef } = useAnchoredPopup({
   open,
   align: props.align === "end" ? "end" : "start",
   gap: 8,
-  onDismiss: () => (open.value = false),
+  onDismiss: close,
 });
 
-const label = computed(
-  () =>
-    dates.value.map((d) => (props.format || defaultFormat)(d)).join(" – ") ||
-    (props.placeholder ?? (props.range ? "Pick dates" : "Pick a date"))
-);
+const prompt = computed(() => props.placeholder ?? (props.range ? "Pick dates" : "Pick a date"));
+const label = computed(() => dates.value.map((d) => (props.format || defaultFormat)(d)).join(" – ") || prompt.value);
 
 function handle(next: PickerValue) {
   emit("update:modelValue", next);
   emit("change", next);
-  open.value = false;
+  close();
 }
 </script>
 
@@ -91,12 +102,13 @@ function handle(next: PickerValue) {
     :class="props.size === 'sm' ? 'jl-datepicker--sm' : ''"
   >
     <button
+      ref="trigger"
       type="button"
       class="jl-datepicker__trigger"
       :disabled="props.disabled"
       aria-haspopup="dialog"
       :aria-expanded="open"
-      @click="toggle"
+      @click="open ? close() : show()"
     >
       <span class="jl-datepicker__icon">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.2" stroke="currentColor" stroke-width="1.75" /><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
@@ -104,7 +116,7 @@ function handle(next: PickerValue) {
       <span class="jl-datepicker__value" :data-placeholder="!dates.length || undefined">{{ label }}</span>
     </button>
     <Teleport to="body">
-      <div v-if="open" ref="popupRef" class="jl-datepicker__pop" role="dialog" :data-align="props.align">
+      <div v-if="open" ref="popupRef" class="jl-datepicker__pop" role="dialog" :aria-label="prompt" :data-align="props.align">
         <DateWheels
           v-if="phone"
           :range="props.range"
@@ -113,6 +125,7 @@ function handle(next: PickerValue) {
           :min="toDate(props.min)"
           :max="toDate(props.max)"
           :disabled-date="props.disabledDate"
+          :words="{ ...DATE_LABELS, ...props.labels }"
           :format="props.format || defaultFormat"
           @done="handle($event as PickerValue)"
         />
@@ -123,6 +136,7 @@ function handle(next: PickerValue) {
           :min="props.min"
           :max="props.max"
           :disabled-date="props.disabledDate"
+          :labels="props.labels"
           :week-starts-on="props.weekStartsOn"
           @update:model-value="handle"
         />

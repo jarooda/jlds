@@ -3,6 +3,25 @@ export interface DateRange {
   start: Date;
   end: Date;
 }
+
+/** Every word the picker shows or reads out. Pass `labels` to translate them. */
+export const DATE_LABELS = {
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], // from Sunday, whatever `weekStartsOn` is
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  /** The wheels, on phones. */
+  dateToChange: "Date to change",
+  start: "Start",
+  end: "End",
+  day: "Day",
+  month: "Month",
+  year: "Year",
+  done: "Done",
+  /** Takes the place of `done` when the date can't be picked. */
+  unavailable: "Not available",
+};
+export type DateLabels = typeof DATE_LABELS;
 </script>
 
 <script setup lang="ts" generic="R extends boolean = false">
@@ -24,6 +43,8 @@ const props = withDefaults(
     min?: DateInput;
     max?: DateInput;
     disabledDate?: (date: Date) => boolean;
+    /** Your own words, for translation. */
+    labels?: Partial<DateLabels>;
     weekStartsOn?: number;
     size?: DatePickerSize;
   }>(),
@@ -33,6 +54,7 @@ const props = withDefaults(
     min: undefined,
     max: undefined,
     disabledDate: undefined,
+    labels: undefined,
     weekStartsOn: 0,
     size: "md",
   }
@@ -43,9 +65,6 @@ const emit = defineEmits<{
   (e: "update:month", month: Date): void;
   (e: "change", value: PickerValue): void;
 }>();
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a: Date | null, b: Date | null) =>
@@ -121,7 +140,9 @@ function buildWeeks(viewMonth: Date, weekStartsOn: number) {
 }
 
 const days = computed(() => buildWeeks(view.value, props.weekStartsOn));
-const orderedDays = computed(() => WEEKDAYS.slice(props.weekStartsOn).concat(WEEKDAYS.slice(0, props.weekStartsOn)));
+const words = computed(() => ({ ...DATE_LABELS, ...props.labels }));
+const orderedDays = computed(() => words.value.weekdays.slice(props.weekStartsOn).concat(words.value.weekdays.slice(0, props.weekStartsOn)));
+const title = computed(() => `${words.value.months[view.value.getMonth()]} ${view.value.getFullYear()}`);
 
 function dayLabel(d: Date) {
   return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
@@ -131,16 +152,16 @@ function dayLabel(d: Date) {
 <template>
   <div class="jl-cal" :class="props.size === 'sm' ? 'jl-cal--sm' : ''" :data-range="props.range || undefined">
     <div class="jl-cal__header">
-      <button type="button" class="jl-cal__nav" aria-label="Previous month" @click="setView(addMonths(view, -1))">
+      <button type="button" class="jl-cal__nav" :aria-label="words.previousMonth" @click="setView(addMonths(view, -1))">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
-      <div class="jl-cal__title" aria-live="polite">{{ MONTHS[view.getMonth()] }} {{ view.getFullYear() }}</div>
-      <button type="button" class="jl-cal__nav" aria-label="Next month" @click="setView(addMonths(view, 1))">
+      <div class="jl-cal__title" aria-live="polite">{{ title }}</div>
+      <button type="button" class="jl-cal__nav" :aria-label="words.nextMonth" @click="setView(addMonths(view, 1))">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>
-    <div class="jl-cal__grid" role="grid">
-      <div v-for="w in orderedDays" :key="w" class="jl-cal__weekday" role="columnheader">{{ w }}</div>
+    <div class="jl-cal__grid" role="grid" :aria-label="title">
+      <div v-for="(w, i) in orderedDays" :key="i" class="jl-cal__weekday" role="columnheader">{{ w }}</div>
       <button
         v-for="(d, i) in days"
         :key="i"

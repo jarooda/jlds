@@ -59,5 +59,6 @@
   border: none; border-radius: var(--radius-lg); cursor: pointer;
 }
 .jl-wheels__done:hover { background: var(--accent-hover); }
-.jl-wheels__done:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Not faded: its text then says why. */
+.jl-wheels__done:disabled { background: var(--surface-muted); color: var(--text-secondary); cursor: not-allowed; }
 .jl-wheels__end:focus-visible, .jl-wheels__done:focus-visible { outline: none; box-shadow: var(--ring-focus); }

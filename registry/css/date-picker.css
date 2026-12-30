@@ -98,6 +98,7 @@
     padding-bottom: calc(var(--space-4) + var(--safe-bottom));
     animation-name: jl-datepicker-sheet;
   }
+  .jl-datepicker__trigger, .jl-datepicker--sm .jl-datepicker__trigger { min-height: 44px; }
   .jl-cal { width: 100%; }
   .jl-cal__day { width: 100%; height: 44px; }
   .jl-cal__nav { width: 44px; height: 44px; }

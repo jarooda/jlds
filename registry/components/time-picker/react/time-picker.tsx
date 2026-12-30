@@ -9,6 +9,19 @@ const ClockIcon = (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" /><path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+/** Every word the wheels show or read out. Pass `labels` to translate them. */
+const TIME_LABELS = {
+  hour: "Hour",
+  minute: "Minute",
+  half: "AM or PM",
+  am: "AM",
+  pm: "PM",
+  done: "Done",
+  /** Takes the place of `done` outside `min` and `max`. */
+  unavailable: "Not available",
+};
+export type TimeLabels = typeof TIME_LABELS;
+
 /** Whether the reader's locale writes 1:30 PM rather than 13:30. */
 const localeHour12 = () => !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -29,15 +42,17 @@ export interface TimePickerProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** Earliest and latest time allowed, "HH:MM". */
   min?: string;
   max?: string;
+  /** Your own words, for translation. */
+  labels?: Partial<TimeLabels>;
   disabled?: boolean;
   size?: TimePickerSize;
   align?: "start" | "end";
 }
 
 type WheelsProps = Required<Pick<TimePickerProps, "hour12" | "minuteStep">> &
-  Pick<TimePickerProps, "min" | "max"> & { value?: string | null; onDone: (time: string) => void };
+  Pick<TimePickerProps, "min" | "max" | "labels"> & { value?: string | null; onDone: (time: string) => void };
 
-function TimeWheels({ value, hour12, minuteStep, min = "00:00", max = "23:59", onDone }: WheelsProps) {
+function TimeWheels({ value, hour12, minuteStep, min = "00:00", max = "23:59", labels, onDone }: WheelsProps) {
   const [time, setTime] = React.useState(() => {
     const now = new Date();
     let start = value || `${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -46,16 +61,18 @@ function TimeWheels({ value, hour12, minuteStep, min = "00:00", max = "23:59", o
     const [h, m] = start.split(":").map(Number);
     return { h, m: m - (m % minuteStep) };
   });
+  const words = { ...TIME_LABELS, ...labels };
   const { h, m } = time;
   const pm = h >= 12 ? 12 : 0;
   const at = (hour: number, minute: number) => `${pad(hour)}:${pad(minute)}`;
   const outside = (t: string) => t < min || t > max;
+  const blocked = outside(at(h, m));
 
   return (
     <div className="jl-wheels">
       <div className="jl-wheels__cols">
         <Wheel
-          label="Hour"
+          label={words.hour}
           items={Array.from({ length: hour12 ? 12 : 24 }, (_, i) => {
             const hour = hour12 ? i + pm : i;
             return { text: hour12 ? i || 12 : pad(i), disabled: at(hour, 59) < min || at(hour, 0) > max };
@@ -64,22 +81,22 @@ function TimeWheels({ value, hour12, minuteStep, min = "00:00", max = "23:59", o
           onIndex={(i) => setTime((t) => ({ ...t, h: hour12 ? i + (t.h >= 12 ? 12 : 0) : i }))}
         />
         <Wheel
-          label="Minute"
+          label={words.minute}
           items={Array.from({ length: Math.ceil(60 / minuteStep) }, (_, i) => ({ text: pad(i * minuteStep), disabled: outside(at(h, i * minuteStep)) }))}
           index={m / minuteStep}
           onIndex={(i) => setTime((t) => ({ ...t, m: i * minuteStep }))}
         />
         {hour12 && (
           <Wheel
-            label="AM or PM"
-            items={[{ text: "AM" }, { text: "PM" }]}
+            label={words.half}
+            items={[{ text: words.am }, { text: words.pm }]}
             index={pm / 12}
             onIndex={(i) => setTime((t) => ({ ...t, h: (t.h % 12) + i * 12 }))}
           />
         )}
       </div>
-      <button type="button" className="jl-wheels__done" disabled={outside(at(h, m))} onClick={() => onDone(at(h, m))}>
-        Done
+      <button type="button" className="jl-wheels__done" disabled={blocked} onClick={() => onDone(at(h, m))}>
+        {blocked ? words.unavailable : words.done}
       </button>
     </div>
   );
@@ -97,6 +114,7 @@ export function TimePicker({
   minuteStep = 1,
   min,
   max,
+  labels,
   disabled = false,
   size = "md",
   align = "start",
@@ -144,6 +162,7 @@ export function TimePicker({
               minuteStep={minuteStep}
               min={min}
               max={max}
+              labels={labels}
               onDone={(time) => {
                 if (value === undefined) setInner(time);
                 onChange?.(time);

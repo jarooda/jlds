@@ -47,7 +47,7 @@
 .jl-appshell__menubtn svg { width: 20px; height: 20px; }
 
 /* Mobile overlay mode */
-.jl-appshell[data-mobile="true"] .jl-appshell__menubtn { display: inline-flex; }
+.jl-appshell[data-mobile="true"] .jl-appshell__menubtn { display: inline-flex; width: var(--target-min); height: var(--target-min); }
 .jl-appshell[data-mobile="true"] .jl-appshell__aside {
   position: fixed; inset: 0 auto 0 0; z-index: 50; height: 100%;
   width: min(86vw, 320px);
