@@ -1457,7 +1457,8 @@
  * pick on .jl-datepicker__value + data-value (emits jl-datepicker:change).
  * Native Date math, no deps beyond core.js + util.js (or the all.js bundle).
  * Read the selected date from data-value (YYYY-MM-DD); set data-week-start to
- * start weeks on Monday (1). */
+ * start weeks on Monday (1). With data-range the user picks two days and the value
+ * is "start/end" (2026-06-10/2026-06-15); change events fire after the second. */
 (function () {
   function register(name, fn) {
     var J = (window.JLDS = window.JLDS || {});
@@ -1483,14 +1484,24 @@
   }
   function fmt(d) { return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
 
-  /* Render the grid of a .jl-cal into `cal`, using internal state. onPick(date) fires on select. */
+  /* Render the grid of a .jl-cal into `cal`, using internal state. onPick(value) fires on select.
+   * Returns a function that drops a half-picked range. */
   function mountCal(cal, onPick) {
     var weekStart = parseInt(cal.getAttribute("data-week-start") || "0", 10) || 0;
-    var selected = parseISO(cal.getAttribute("data-value"));
-    var view = new Date((selected || new Date()).getFullYear(), (selected || new Date()).getMonth(), 1);
+    var draft = null; // the first day of a range, until the second is picked
+    var shown = parseISO((cal.getAttribute("data-value") || "").split("/")[0]) || new Date();
+    var view = new Date(shown.getFullYear(), shown.getMonth(), 1);
     var today = startOfDay(new Date());
 
     function render() {
+      var ends = (draft || cal.getAttribute("data-value") || "").split("/").map(function (s) {
+        var d = parseISO(s);
+        return d && toISO(d);
+      });
+      var start = ends[0], end = ends[1]; // ISO dates sort as text
+      var spans = start && end && start < end;
+      // The grid is rebuilt, so put focus back on the same button.
+      var had = cal.contains(document.activeElement) && document.activeElement;
       var ordered = WEEKDAYS.slice(weekStart).concat(WEEKDAYS.slice(0, weekStart));
       var first = new Date(view.getFullYear(), view.getMonth(), 1);
       var lead = (first.getDay() - weekStart + 7) % 7;
@@ -1505,16 +1516,27 @@
       ordered.forEach(function (w) { html += '<div class="jl-cal__weekday" role="columnheader">' + w + "</div>"; });
       for (var i = 0; i < 42; i++) {
         var d = new Date(cur);
+        var iso = toISO(d);
+        var selected = iso === start || iso === end;
+        var inRange = spans && iso > start && iso < end;
         var outside = d.getMonth() !== view.getMonth();
-        html += '<button type="button" class="jl-cal__day" role="gridcell" data-iso="' + toISO(d) + '"' +
+        html += '<button type="button" class="jl-cal__day" role="gridcell" data-iso="' + iso + '"' +
           (outside ? ' data-outside="true"' : "") +
           (sameDay(d, today) ? ' data-today="true"' : "") +
-          (sameDay(d, selected) ? ' data-selected="true" aria-selected="true"' : "") +
+          (selected ? ' data-selected="true"' : "") +
+          (inRange ? ' data-in-range="true"' : "") +
+          (spans && iso === start ? ' data-range-start="true"' : "") +
+          (spans && iso === end ? ' data-range-end="true"' : "") +
+          (selected || inRange ? ' aria-selected="true"' : "") +
           ">" + d.getDate() + "</button>";
         cur.setDate(cur.getDate() + 1);
       }
       html += "</div>";
       cal.innerHTML = html;
+      var again = had && ["data-iso", "data-nav"].map(function (a) {
+        return had.hasAttribute(a) && cal.querySelector("[" + a + '="' + had.getAttribute(a) + '"]');
+      }).filter(Boolean)[0];
+      if (again) again.focus({ preventScroll: true });
     }
 
     cal.addEventListener("click", function (e) {
@@ -1526,15 +1548,27 @@
       }
       var day = e.target.closest(".jl-cal__day");
       if (day) {
-        selected = parseISO(day.getAttribute("data-iso"));
-        cal.setAttribute("data-value", day.getAttribute("data-iso"));
+        var value = day.getAttribute("data-iso");
+        if (cal.hasAttribute("data-range")) {
+          if (!draft) {
+            draft = value;
+            render();
+            return;
+          }
+          value = [draft, value].sort().join("/");
+          draft = null;
+        }
+        cal.setAttribute("data-value", value);
         render();
-        cal.dispatchEvent(new CustomEvent("jl-cal:change", { detail: { value: cal.getAttribute("data-value") }, bubbles: true }));
-        if (onPick) onPick(selected);
+        cal.dispatchEvent(new CustomEvent("jl-cal:change", { detail: { value: value }, bubbles: true }));
+        if (onPick) onPick(value);
       }
     });
 
     render();
+    return function () {
+      if (draft) { draft = null; render(); }
+    };
   }
 
   function initCal(cal) {
@@ -1555,10 +1589,25 @@
     var cal = pop && pop.querySelector(".jl-cal");
     var cleanup = null;
     var anchored = null;
+    var reset = null;
+
+    function mount() {
+      if (dp.hasAttribute("data-range")) cal.setAttribute("data-range", "");
+      reset = mountCal(cal, function (value) {
+        dp.setAttribute("data-value", value);
+        if (valueEl) {
+          valueEl.textContent = value.split("/").map(function (s) { return fmt(parseISO(s)); }).join(" – ");
+          valueEl.removeAttribute("data-placeholder");
+        }
+        dp.dispatchEvent(new CustomEvent("jl-datepicker:change", { detail: { value: value }, bubbles: true }));
+        close();
+      });
+    }
 
     function close() {
       if (!pop || pop.hidden) return;
       pop.hidden = true;
+      reset();
       trigger.setAttribute("aria-expanded", "false");
       if (anchored) { anchored.release(); anchored = null; }
       if (cleanup) { cleanup(); cleanup = null; }
@@ -1574,12 +1623,7 @@
         if (dp.getAttribute("data-value")) cal.setAttribute("data-value", dp.getAttribute("data-value"));
         pop.appendChild(cal);
         dp.appendChild(pop);
-        mountCal(cal, function (d) {
-          dp.setAttribute("data-value", toISO(d));
-          if (valueEl) { valueEl.textContent = fmt(d); valueEl.removeAttribute("data-placeholder"); }
-          dp.dispatchEvent(new CustomEvent("jl-datepicker:change", { detail: { value: toISO(d) }, bubbles: true }));
-          close();
-        });
+        mount();
       }
       pop.hidden = false;
       trigger.setAttribute("aria-expanded", "true");
@@ -1601,12 +1645,7 @@
     if (cal && pop) {
       // Calendar already in the DOM: wire selection back to the trigger.
       pop.hidden = true;
-      mountCal(cal, function (d) {
-        dp.setAttribute("data-value", toISO(d));
-        if (valueEl) { valueEl.textContent = fmt(d); valueEl.removeAttribute("data-placeholder"); }
-        dp.dispatchEvent(new CustomEvent("jl-datepicker:change", { detail: { value: toISO(d) }, bubbles: true }));
-        close();
-      });
+      mount();
     }
 
     trigger.addEventListener("click", function () {

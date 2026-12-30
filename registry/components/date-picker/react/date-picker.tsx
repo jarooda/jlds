@@ -6,6 +6,14 @@ export type DatePickerSize = "sm" | "md";
 
 type DateInput = Date | string | number | null | undefined;
 
+export interface DateRange {
+  start: Date;
+  end: Date;
+}
+/** What `value` takes, and what `onChange` gives, with and without `range`. */
+type PickerInput<R extends boolean> = R extends true ? { start: DateInput; end: DateInput } | null | undefined : DateInput;
+type PickerValue<R extends boolean> = R extends true ? DateRange : Date;
+
 const ChevL = (
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
@@ -26,6 +34,11 @@ const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth()
 /* `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local. */
 const toDate = (v: DateInput): Date | null =>
   v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
+/* A single date is a span with only a start. */
+const toSpan = (v: unknown): { start: Date | null; end: Date | null } =>
+  v && typeof v === "object" && "start" in v && "end" in v
+    ? { start: toDate(v.start as DateInput), end: toDate(v.end as DateInput) }
+    : { start: toDate(v as DateInput), end: null };
 
 function defaultFormat(d: Date) {
   return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
@@ -49,10 +62,12 @@ function buildWeeks(viewMonth: Date, weekStartsOn: number) {
   return weeks;
 }
 
-export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
-  value?: DateInput;
-  defaultValue?: DateInput;
-  onChange?: (date: Date) => void;
+export interface CalendarProps<R extends boolean = false> extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
+  /** Pick a start and an end day. `value` and `onChange` then use `{ start, end }`. */
+  range?: R;
+  value?: PickerInput<R>;
+  defaultValue?: PickerInput<R>;
+  onChange?: (value: PickerValue<R>) => void;
   month?: DateInput;
   defaultMonth?: DateInput;
   onMonthChange?: (month: Date) => void;
@@ -64,12 +79,13 @@ export interface CalendarProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * Calendar — a static month grid for picking a single date. The visual core of DatePicker,
+ * Calendar — a static month grid for picking a date, or a range of dates. The visual core of DatePicker,
  * usable standalone for inline date selection.
  */
-export function Calendar({
+export function Calendar<R extends boolean = false>({
+  range,
   value,
-  defaultValue = null,
+  defaultValue,
   onChange,
   month: monthProp,
   defaultMonth,
@@ -81,11 +97,15 @@ export function Calendar({
   size = "md",
   className = "",
   ...rest
-}: CalendarProps) {
-  const [innerSel, setInnerSel] = React.useState<Date | null>(toDate(defaultValue));
-  const sel = value !== undefined ? toDate(value) : innerSel;
+}: CalendarProps<R>) {
+  const [innerSel, setInnerSel] = React.useState<unknown>(defaultValue);
+  // The first day of a range, until the second is picked.
+  const [draft, setDraft] = React.useState<Date | null>(null);
+  const sel = draft ? { start: draft, end: null } : toSpan(value !== undefined ? value : innerSel);
+  const start = sel.start && startOfDay(sel.start);
+  const end = sel.end && startOfDay(sel.end);
 
-  const initialView = toDate(monthProp) || toDate(defaultMonth) || sel || new Date();
+  const initialView = toDate(monthProp) || toDate(defaultMonth) || start || new Date();
   const [innerView, setInnerView] = React.useState(new Date(initialView.getFullYear(), initialView.getMonth(), 1));
   const view =
     monthProp !== undefined
@@ -111,15 +131,18 @@ export function Calendar({
 
   const pick = (d: Date) => {
     if (isDisabled(d)) return;
-    if (value === undefined) setInnerSel(d);
-    if (onChange) onChange(d);
+    if (range && !draft) return setDraft(d);
+    const next = draft ? (d < draft ? { start: d, end: draft } : { start: draft, end: d }) : d;
+    setDraft(null);
+    if (value === undefined) setInnerSel(next);
+    if (onChange) onChange(next as PickerValue<R>);
   };
 
   const weeks = buildWeeks(view, weekStartsOn);
   const orderedDays = WEEKDAYS.slice(weekStartsOn).concat(WEEKDAYS.slice(0, weekStartsOn));
 
   return (
-    <div className={["jl-cal", size === "sm" ? "jl-cal--sm" : "", className].filter(Boolean).join(" ")} {...rest}>
+    <div className={["jl-cal", size === "sm" ? "jl-cal--sm" : "", className].filter(Boolean).join(" ")} data-range={range || undefined} {...rest}>
       <div className="jl-cal__header">
         <button type="button" className="jl-cal__nav" onClick={() => setView(addMonths(view, -1))} aria-label="Previous month">{ChevL}</button>
         <div className="jl-cal__title" aria-live="polite">{MONTHS[view.getMonth()]} {view.getFullYear()}</div>
@@ -129,7 +152,9 @@ export function Calendar({
         {orderedDays.map((w) => <div className="jl-cal__weekday" key={w} role="columnheader">{w}</div>)}
         {weeks.flat().map((d, i) => {
           const outside = d.getMonth() !== view.getMonth();
-          const isSel = sameDay(d, sel);
+          const isSel = sameDay(d, start) || sameDay(d, end);
+          const inRange = !!start && !!end && d > start && d < end;
+          const spans = !!start && !!end && start < end;
           const isToday = sameDay(d, today);
           const disabled = isDisabled(d);
           return (
@@ -142,7 +167,10 @@ export function Calendar({
               data-outside={outside || undefined}
               data-today={isToday || undefined}
               data-selected={isSel || undefined}
-              aria-selected={isSel || undefined}
+              data-in-range={inRange || undefined}
+              data-range-start={(spans && sameDay(d, start)) || undefined}
+              data-range-end={(spans && sameDay(d, end)) || undefined}
+              aria-selected={isSel || inRange || undefined}
               aria-label={d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
               onClick={() => pick(d)}
             >
@@ -155,11 +183,14 @@ export function Calendar({
   );
 }
 
-export interface DatePickerProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onChange" | "defaultValue"> {
-  value?: DateInput;
-  defaultValue?: DateInput;
-  onChange?: (date: Date) => void;
+export interface DatePickerProps<R extends boolean = false> extends Omit<React.HTMLAttributes<HTMLSpanElement>, "onChange" | "defaultValue"> {
+  /** Pick a start and an end day. `value` and `onChange` then use `{ start, end }`. */
+  range?: R;
+  value?: PickerInput<R>;
+  defaultValue?: PickerInput<R>;
+  onChange?: (value: PickerValue<R>) => void;
   placeholder?: string;
+  /** Formats one date; a range uses it for both ends. */
   format?: (date: Date) => string;
   min?: DateInput;
   max?: DateInput;
@@ -171,13 +202,14 @@ export interface DatePickerProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
 }
 
 /**
- * DatePicker — a trigger button that opens a Calendar in a popover and shows the chosen date.
+ * DatePicker — a trigger button that opens a Calendar in a popover and shows the chosen date or range.
  */
-export function DatePicker({
+export function DatePicker<R extends boolean = false>({
+  range,
   value,
-  defaultValue = null,
+  defaultValue,
   onChange,
-  placeholder = "Pick a date",
+  placeholder = range ? "Pick dates" : "Pick a date",
   format = defaultFormat,
   min,
   max,
@@ -188,9 +220,10 @@ export function DatePicker({
   align = "start",
   className = "",
   ...rest
-}: DatePickerProps) {
-  const [innerVal, setInnerVal] = React.useState<Date | null>(toDate(defaultValue));
-  const sel = value !== undefined ? toDate(value) : innerVal;
+}: DatePickerProps<R>) {
+  const [innerVal, setInnerVal] = React.useState<PickerInput<R>>(defaultValue);
+  const current = value !== undefined ? value : innerVal;
+  const { start, end } = toSpan(current);
   const [open, setOpen] = React.useState(false);
 
   // The calendar is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
@@ -202,9 +235,9 @@ export function DatePicker({
     onDismiss: () => setOpen(false),
   });
 
-  const handle = (d: Date) => {
-    if (value === undefined) setInnerVal(d);
-    if (onChange) onChange(d);
+  const handle = (next: PickerValue<R>) => {
+    if (value === undefined) setInnerVal(next as PickerInput<R>);
+    if (onChange) onChange(next);
     setOpen(false);
   };
 
@@ -219,15 +252,17 @@ export function DatePicker({
         onClick={() => setOpen((o) => !o)}
       >
         <span className="jl-datepicker__icon">{CalIcon}</span>
-        <span className="jl-datepicker__value" data-placeholder={!sel || undefined}>{sel ? format(sel) : placeholder}</span>
+        <span className="jl-datepicker__value" data-placeholder={!start || undefined}>
+          {start ? [start, end].filter((d) => d !== null).map((d) => format(d)).join(" – ") : placeholder}
+        </span>
       </button>
       {open && (
         <AnchoredPortal>
           <div ref={popupRef} className="jl-datepicker__pop" role="dialog" data-align={align}>
-            <Calendar
-              value={sel}
+            <Calendar<R>
+              range={range}
+              value={current}
               onChange={handle}
-              defaultMonth={sel || undefined}
               min={min}
               max={max}
               disabledDate={disabledDate}

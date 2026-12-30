@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { AppShell } from "../../../registry/components/app-shell/react";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
+import { DatePicker } from "../../../registry/components/date-picker/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
 import { Input } from "../../../registry/components/input/react";
@@ -58,6 +59,7 @@ function App() {
         <Input id="not-pass" type="email" revealable />
       </form>
       <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
+      <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -92,6 +94,25 @@ check(
   [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
   [true, true, true]
 );
+
+$("#range button").click();
+await wait();
+const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".jl-datepicker__pop .jl-cal__day:not([data-outside])")][n - 1];
+day(20).click();
+await wait();
+const half = [log.length, !!day(20)];
+day(10).click();
+await wait();
+const text = $("#range .jl-datepicker__value").textContent;
+$("#range button").click();
+await wait();
+check(
+  "DatePicker range reports once, in order, then closes and highlights the span",
+  [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
+  [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
+);
+key(document.body, "Escape");
+await wait();
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

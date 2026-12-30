@@ -1,6 +1,6 @@
 # Date Picker
 
-A trigger button that opens a calendar in a popover and shows the chosen date. The underlying
+A trigger button that opens a calendar in a popover and shows the chosen date, or a start and an end date. The underlying
 `Calendar` is exported too, for inline month grids. Date math is native `Date` — no dependencies.
 The HTML version (`date-picker.js`) builds the grid, handles month nav and selection, and closes on
 outside-click or Escape.
@@ -99,6 +99,48 @@ const [date, setDate] = useState(new Date(2026, 5, 15))
 
 :::
 
+## Date range
+
+Add `range` to pick a start and an end day. It works on both `DatePicker` and `Calendar`.
+
+<Preview src="/preview/date-picker/range.html" />
+
+::: code-group
+
+```html [HTML]
+<!-- the value is start/end; both events send it as event.detail.value -->
+<span class="jl-datepicker" data-range data-value="2026-06-10/2026-06-18"><!-- trigger, as above --></span>
+<div class="jl-cal" data-range data-value="2026-06-10/2026-06-18"></div>
+```
+
+```vue [Vue]
+<script setup lang="ts">
+import { ref } from "vue"
+import { DatePicker, type DateRange } from "@/components/ui/date-picker"
+const dates = ref<DateRange | null>(null)
+</script>
+
+<template>
+  <DatePicker range v-model="dates" />
+</template>
+```
+
+```tsx [React]
+import { useState } from "react"
+import { DatePicker, type DateRange } from "@/components/ui/date-picker"
+
+const [dates, setDates] = useState<DateRange | null>(null)
+<DatePicker range value={dates} onChange={setDates} />
+```
+
+:::
+
+- You get the value once, after the second day is picked. Closing the calendar before that keeps the
+  old value.
+- The days can be picked in either order, and picking the same day twice gives a one-day range.
+- `min`, `max` and `disabledDate` limit which days can be picked. A range can still span a disabled
+  day, so check for that yourself if it matters, for example with booked nights.
+
 ## Keyboard
 
 | Key | Action |
@@ -115,11 +157,12 @@ const [date, setDate] = useState(new Date(2026, 5, 15))
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
+| `range` | `boolean` | `false` | Pick a start and an end day. The value becomes `{ start, end }` |
 | `value` | `Date \| string \| number` | — | Controlled selected date |
 | `defaultValue` | `Date \| string \| number` | `null` | Uncontrolled initial date |
-| `onChange` | `(date: Date) => void` | — | Fires on select |
-| `placeholder` | `string` | `"Pick a date"` | Empty-state trigger text |
-| `format` | `(date: Date) => string` | locale short | Format the displayed value |
+| `onChange` | `(date: Date) => void` | — | Fires on select. With `range`, gets a `DateRange` after the second pick |
+| `placeholder` | `string` | `"Pick a date"` | Empty-state trigger text (`"Pick dates"` with `range`) |
+| `format` | `(date: Date) => string` | locale short | Format the displayed value; used for both ends of a range |
 | `min` / `max` | `Date \| string \| number` | — | Selectable range bounds |
 | `disabledDate` | `(date: Date) => boolean` | — | Disable individual days |
 | `weekStartsOn` | `number` | `0` | First weekday (0 = Sunday) |
@@ -127,7 +170,7 @@ const [date, setDate] = useState(new Date(2026, 5, 15))
 | `size` | `"sm" \| "md"` | `"md"` | Trigger / calendar density |
 | `align` | `"start" \| "end"` | `"start"` | Popover edge alignment |
 
-`Calendar` shares `value` / `defaultValue` / `onChange` / `min` / `max` / `disabledDate` /
+`Calendar` shares `range` / `value` / `defaultValue` / `onChange` / `min` / `max` / `disabledDate` /
 `weekStartsOn` / `size`, plus `month` / `defaultMonth` / `onMonthChange` for the visible month.
 
 ### Vue
@@ -146,4 +189,6 @@ supports `v-model:month`.
 | `.jl-cal` + `--sm` + `[data-value]` / `[data-week-start]` | Calendar grid and config |
 | `.jl-cal__header` / `__nav` / `__title` | Month header and nav buttons |
 | `.jl-cal__grid` / `__weekday` / `__day` | Grid, weekday labels, and day cells |
+| `[data-range]` on `.jl-datepicker` or `.jl-cal` | Pick a start and an end day |
+| `.jl-cal__day[data-in-range]` / `[data-range-start]` / `[data-range-end]` | Days of a range |
 | `.jl-cal__day[data-today]` / `[data-selected]` / `[data-outside]` | Day states |

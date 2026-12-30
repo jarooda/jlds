@@ -5,6 +5,7 @@ import { AppShell } from "../../../registry/components/app-shell/vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
+import { DatePicker, type DateRange } from "../../../registry/components/date-picker/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
@@ -28,6 +29,7 @@ const log: string[] = [];
 const variant = ref<"primary" | "danger">("primary");
 const open = ref(true);
 const value = ref("carrot");
+const dates = ref<DateRange | null>(null);
 const panels = ref(3);
 const label = ref("first");
 const fruit = [
@@ -56,6 +58,12 @@ const App = defineComponent(() => () => [
   h("div", { id: "avatars" }, h(AvatarGroup, { max: 2 }, () => h(Fragment, [1, 2, 3, 4].map((i) => h(Avatar, { key: i, name: "N " + i }))))),
   h("div", { id: "scroll" }, h(ScrollArea, { maxHeight: 80 }, () => h("div", { style: "height: 300px" }))),
   h("div", { id: "shell" }, h(AppShell, { fullHeight: false }, { sidebar: () => h("a", { href: "#x" }, "Nav"), default: () => "Page" })),
+  h("div", { id: "range" }, h(DatePicker<true>, {
+    range: true,
+    modelValue: dates.value,
+    format: (d: Date) => String(d.getDate()),
+    "onUpdate:modelValue": (v: DateRange) => { log.push(v.start.getDate() + "-" + v.end.getDate()); dates.value = v; },
+  })),
   h("div", { id: "upload" }, h(FileUpload, { multiple: true, accept: ".png" })),
   h("div", { id: "tree" }, h(TreeView, { defaultSelected: "b1", items: [{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }] })),
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
@@ -99,6 +107,25 @@ check(
   [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
   [true, true, true]
 );
+
+$("#range button").click();
+await wait();
+const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".jl-datepicker__pop .jl-cal__day:not([data-outside])")][n - 1];
+day(20).click();
+await wait();
+const half = [log.length, !!day(20)];
+day(10).click();
+await wait();
+const text = $("#range .jl-datepicker__value").textContent;
+$("#range button").click();
+await wait();
+check(
+  "DatePicker range reports once, in order, then closes and highlights the span",
+  [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
+  [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
+);
+key(document.body, "Escape");
+await wait();
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

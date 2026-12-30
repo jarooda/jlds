@@ -1,16 +1,20 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="R extends boolean = false">
 import { computed, ref } from "vue";
-import Calendar from "./Calendar.vue";
+import Calendar, { type DateRange } from "./Calendar.vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
 type DatePickerSize = "sm" | "md";
 type DateInput = Date | string | number | null | undefined;
+type PickerValue = R extends true ? DateRange : Date;
 
 const props = withDefaults(
   defineProps<{
-    /** v-model: the selected date */
-    modelValue?: DateInput;
+    /** Pick a start and an end day. v-model then uses `{ start, end }`. */
+    range?: R & boolean;
+    /** v-model: the selected date or range */
+    modelValue?: R extends true ? { start: DateInput; end: DateInput } | null : DateInput;
     placeholder?: string;
+    /** Formats one date; a range uses it for both ends. */
     format?: (date: Date) => string;
     min?: DateInput;
     max?: DateInput;
@@ -21,8 +25,7 @@ const props = withDefaults(
     align?: "start" | "end";
   }>(),
   {
-    modelValue: null,
-    placeholder: "Pick a date",
+    placeholder: undefined,
     format: undefined,
     min: undefined,
     max: undefined,
@@ -35,8 +38,8 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  (e: "update:modelValue", date: Date): void;
-  (e: "change", date: Date): void;
+  (e: "update:modelValue", value: PickerValue): void;
+  (e: "change", value: PickerValue): void;
 }>();
 
 // `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
@@ -44,7 +47,12 @@ const toDate = (v: DateInput): Date | null =>
   v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
 const defaultFormat = (d: Date) => d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
-const sel = computed(() => toDate(props.modelValue));
+// A single date is a list of one.
+const dates = computed(() => {
+  const v: unknown = props.modelValue;
+  const ends = v && typeof v === "object" && "start" in v && "end" in v ? [v.start, v.end] : [v];
+  return ends.map((d) => toDate(d as DateInput)).filter((d) => d !== null);
+});
 const open = ref(false);
 
 // The calendar is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
@@ -56,11 +64,15 @@ const { anchorRef, popupRef } = useAnchoredPopup({
   onDismiss: () => (open.value = false),
 });
 
-const label = computed(() => (sel.value ? (props.format || defaultFormat)(sel.value) : props.placeholder));
+const label = computed(
+  () =>
+    dates.value.map((d) => (props.format || defaultFormat)(d)).join(" – ") ||
+    (props.placeholder ?? (props.range ? "Pick dates" : "Pick a date"))
+);
 
-function handle(d: Date) {
-  emit("update:modelValue", d);
-  emit("change", d);
+function handle(next: PickerValue) {
+  emit("update:modelValue", next);
+  emit("change", next);
   open.value = false;
 }
 </script>
@@ -82,13 +94,13 @@ function handle(d: Date) {
       <span class="jl-datepicker__icon">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.2" stroke="currentColor" stroke-width="1.75" /><path d="M3 9.5h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" /></svg>
       </span>
-      <span class="jl-datepicker__value" :data-placeholder="!sel || undefined">{{ label }}</span>
+      <span class="jl-datepicker__value" :data-placeholder="!dates.length || undefined">{{ label }}</span>
     </button>
     <Teleport to="body">
       <div v-if="open" ref="popupRef" class="jl-datepicker__pop" role="dialog" :data-align="props.align">
         <Calendar
-          :model-value="sel"
-          :default-month="sel || undefined"
+          :range="props.range"
+          :model-value="props.modelValue"
           :min="props.min"
           :max="props.max"
           :disabled-date="props.disabledDate"

@@ -72,6 +72,8 @@
 
     <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
 
+    <div class="jl-cal" id="range" data-range data-value="2024-01-15/2024-01-16"></div>
+
     <script src="../check.js"></script>
     <script>
       document.getElementById("rowbtn").addEventListener("click", function () { window.rowClicked = true; });
@@ -145,6 +147,19 @@
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");
         key(document.body, "Escape");
+
+        const ranges = [];
+        $("#range").addEventListener("jl-cal:change", (e) => ranges.push(e.detail.value));
+        const day = (iso) => $(`#range [data-iso="${iso}"]`);
+        day("2024-01-20").focus();
+        day("2024-01-20").click();
+        const kept = document.activeElement === day("2024-01-20");
+        day("2024-01-10").click();
+        check(
+          "a calendar range reports once, in order, and keeps focus",
+          [kept, ranges, document.querySelectorAll("#range [data-in-range]").length, day("2024-01-10").dataset.rangeStart, day("2024-01-20").dataset.rangeEnd],
+          [true, ["2024-01-10/2024-01-20"], 9, "true", "true"]
+        );
       });
     </script>
   </body>
