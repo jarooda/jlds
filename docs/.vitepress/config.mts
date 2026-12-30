@@ -10,7 +10,7 @@ const componentGroups: Record<string, string[]> = {
     'radio-group', 'switch', 'slider', 'rating', 'file-upload'
   ],
   'Overlays': [
-    'dialog', 'drawer', 'popover', 'dropdown-menu', 'tooltip', 'command-palette', 'anchored-popup'
+    'dialog', 'drawer', 'popover', 'dropdown-menu', 'context-menu', 'tooltip', 'command-palette', 'anchored-popup'
   ],
   'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'link', 'breadcrumb', 'pagination', 'stepper'],
   'Data display': [

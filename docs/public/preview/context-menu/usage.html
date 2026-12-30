@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/dropdown-menu.css">
+    <link rel="stylesheet" href="/css/context-menu.css">
+    <link rel="stylesheet" href="/css/item.css">
+    <link rel="stylesheet" href="/css/icon-button.css">
+    <style>
+      body { margin: 0; padding: var(--space-4); min-height: 260px; }
+      .jl-context-menu { max-width: 420px; margin-inline: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4); }
+    </style>
+  </head>
+  <body>
+    <div class="jl-context-menu">
+      <div class="jl-item">
+        <span class="jl-item__body">
+          <span class="jl-item__title">Q3 report.pdf</span>
+          <span class="jl-item__desc">2.4 MB</span>
+        </span>
+        <span class="jl-item__trailing">
+          <!-- the same actions, somewhere visible -->
+          <span class="jl-menu">
+            <button type="button" class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--md" aria-label="Actions for Q3 report.pdf"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+            <div class="jl-menu__pop" role="menu" data-side="bottom" data-align="end" hidden>
+              <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Rename</span></button>
+              <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Download</span></button>
+              <div class="jl-menu__sep" role="separator"></div>
+              <button type="button" role="menuitem" class="jl-menu__item jl-menu__item--danger"><span class="jl-menu__item-label">Delete</span></button>
+            </div>
+          </span>
+        </span>
+      </div>
+      <div class="jl-menu__pop" role="menu" aria-label="Actions for Q3 report.pdf" hidden>
+        <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Rename</span></button>
+        <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Download</span></button>
+        <div class="jl-menu__sep" role="separator"></div>
+        <button type="button" role="menuitem" class="jl-menu__item jl-menu__item--danger"><span class="jl-menu__item-label">Delete</span></button>
+      </div>
+    </div>
+    <script src="/js/all.js" defer></script>
+    <script src="/preview/resize.js"></script>
+  </body>
+</html>

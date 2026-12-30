@@ -100,7 +100,7 @@
     padding: var(--space-2) var(--space-2) calc(var(--space-2) + var(--safe-bottom));
     animation-name: jl-menu-sheet;
   }
-  .jl-menu__item { padding: var(--space-3); }
+  .jl-menu__item { padding: var(--space-3); min-height: 44px; }
 }
 @keyframes jl-menu-sheet { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }
 
