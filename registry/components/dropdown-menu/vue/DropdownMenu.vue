@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onBeforeUnmount, provide } from "vue";
+import { ref, computed, watch, nextTick, provide } from "vue";
 import { useAnchoredPopup } from "../anchored-popup";
 
 const props = withDefaults(
@@ -11,22 +11,17 @@ const open = ref(false);
 
 // The menu is teleported to <body> so a clipping ancestor (a Card's overflow: hidden,
 // a scrolling table wrapper) can't crop it, and anchored to the trigger instead.
-const {
-  anchorRef,
-  popupRef: panel,
-  contains,
-} = useAnchoredPopup({ open, side: props.side, align: props.align, gap: 8 });
+const { anchorRef, popupRef: panel } = useAnchoredPopup({
+  open,
+  side: props.side,
+  align: props.align,
+  gap: 8,
+  onDismiss: () => close(),
+});
 const close = () => (open.value = false);
 const toggle = () => (open.value = !open.value);
 provide("jlMenu", { close });
 
-function onDown(e: MouseEvent) {
-  // `contains` covers the teleported menu as well as the trigger.
-  if (!contains(e.target as Node)) close();
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === "Escape") close();
-}
 /** Roving arrow-key navigation across the menu's items. */
 function onPanelKey(e: KeyboardEvent) {
   if (!panel.value) return;
@@ -50,23 +45,13 @@ function onPanelKey(e: KeyboardEvent) {
   }
 }
 watch(open, (v) => {
-  if (v) {
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    nextTick(() => {
-      const first = panel.value?.querySelector<HTMLElement>(
-        '[role^="menuitem"]:not([aria-disabled="true"])'
-      );
-      first?.focus();
-    });
-  } else {
-    document.removeEventListener("mousedown", onDown);
-    document.removeEventListener("keydown", onKey);
-  }
-});
-onBeforeUnmount(() => {
-  document.removeEventListener("mousedown", onDown);
-  document.removeEventListener("keydown", onKey);
+  if (!v) return;
+  nextTick(() => {
+    const first = panel.value?.querySelector<HTMLElement>(
+      '[role^="menuitem"]:not([aria-disabled="true"])'
+    );
+    first?.focus();
+  });
 });
 
 const origin = computed(

@@ -66,14 +66,37 @@ const defaultHint = computed(() =>
     .join(" · ")
 );
 
+/* The browser applies `accept` in its file picker only, not to dropped files. */
+function matchesAccept(f: File, accept?: string) {
+  if (!accept) return true;
+  return accept.split(",").some((rule) => {
+    const r = rule.trim().toLowerCase();
+    if (r.startsWith(".")) return f.name.toLowerCase().endsWith(r);
+    // An empty type means the browser doesn't know it, so there is nothing to compare.
+    if (!f.type || r === "*" || r === "*/*") return true;
+    return r.endsWith("/*") ? f.type.startsWith(r.slice(0, -1)) : f.type === r;
+  });
+}
+
 function accepting(incoming: FileList) {
-  const arr = Array.from(incoming);
-  const ok = props.maxSize ? arr.filter((f) => f.size <= props.maxSize!) : arr;
-  const next = props.multiple ? ok : ok.slice(0, 1);
+  let rows = Array.from(incoming).map((f): UploadFile => {
+    const error = !matchesAccept(f, props.accept)
+      ? "File type not allowed"
+      : props.maxSize && f.size > props.maxSize
+        ? "File too large"
+        : undefined;
+    return error
+      ? { name: f.name, size: f.size, status: "error", error }
+      : { name: f.name, size: f.size, status: "done", progress: 100, file: f };
+  });
+  if (!props.multiple) rows = [rows.find((r) => r.file) ?? rows[0]!];
+  const accepted = rows.flatMap((r) => r.file ?? []);
+  // Rejected files are listed with their error and never replace an accepted one.
   if (props.files === undefined) {
-    internal.value = next.map((f) => ({ name: f.name, size: f.size, status: "done" as const, progress: 100, file: f }));
+    if (props.multiple) internal.value = [...internal.value, ...rows];
+    else internal.value = accepted.length ? rows : [...internal.value.filter((r) => r.file), ...rows];
   }
-  emit("files", next);
+  if (accepted.length) emit("files", accepted);
 }
 
 function onDrop(e: DragEvent) {

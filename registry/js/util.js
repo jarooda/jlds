@@ -7,7 +7,8 @@
   var J = (window.JLDS = window.JLDS || {});
   var util = (J.util = J.util || {});
 
-  /* Copy text to the clipboard, with a hidden-textarea fallback for old/insecure contexts. */
+  /* Copy text to the clipboard, with a hidden-textarea fallback for old/insecure contexts.
+   * Resolves to whether it worked. */
   util.copy = function (text) {
     function legacy() {
       var ta = document.createElement("textarea");
@@ -16,18 +17,21 @@
       ta.style.opacity = "0";
       document.body.appendChild(ta);
       ta.select();
+      var ok = false;
       try {
-        document.execCommand("copy");
+        ok = document.execCommand("copy");
       } catch (e) {
         /* noop */
       }
       document.body.removeChild(ta);
+      return ok;
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).catch(legacy);
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }, legacy);
     }
-    legacy();
-    return Promise.resolve();
+    return Promise.resolve(legacy());
   };
 
   /* True below the --bp-mobile breakpoint. Reads the token from :root via
@@ -44,13 +48,19 @@
   };
 
   /* Call handler when a pointerdown lands outside `el`. Accepts an array of elements
-   * too — an anchored popup lives in <body>, so "outside" means outside both the
-   * component and its popup. Returns a cleanup fn. */
+   * too — an anchored popup lives in <body>, so "outside" means outside the component,
+   * its popup, and any popup opened from inside those. Returns a cleanup fn. */
   util.onClickOutside = function (el, handler) {
     var els = Array.isArray(el) ? el : [el];
     function onDown(e) {
-      for (var i = 0; i < els.length; i++) {
-        if (els[i] && els[i].contains(e.target)) return;
+      var node = e.target;
+      while (node) {
+        for (var i = 0; i < els.length; i++) {
+          if (els[i] && els[i].contains(node)) return;
+        }
+        // A popup opened from inside this one: carry on from its trigger.
+        var outer = node.closest && node.closest("[data-jl-anchored]");
+        node = outer && outer.__jlAnchor;
       }
       handler(e);
     }
@@ -60,13 +70,21 @@
     };
   };
 
-  /* Call handler on Escape. Returns a cleanup fn. */
+  /* Call handler on Escape. Only the most recent one runs, so a popup inside a dialog
+   * closes without closing the dialog. Returns a cleanup fn. */
+  var escapes = [];
   util.onEscape = function (handler) {
     function onKey(e) {
-      if (e.key === "Escape") handler(e);
+      if (e.key !== "Escape" || e.defaultPrevented || escapes[escapes.length - 1] !== onKey) return;
+      e.preventDefault();
+      handler(e);
     }
+    escapes.push(onKey);
     document.addEventListener("keydown", onKey);
     return function () {
+      escapes = escapes.filter(function (k) {
+        return k !== onKey;
+      });
       document.removeEventListener("keydown", onKey);
     };
   };
@@ -151,6 +169,7 @@
     var next = popup.nextSibling;
     if (parent !== document.body) document.body.appendChild(popup);
     popup.setAttribute("data-jl-anchored", "");
+    popup.__jlAnchor = anchor; // for onClickOutside
 
     function docked() {
       if (sheetBp === 0) return false;

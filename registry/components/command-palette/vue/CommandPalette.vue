@@ -107,20 +107,25 @@ function onGlobalKey(e: KeyboardEvent) {
     setOpen(!open.value);
   }
 }
-onMounted(() => document.addEventListener("keydown", onGlobalKey));
+onMounted(() => {
+  document.addEventListener("keydown", onGlobalKey);
+  if (open.value) sync(true);
+});
 onBeforeUnmount(() => {
   document.removeEventListener("keydown", onGlobalKey);
   document.body.style.overflow = "";
 });
 
-watch(open, (v) => {
+function sync(v: boolean) {
   if (v) {
     document.body.style.overflow = "hidden";
     nextTick(() => inputRef.value?.focus());
   } else {
     document.body.style.overflow = "";
+    query.value = "";
   }
-});
+}
+watch(open, sync);
 
 function flatIndex(it: CommandItem) {
   return flat.value.indexOf(it);

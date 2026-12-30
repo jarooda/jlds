@@ -103,7 +103,12 @@
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown") { e.preventDefault(); if (pop.hidden) return open(); setActive(active + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
-      else if (e.key === "Enter") { e.preventDefault(); choose(visible()[active]); }
+      else if (e.key === "Enter") {
+        if (pop.hidden) return; // let the form submit
+        e.preventDefault();
+        choose(visible()[active]);
+      }
+      else if (e.key === "Tab") close();
       else if (e.key === "Escape") { if (!pop.hidden) { e.preventDefault(); close(); } }
     });
     opts.forEach(function (opt) {

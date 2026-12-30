@@ -18,6 +18,7 @@ export function Toggle({
   size = "md",
   icon,
   disabled = false,
+  onClick,
   className = "",
   children,
   ...rest
@@ -25,7 +26,8 @@ export function Toggle({
   const isControlled = pressed !== undefined;
   const [unc, setUnc] = React.useState(defaultPressed);
   const on = isControlled ? pressed : unc;
-  const toggle = () => {
+  const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e);
     const next = !on;
     if (!isControlled) setUnc(next);
     onPressedChange?.(next);

@@ -17,7 +17,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ) => {
     const innerRef = React.useRef<HTMLTextAreaElement>(null);
     React.useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
-    const [len, setLen] = React.useState(String(value ?? defaultValue ?? "").length);
+    const [typedLen, setTypedLen] = React.useState(String(defaultValue ?? "").length);
+    const len = value !== undefined ? String(value).length : typedLen;
 
     const fit = React.useCallback(() => {
       const el = innerRef.current;
@@ -31,7 +32,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     }, [fit, value]);
 
     const handle = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setLen(e.target.value.length);
+      setTypedLen(e.target.value.length);
       fit();
       onChange?.(e);
     };

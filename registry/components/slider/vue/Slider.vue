@@ -77,13 +77,16 @@ function startDrag(i: number, clientX: number) {
   applyThumb(i, valueFromClient(clientX), false);
   const move = (ev: PointerEvent) => applyThumb(dragIndex.value!, valueFromClient(ev.clientX), false);
   const up = (ev: PointerEvent) => {
-    applyThumb(dragIndex.value!, valueFromClient(ev.clientX), true);
+    // A cancelled touch has no usable position, so it ends on the last value.
+    applyThumb(i, ev.type === "pointercancel" ? vals.value[i]! : valueFromClient(ev.clientX), true);
     dragIndex.value = null;
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", up);
   };
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
 }
 
 function onTrackPointerDown(e: PointerEvent) {

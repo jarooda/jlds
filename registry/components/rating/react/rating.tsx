@@ -53,6 +53,7 @@ export function Rating({
   tone = "accent",
   showValue = false,
   count,
+  onMouseLeave,
   className = "",
   "aria-label": ariaLabel = "Rating",
   ...rest
@@ -80,7 +81,8 @@ export function Rating({
 
   // value from pointer position within a star (for half support)
   const valueAt = (i: number, e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!allowHalf) return i + 1;
+    // detail 0 is a keyboard click, which has no pointer position.
+    if (!allowHalf || (e.type === "click" && e.detail === 0)) return i + 1;
     const r = e.currentTarget.getBoundingClientRect();
     return e.clientX - r.left < r.width / 2 ? i + 0.5 : i + 1;
   };
@@ -96,7 +98,10 @@ export function Rating({
       aria-valuenow={interactive ? current : undefined}
       aria-valuemin={interactive ? 0 : undefined}
       aria-valuemax={interactive ? max : undefined}
-      onMouseLeave={() => setHover(null)}
+      onMouseLeave={(e) => {
+        onMouseLeave?.(e);
+        setHover(null);
+      }}
       {...rest}
     >
       <span className="jl-rating__stars">
@@ -134,7 +139,7 @@ export function Rating({
       </span>
       {showValue && (
         <span className="jl-rating__value">
-          {current.toFixed(allowHalf ? 1 : 0)}
+          {current.toFixed(allowHalf || !Number.isInteger(current) ? 1 : 0)}
           {count != null && <span className="jl-rating__count"> ({count.toLocaleString()})</span>}
         </span>
       )}

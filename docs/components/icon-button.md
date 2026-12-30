@@ -114,7 +114,7 @@ import { Settings } from "lucide-react"
 ### React
 
 `IconButton` extends `React.ButtonHTMLAttributes<HTMLButtonElement>` (so `onClick`, `disabled`,
-etc. pass through). `aria-label` is **required**.
+etc. pass through). `aria-label` is **required**. `type` defaults to `"button"`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

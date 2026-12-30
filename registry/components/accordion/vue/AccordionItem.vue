@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, computed, type Ref } from "vue";
+import { inject, computed, useId, type Ref } from "vue";
 
 const props = withDefaults(
   defineProps<{ value: string; title?: string; disabled?: boolean }>(),
@@ -8,7 +8,7 @@ const props = withDefaults(
 
 const ctx = inject<{ open: Ref<string[]>; toggle: (v: string) => void }>("jlAccordion")!;
 const isOpen = computed(() => ctx.open.value.includes(props.value));
-const id = `jlacc-${Math.random().toString(36).slice(2, 8)}`;
+const id = `jlacc-${useId()}`;
 </script>
 
 <template>

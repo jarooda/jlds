@@ -69,13 +69,6 @@ export function Combobox({
   const [active, setActive] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
-  // The list is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
-  // a scrolling table wrapper) can't crop it, and anchored to the control instead.
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLDivElement, HTMLDivElement>({
-    open,
-    matchWidth: true,
-  });
-
   const setValue = (v: string | string[] | null) => {
     if (!isControlled) setUnc(v);
     onChange?.(v);
@@ -86,6 +79,14 @@ export function Combobox({
     setQuery("");
     onInputChange?.("");
   }, [onInputChange]);
+
+  // The list is portaled to <body> so a clipping ancestor (a Card's overflow: hidden,
+  // a scrolling table wrapper) can't crop it, and anchored to the control instead.
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLDivElement, HTMLDivElement>({
+    open,
+    matchWidth: true,
+    onDismiss: close,
+  });
 
   const labelFor = (val: string) => {
     const o = opts.find((x) => x.value === val);
@@ -113,8 +114,9 @@ export function Combobox({
     }
     entry.items.push(o);
   });
+  // In drawn order (group by group), so `active` is the row the user sees highlighted.
   const flat = [
-    ...filtered.map((o) => ({ type: "opt" as const, o })),
+    ...groups.flatMap((g) => g.items).map((o) => ({ type: "opt" as const, o })),
     ...(showCreate ? [{ type: "create" as const }] : []),
   ];
 
@@ -125,16 +127,6 @@ export function Combobox({
     setActiveResetKey(`${query}|${open}`);
     setActive(0);
   }
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      // `contains` covers the portaled list as well as the control.
-      if (!contains(e.target as Node)) close();
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open, close, contains]);
 
   React.useEffect(() => {
     const pop = popupRef.current;
@@ -201,16 +193,15 @@ export function Combobox({
       e.preventDefault();
       setActive((a) => Math.max(0, a - 1));
     } else if (e.key === "Enter") {
+      if (!open) return; // let the form submit
       e.preventDefault();
+      if (loading) return;
       const item = flat[active];
       if (!item) return;
       if (item.type === "create") create();
       else choose(item.o);
-    } else if (e.key === "Escape") {
-      if (open) {
-        e.preventDefault();
-        close();
-      }
+    } else if (e.key === "Tab") {
+      if (open) close();
     } else if (e.key === "Backspace" && multiple && !query && ((selected as string[]) || []).length) {
       setValue(((selected as string[]) || []).slice(0, -1));
     }

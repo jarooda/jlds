@@ -61,11 +61,7 @@ function commit(n: number | null) {
   text.value = next == null ? "" : String(next);
   emit("update:modelValue", next);
 }
-function bump(dir: number) {
-  const b = cur();
-  const start = b == null ? (Number.isFinite(props.min) ? props.min : 0) : b;
-  commit(start + dir * props.step);
-}
+const bump = (dir: number) => commit((cur() ?? 0) + dir * props.step);
 
 const atMin = computed(() => cur() != null && (cur() as number) <= props.min);
 const atMax = computed(() => cur() != null && (cur() as number) >= props.max);

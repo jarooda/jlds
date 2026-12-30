@@ -21,7 +21,8 @@
   function sameDay(a, b) { return a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function parseISO(s) {
     if (!s) return null;
-    var d = new Date(s);
+    // `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
+    var d = new Date(/^\d{4}-\d\d-\d\d$/.test(s) ? s + "T00:00" : s);
     return isNaN(d.getTime()) ? null : d;
   }
   function toISO(d) {

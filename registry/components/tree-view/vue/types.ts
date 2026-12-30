@@ -1,4 +1,4 @@
-import type { ComputedRef, Ref } from "vue";
+import type { ComputedRef } from "vue";
 
 export interface TreeNode {
   id: string;
@@ -18,8 +18,7 @@ export interface TreeEntry {
 export interface TreeCtx {
   expandedSet: ComputedRef<Set<string>>;
   selected: ComputedRef<string | null>;
-  focusId: Ref<string | null>;
-  visible: ComputedRef<TreeEntry[]>;
+  tabId: ComputedRef<string | null>;
   guides: ComputedRef<boolean>;
   toggle: (id: string) => void;
   select: (node: TreeNode) => void;

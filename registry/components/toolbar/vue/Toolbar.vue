@@ -40,11 +40,12 @@ const open = ref(false);
 // The overflow menu is teleported to <body> so a clipping ancestor (a Card's
 // overflow: hidden, a scrolling table wrapper) can't crop it, and anchored to the
 // "More" button instead. It has no bottom-sheet promotion, so no sheet breakpoint.
-const { anchorRef, popupRef, contains } = useAnchoredPopup({
+const { anchorRef, popupRef } = useAnchoredPopup({
   open,
   align: "end",
   gap: 6,
   sheetBreakpoint: 0,
+  onDismiss: () => (open.value = false),
 });
 
 function measure() {
@@ -85,27 +86,8 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   if (ro) ro.disconnect();
-  document.removeEventListener("mousedown", onDoc);
-  document.removeEventListener("keydown", onKey);
 });
 watch(() => props.items, () => nextTick(measure), { deep: true });
-
-function onDoc(e: MouseEvent) {
-  // `contains` covers the teleported menu; wrapRef covers the rest of the toolbar.
-  if (!contains(e.target as Node) && !wrapRef.value?.contains(e.target as Node)) open.value = false;
-}
-function onKey(e: KeyboardEvent) {
-  if (e.key === "Escape") open.value = false;
-}
-watch(open, (o) => {
-  if (o) {
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-  } else {
-    document.removeEventListener("mousedown", onDoc);
-    document.removeEventListener("keydown", onKey);
-  }
-});
 
 const shown = computed(() => props.items.slice(0, visibleCount.value));
 const overflow = computed(() =>

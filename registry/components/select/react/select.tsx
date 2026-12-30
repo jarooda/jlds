@@ -24,15 +24,24 @@ const Chevron = () => (
 );
 
 const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ size = "md", options = [], placeholder, value, className = "", children, ...props }, ref) => {
-    const isPlaceholder = placeholder != null && (value === "" || value == null);
+  ({ size = "md", options = [], placeholder, value, defaultValue, onChange, className = "", children, ...props }, ref) => {
+    // Without a value the browser would skip the disabled placeholder and pick the first option.
+    const initial = defaultValue ?? (placeholder && !props.multiple ? "" : undefined);
+    const [inner, setInner] = React.useState<typeof value>(initial);
+    const current = value ?? inner;
+    const isPlaceholder = placeholder != null && (current === "" || current == null);
     return (
       <span className="jl-select-wrap">
         <select
           ref={ref}
           className={["jl-select", `jl-select--${size}`, className].filter(Boolean).join(" ")}
           data-placeholder={isPlaceholder || undefined}
-          value={value}
+          value={value ?? undefined}
+          defaultValue={value == null ? initial : undefined}
+          onChange={(e) => {
+            setInner(e.target.value);
+            onChange?.(e);
+          }}
           {...props}
         >
           {placeholder && (

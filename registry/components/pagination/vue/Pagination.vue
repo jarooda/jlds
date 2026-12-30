@@ -59,7 +59,7 @@ const pages = computed<(number | "…")[]>(() => {
 });
 
 const hasSummary = computed(() => props.total != null && props.pageSize != null);
-const from = computed(() => (hasSummary.value ? (props.page - 1) * props.pageSize! + 1 : 0));
+const from = computed(() => (hasSummary.value ? Math.min((props.page - 1) * props.pageSize! + 1, props.total!) : 0));
 const to = computed(() => (hasSummary.value ? Math.min(props.page * props.pageSize!, props.total!) : 0));
 </script>
 

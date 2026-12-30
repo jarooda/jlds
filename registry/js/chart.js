@@ -165,23 +165,31 @@
       var innerW = Math.max(10, w - padL - padR);
       var innerH = Math.max(10, height - padT - padB);
 
-      var maxV, minV;
+      // The scale covers zero, every value (negatives stack downwards) and the reference line.
+      var scale = [0];
+      if (ref) scale.push(ref.value);
       if (stackedBar) {
-        var sums = labels.map(function (_, i) {
-          return list.reduce(function (a, s) {
-            return a + Math.max(0, s.values[i] || 0);
-          }, 0);
+        labels.forEach(function (_, i) {
+          var up = 0;
+          var down = 0;
+          list.forEach(function (s) {
+            var v = s.values[i] || 0;
+            if (v < 0) down += v;
+            else up += v;
+          });
+          scale.push(up, down);
         });
-        maxV = Math.max.apply(null, [1].concat(sums));
-        minV = 0;
       } else {
-        var all = list.reduce(function (a, s) {
-          return a.concat(s.values);
-        }, []);
-        maxV = Math.max.apply(null, [1].concat(all));
-        minV = isBar ? 0 : Math.min.apply(null, [0].concat(all));
+        list.forEach(function (s) {
+          scale = scale.concat(s.values);
+        });
       }
+      scale = scale.filter(Number.isFinite);
+      var maxV = Math.max.apply(null, scale);
+      var minV = Math.min.apply(null, scale);
       var span = maxV - minV || 1;
+      // Whole numbers on wide scales, enough decimals to tell the ticks apart on small ones.
+      var tickDecimals = Math.min(20, Math.max(0, 1 - Math.floor(Math.log10(span / 3))));
       var x = function (i) {
         return padL + (n <= 1 ? innerW / 2 : (innerW * i) / (n - 1));
       };
@@ -204,7 +212,7 @@
       if (showAxis) {
         grid.forEach(function (g) {
           var t = el("text", { class: "jl-chart__axis", x: padL - 8, y: g.yy + 3, "text-anchor": "end" });
-          t.textContent = fmt(Math.round(g.v));
+          t.textContent = fmt(Number(g.v.toFixed(tickDecimals)));
           svg.appendChild(t);
         });
         labels.forEach(function (lb, i) {
@@ -233,12 +241,15 @@
         if (stackedBar) {
           var bw = Math.min(46, band * 0.62);
           labels.forEach(function (_, i) {
-            var acc = 0;
+            var up = 0;
+            var down = 0;
             list.forEach(function (s) {
-              var val = Math.max(0, s.values[i] || 0);
-              var y0 = y(acc);
-              var y1 = y(acc + val);
-              acc += val;
+              var val = s.values[i] || 0;
+              var from = val < 0 ? down : up;
+              var y0 = y(Math.min(from, from + val));
+              var y1 = y(Math.max(from, from + val));
+              if (val < 0) down += val;
+              else up += val;
               svg.appendChild(
                 el("rect", { class: "jl-chart__bar", x: padL + band * i + (band - bw) / 2, y: y1, width: bw, height: Math.max(0, y0 - y1), rx: 3, style: "--_c:" + s.color })
               );
@@ -258,6 +269,7 @@
         }
       } else {
         list.forEach(function (s) {
+          if (!s.values.length) return;
           var lg = el("g", { style: "--_c:" + s.color });
           var d = s.values
             .map(function (v, i) {
@@ -265,7 +277,7 @@
             })
             .join(" ");
           if (type === "area") {
-            lg.appendChild(el("path", { class: "jl-chart__area", d: d + " L" + x(n - 1) + "," + (padT + innerH) + " L" + x(0) + "," + (padT + innerH) + " Z" }));
+            lg.appendChild(el("path", { class: "jl-chart__area", d: d + " L" + x(s.values.length - 1) + "," + y(0) + " L" + x(0) + "," + y(0) + " Z" }));
           }
           lg.appendChild(el("path", { class: "jl-chart__line", d: d }));
           if (showDots) {
@@ -315,23 +327,29 @@
           b.setAttribute("opacity", 0.55);
         });
       }
+      // Names and labels can come from users: only ever set them as text.
+      function add(parent, tag, text, css) {
+        var node = document.createElement(tag);
+        if (css) node.style.cssText = css;
+        node.textContent = text;
+        return parent.appendChild(node);
+      }
+      tip.textContent = "";
       if (multi) {
-        var rows = list
-          .map(function (s) {
-            return (
-              '<div class="jl-chart__tip-row"><span class="jl-chart__tip-dot" style="background:' +
-              s.color +
-              '"></span><span>' +
-              s.name +
-              '</span> <b style="margin-left:auto">' +
-              fmt(s.values[i]) +
-              "</b></div>"
-            );
-          })
-          .join("");
-        tip.innerHTML = '<div style="margin-bottom:3px;opacity:.75">' + labels[i] + "</div>" + rows;
+        add(tip, "div", labels[i], "margin-bottom:3px;opacity:.75");
+        list.forEach(function (s) {
+          if (s.values[i] == null) return;
+          var row = add(tip, "div", "");
+          row.className = "jl-chart__tip-row";
+          var dot = add(row, "span", "");
+          dot.className = "jl-chart__tip-dot";
+          dot.style.background = s.color;
+          add(row, "span", s.name);
+          add(row, "b", fmt(s.values[i]), "margin-left:auto");
+        });
       } else {
-        tip.innerHTML = labels[i] + " · <b>" + fmt(list[0].values[i]) + "</b>";
+        tip.textContent = labels[i] + " · ";
+        add(tip, "b", fmt(list[0].values[i]));
       }
       tip.style.left = hx + "px";
       tip.style.top = hy - 8 + "px";

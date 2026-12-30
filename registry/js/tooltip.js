@@ -21,6 +21,8 @@
     var anchored = null;
 
     function open() {
+      // Hover and focus can both ask to open; a timer left behind would reopen after close.
+      clearTimeout(timer);
       timer = setTimeout(function () {
         var u = window.JLDS && window.JLDS.util;
         if (u && u.anchorPopup && !anchored) {

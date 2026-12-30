@@ -32,11 +32,14 @@ export function SwipeRow({
   actions = [],
   children,
   threshold,
+  onMouseEnter,
+  onMouseLeave,
   className = "",
   ...rest
 }: SwipeRowProps) {
   const actionsRef = React.useRef<HTMLDivElement>(null);
   const drag = React.useRef<{ x: number; base: number; moved: boolean } | null>(null);
+  const suppressClick = React.useRef(false);
   const [offset, setOffset] = React.useState(0);
   const [animate, setAnimate] = React.useState(false);
   const [actWidth, setActWidth] = React.useState(0);
@@ -61,14 +64,17 @@ export function SwipeRow({
       finePointer.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     }
   }, []);
-  const onEnter = () => {
+  const onEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    onMouseEnter?.(e);
     if (finePointer.current && !drag.current) open();
   };
-  const onLeave = () => {
+  const onLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+    onMouseLeave?.(e);
     if (finePointer.current && !drag.current) close();
   };
 
   const onDown = (e: React.PointerEvent) => {
+    suppressClick.current = false;
     if (e.pointerType === "mouse") return; // mouse uses hover cluster
     drag.current = { x: e.clientX, base: offset, moved: false };
     setAnimate(false);
@@ -87,6 +93,7 @@ export function SwipeRow({
     const t = threshold != null ? threshold : actWidth * 0.4;
     if (-offset > t) open();
     else close();
+    suppressClick.current = drag.current.moved;
     drag.current = null;
   };
 
@@ -101,7 +108,8 @@ export function SwipeRow({
       onMouseLeave={onLeave}
       {...rest}
     >
-      <div className="jl-swiperow__actions" ref={actionsRef}>
+      {/* Behind the panel until revealed, so keyboard focus reveals them too. */}
+      <div className="jl-swiperow__actions" ref={actionsRef} onFocus={open} onBlur={close}>
         {actions.map((a) => (
           <button
             key={a.id}
@@ -128,7 +136,8 @@ export function SwipeRow({
         onPointerUp={onUp}
         onPointerCancel={onUp}
         onClickCapture={(e) => {
-          if (drag.current && drag.current.moved) {
+          if (suppressClick.current) {
+            suppressClick.current = false;
             e.stopPropagation();
             e.preventDefault();
           }

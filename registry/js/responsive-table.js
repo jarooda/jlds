@@ -35,7 +35,9 @@
     });
     if (primaryIdx < 0) primaryIdx = 0;
 
-    // Build the cards view once from the table body.
+    // Build the cards view once from the table body. The cells' own nodes move between the
+    // two views (see apply), so listeners and ids survive.
+    var slots = []; // [cell, its place in the card]
     var cards = document.createElement("div");
     cards.className = "jl-rtable__cards";
     cards.hidden = true;
@@ -46,7 +48,7 @@
       card.className = "jl-rtable__card" + (clickable ? " jl-rtable__card--clickable" : "");
       var primary = document.createElement("div");
       primary.className = "jl-rtable__card-primary";
-      primary.innerHTML = tds[primaryIdx] ? tds[primaryIdx].innerHTML : "";
+      if (tds[primaryIdx]) slots.push([tds[primaryIdx], primary]);
       card.appendChild(primary);
       cols.forEach(function (c, i) {
         if (i === primaryIdx || c.hideOnStack) return;
@@ -57,7 +59,7 @@
         k.textContent = c.header;
         var v = document.createElement("span");
         v.className = "jl-rtable__v" + (c.numeric ? " jl-rtable__v--num" : "");
-        v.innerHTML = tds[i] ? tds[i].innerHTML : "";
+        if (tds[i]) slots.push([tds[i], v]);
         pair.appendChild(k);
         pair.appendChild(v);
         card.appendChild(pair);
@@ -86,6 +88,12 @@
 
     function apply() {
       var stacked = (root.clientWidth || 9999) < bp;
+      if (stacked === table.hidden) return;
+      slots.forEach(function (s) {
+        var from = stacked ? s[0] : s[1];
+        var to = stacked ? s[1] : s[0];
+        while (from.firstChild) to.appendChild(from.firstChild);
+      });
       table.hidden = stacked;
       cards.hidden = !stacked;
     }

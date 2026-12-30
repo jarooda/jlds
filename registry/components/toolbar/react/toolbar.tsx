@@ -69,11 +69,12 @@ export function Toolbar({
   // The overflow menu is portaled to <body> so a clipping ancestor (a Card's
   // overflow: hidden, a scrolling table wrapper) can't crop it, and anchored to the
   // "More" button instead. It has no bottom-sheet promotion, so no sheet breakpoint.
-  const { anchorRef, popupRef, contains } = useAnchoredPopup<HTMLButtonElement, HTMLDivElement>({
+  const { anchorRef, popupRef } = useAnchoredPopup<HTMLButtonElement, HTMLDivElement>({
     open,
     align: "end",
     gap: 6,
     sheetBreakpoint: 0,
+    onDismiss: () => setOpen(false),
   });
 
   const measure = React.useCallback(() => {
@@ -111,23 +112,6 @@ export function Toolbar({
     ro.observe(wrap);
     return () => ro.disconnect();
   }, [measure]);
-
-  React.useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent) => {
-      // `contains` covers the portaled menu; wrapRef covers the rest of the toolbar.
-      if (!contains(e.target as Node) && !wrapRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, contains]);
 
   const shown = items.slice(0, visibleCount);
   const overflow = items.slice(visibleCount).filter((it) => it.type !== "separator");

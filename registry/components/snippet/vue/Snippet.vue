@@ -31,7 +31,7 @@ const promptGlyph = computed(() =>
 const codeEl = ref<HTMLElement | null>(null);
 const done = ref(false);
 
-function copy() {
+async function copy() {
   const text = props.code != null ? props.code : codeEl.value?.textContent ?? "";
   const fallback = () => {
     const ta = document.createElement("textarea");
@@ -40,17 +40,14 @@ function copy() {
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
-    try {
-      document.execCommand("copy");
-    } catch {
-      /* noop */
-    }
+    const ok = document.execCommand("copy");
     document.body.removeChild(ta);
+    return ok;
   };
-  if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(text).catch(fallback);
-  } else {
-    fallback();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    if (!fallback()) return;
   }
   done.value = true;
   setTimeout(() => (done.value = false), 1600);

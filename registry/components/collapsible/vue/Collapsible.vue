@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, useId } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -25,7 +25,7 @@ const emit = defineEmits<{ (e: "update:open", value: boolean): void }>();
 const internal = ref(props.defaultOpen);
 const isControlled = computed(() => props.open != null);
 const open = computed(() => (isControlled.value ? props.open! : internal.value));
-const id = `jlcol-${Math.random().toString(36).slice(2, 8)}`;
+const id = `jlcol-${useId()}`;
 
 function toggle() {
   if (props.disabled) return;

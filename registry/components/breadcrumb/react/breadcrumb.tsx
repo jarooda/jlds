@@ -65,7 +65,11 @@ function BreadcrumbRoot({
   if (items && items.length) {
     let list: RenderItem[] = items;
     if (maxItems > 0 && items.length > maxItems && !expanded) {
-      list = [items[0], { _ellipsis: true, label: "" }, ...items.slice(items.length - (maxItems - 1))];
+      list = [
+        ...(maxItems > 1 ? [items[0]] : []),
+        { _ellipsis: true, label: "" },
+        ...items.slice(-Math.max(1, maxItems - 1)),
+      ];
     }
     rendered = list.map((it, i) => {
       const last = i === list.length - 1;

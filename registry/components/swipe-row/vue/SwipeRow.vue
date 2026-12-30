@@ -27,6 +27,7 @@ const animate = ref(false);
 const actWidth = ref(0);
 const finePointer = ref(false);
 let drag: { x: number; base: number; moved: boolean } | null = null;
+let suppressClick = false;
 
 onMounted(() => {
   if (actionsRef.value) actWidth.value = actionsRef.value.offsetWidth;
@@ -52,6 +53,7 @@ function onLeave() {
 }
 
 function onDown(e: PointerEvent) {
+  suppressClick = false;
   if (e.pointerType === "mouse") return; // mouse uses hover cluster
   drag = { x: e.clientX, base: offset.value, moved: false };
   animate.value = false;
@@ -70,10 +72,12 @@ function onUp() {
   const t = props.threshold != null ? props.threshold : actWidth.value * 0.4;
   if (-offset.value > t) open();
   else close();
+  suppressClick = drag.moved;
   drag = null;
 }
 function onClickCapture(e: MouseEvent) {
-  if (drag && drag.moved) {
+  if (suppressClick) {
+    suppressClick = false;
     e.stopPropagation();
     e.preventDefault();
   }
@@ -91,7 +95,8 @@ function trigger(action: SwipeAction) {
     @mouseenter="onEnter"
     @mouseleave="onLeave"
   >
-    <div ref="actionsRef" class="jl-swiperow__actions">
+    <!-- Behind the panel until revealed, so keyboard focus reveals them too. -->
+    <div ref="actionsRef" class="jl-swiperow__actions" @focusin="open" @focusout="close">
       <button
         v-for="a in actions"
         :key="a.id"

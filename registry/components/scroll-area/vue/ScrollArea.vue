@@ -61,7 +61,9 @@ const rootStyle = computed<CSSProperties>(() =>
   props.fadeColor ? ({ "--_fade-bg": props.fadeColor } as CSSProperties) : {}
 );
 const viewportStyle = computed<CSSProperties | undefined>(() =>
-  props.maxHeight != null ? { maxHeight: props.maxHeight } : undefined
+  props.maxHeight != null
+    ? { maxHeight: typeof props.maxHeight === "number" ? `${props.maxHeight}px` : props.maxHeight }
+    : undefined
 );
 </script>
 

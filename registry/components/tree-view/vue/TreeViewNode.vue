@@ -11,16 +11,7 @@ const hasKids = computed(() => !!(props.node.children && props.node.children.len
 const isOpen = computed(() => ctx.expandedSet.value.has(props.node.id));
 const isSel = computed(() => ctx.selected.value === props.node.id);
 
-const isDefaultFocus = computed(() => {
-  const v = ctx.visible.value;
-  return (
-    ctx.selected.value === props.node.id ||
-    (ctx.selected.value == null && v[0] && v[0].node.id === props.node.id)
-  );
-});
-const tabIndex = computed(() =>
-  (ctx.focusId.value == null ? isDefaultFocus.value : ctx.focusId.value === props.node.id) ? 0 : -1
-);
+const tabIndex = computed(() => (ctx.tabId.value === props.node.id ? 0 : -1));
 
 watch(rowEl, (el) => ctx.registerRow(props.node.id, el));
 onBeforeUnmount(() => ctx.registerRow(props.node.id, null));

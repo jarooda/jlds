@@ -42,6 +42,8 @@ function set(v: boolean) {
   emit("update:open", v);
 }
 function onEnter() {
+  // Hover and focus can both ask to open; a timer left behind would reopen after close.
+  if (timer) clearTimeout(timer);
   timer = setTimeout(() => set(true), props.delay);
 }
 function close() {

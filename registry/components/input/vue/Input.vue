@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, useSlots } from "vue";
+import { computed, useAttrs, useSlots, type StyleValue } from "vue";
+
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
+// `class` and `style` go on the wrapper, the rest on the control. Called from the template
+// because attrs aren't reactive in a computed.
+const controlAttrs = () => ({ ...attrs, class: undefined, style: undefined });
 
 type InputSize = "sm" | "md" | "lg";
 
@@ -42,7 +48,8 @@ function onClear() {
 <template>
   <div
     class="jl-input-wrap"
-    :class="`jl-input-wrap--${props.size}`"
+    :class="[`jl-input-wrap--${props.size}`, $attrs.class]"
+    :style="$attrs.style as StyleValue"
     :data-invalid="props.invalid || undefined"
     :data-disabled="props.disabled || undefined"
   >
@@ -53,7 +60,7 @@ function onClear() {
       :value="props.modelValue"
       :disabled="props.disabled"
       :aria-invalid="props.invalid || undefined"
-      v-bind="$attrs"
+      v-bind="controlAttrs()"
       @input="onInput"
     />
     <button

@@ -8,7 +8,7 @@
 
   function copy(text) {
     var u = window.JLDS && window.JLDS.util;
-    if (u && u.copy) u.copy(text);
+    return u && u.copy ? u.copy(text) : Promise.resolve(false);
   }
 
   function flash(btn, doneClass) {
@@ -25,8 +25,9 @@
       btn.addEventListener("click", function () {
         var wrap = btn.closest(wrapSelector);
         var code = wrap && wrap.querySelector(codeSelector);
-        copy(code ? code.textContent : "");
-        flash(btn, doneClass);
+        copy(code ? code.textContent : "").then(function (ok) {
+          if (ok) flash(btn, doneClass);
+        });
       });
     });
   }

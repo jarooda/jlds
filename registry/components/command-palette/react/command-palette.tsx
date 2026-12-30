@@ -98,6 +98,7 @@ export function CommandPalette({
   if (activeResetKey !== `${query}|${open}`) {
     setActiveResetKey(`${query}|${open}`);
     setActive(0);
+    if (!open) setQuery("");
   }
 
   React.useEffect(() => {

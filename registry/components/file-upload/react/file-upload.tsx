@@ -54,6 +54,18 @@ function formatBytes(n?: number) {
   return n.toFixed(n < 10 ? 1 : 0) + " " + u[i];
 }
 
+/* The browser applies `accept` in its file picker only, not to dropped files. */
+function matchesAccept(f: File, accept?: string) {
+  if (!accept) return true;
+  return accept.split(",").some((rule) => {
+    const r = rule.trim().toLowerCase();
+    if (r.startsWith(".")) return f.name.toLowerCase().endsWith(r);
+    // An empty type means the browser doesn't know it, so there is nothing to compare.
+    if (!f.type || r === "*" || r === "*/*") return true;
+    return r.endsWith("/*") ? f.type.startsWith(r.slice(0, -1)) : f.type === r;
+  });
+}
+
 /**
  * FileUpload — a drag-and-drop dropzone with a click-to-browse fallback and a list of selected files.
  * Pass `files` to render upload progress/status for a controlled list.
@@ -77,13 +89,26 @@ export function FileUpload({
   const list = files !== undefined ? files : internal;
 
   const accepting = (incoming: FileList) => {
-    const arr = Array.from(incoming);
-    const ok = maxSize ? arr.filter((f) => f.size <= maxSize) : arr;
-    const next = multiple ? ok : ok.slice(0, 1);
+    let rows = Array.from(incoming).map((f): UploadFile => {
+      const error = !matchesAccept(f, accept)
+        ? "File type not allowed"
+        : maxSize && f.size > maxSize
+          ? "File too large"
+          : undefined;
+      return error
+        ? { name: f.name, size: f.size, status: "error", error }
+        : { name: f.name, size: f.size, status: "done", progress: 100, file: f };
+    });
+    if (!multiple) rows = [rows.find((r) => r.file) ?? rows[0]];
+    const accepted = rows.flatMap((r) => r.file ?? []);
+    // Rejected files are listed with their error and never replace an accepted one.
     if (files === undefined) {
-      setInternal(next.map((f) => ({ name: f.name, size: f.size, status: "done" as const, progress: 100, file: f })));
+      setInternal((cur) => {
+        if (multiple) return [...cur, ...rows];
+        return accepted.length ? rows : [...cur.filter((r) => r.file), ...rows];
+      });
     }
-    if (onFiles) onFiles(next);
+    if (accepted.length) onFiles?.(accepted);
   };
 
   const onDrop = (e: React.DragEvent<HTMLDivElement>) => {

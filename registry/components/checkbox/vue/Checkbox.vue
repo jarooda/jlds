@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, onMounted, useAttrs, type StyleValue } from "vue";
+
+defineOptions({ inheritAttrs: false });
+const attrs = useAttrs();
+// `class` and `style` go on the wrapper, the rest on the control. Called from the template
+// because attrs aren't reactive in a computed.
+const controlAttrs = () => ({ ...attrs, class: undefined, style: undefined });
 
 const props = withDefaults(
   defineProps<{
@@ -34,6 +40,8 @@ function onChange(event: Event) {
 <template>
   <label
     class="jl-check"
+    :class="$attrs.class"
+    :style="$attrs.style as StyleValue"
     :data-disabled="props.disabled || undefined"
     :data-invalid="props.invalid || undefined"
   >
@@ -44,7 +52,7 @@ function onChange(event: Event) {
       :checked="props.modelValue"
       :disabled="props.disabled"
       :aria-invalid="props.invalid || undefined"
-      v-bind="$attrs"
+      v-bind="controlAttrs()"
       @change="onChange"
     />
     <span class="jl-check__box">

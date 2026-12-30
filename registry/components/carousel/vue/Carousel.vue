@@ -69,15 +69,18 @@ function onScroll() {
   if (!t) return;
   const slideW = (t.clientWidth - props.gap * (columns.value - 1)) / columns.value + props.gap;
   const idx = Math.round(t.scrollLeft / slideW);
-  active.value = Math.min(pages.value - 1, Math.max(0, Math.round(idx / columns.value)));
   atStart.value = t.scrollLeft <= 2;
   atEnd.value = t.scrollLeft + t.clientWidth >= t.scrollWidth - 2;
+  // A part-filled last page stops short of its own offset, so the end counts as that page.
+  active.value = atEnd.value
+    ? pages.value - 1
+    : Math.min(pages.value - 1, Math.max(0, Math.round(idx / columns.value)));
 }
 
 function goToPage(p: number) {
   const t = trackRef.value;
   if (!t) return;
-  t.scrollTo({ left: (t.scrollWidth / pages.value) * p, behavior: "smooth" });
+  t.scrollTo({ left: (t.clientWidth + props.gap) * p, behavior: "smooth" });
 }
 function step(dir: number) {
   const t = trackRef.value;
@@ -96,12 +99,17 @@ function onPointerDown(e: PointerEvent) {
   suppressClick = false;
   drag = { x: e.clientX, scroll: t.scrollLeft, moved: false };
   t.classList.add("jl-carousel__track--dragging");
-  t.setPointerCapture?.(e.pointerId);
 }
 function onPointerMove(e: PointerEvent) {
   if (!drag || !trackRef.value) return;
+  if (!e.buttons) return onPointerUp(); // released outside before the capture below
   const dx = e.clientX - drag.x;
-  if (Math.abs(dx) > 3) drag.moved = true;
+  if (!drag.moved) {
+    if (Math.abs(dx) <= 3) return;
+    drag.moved = true;
+    // Only once it is a drag: capturing on press would take the click from the slide.
+    trackRef.value.setPointerCapture?.(e.pointerId);
+  }
   trackRef.value.scrollLeft = drag.scroll - dx;
 }
 function onPointerUp() {

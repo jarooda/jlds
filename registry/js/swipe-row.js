@@ -20,6 +20,7 @@
 
     var offset = 0;
     var drag = null;
+    var suppressClick = false;
     var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
     function actWidth() {
@@ -49,6 +50,7 @@
     }
 
     panel.addEventListener("pointerdown", function (e) {
+      suppressClick = false;
       if (e.pointerType === "mouse") return;
       drag = { x: e.clientX, base: offset, moved: false };
       panel.classList.remove("jl-swiperow__panel--animate");
@@ -69,6 +71,7 @@
       var t = isNaN(attr) ? actWidth() * 0.4 : attr;
       if (-offset > t) open();
       else close();
+      suppressClick = drag.moved;
       drag = null;
     }
     panel.addEventListener("pointerup", up);
@@ -76,13 +79,18 @@
     panel.addEventListener(
       "click",
       function (e) {
-        if (drag && drag.moved) {
+        if (suppressClick) {
+          suppressClick = false;
           e.stopPropagation();
           e.preventDefault();
         }
       },
       true
     );
+
+    // The actions sit behind the panel until revealed, so keyboard focus reveals them too.
+    actions.addEventListener("focusin", open);
+    actions.addEventListener("focusout", close);
 
     actions.querySelectorAll(".jl-swiperow__action").forEach(function (btn) {
       btn.addEventListener("click", function () {

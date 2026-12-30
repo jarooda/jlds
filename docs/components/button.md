@@ -169,7 +169,8 @@ import { Plus, ArrowRight } from "lucide-react"
 ### React
 
 `Button` extends `React.ButtonHTMLAttributes<HTMLButtonElement>` (so `onClick`, `disabled`,
-`className`, etc. all pass through).
+`className`, etc. all pass through). As in Vue, `type` defaults to `"button"`: pass
+`type="submit"` on a form's submit button.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|

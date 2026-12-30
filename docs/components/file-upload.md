@@ -123,14 +123,14 @@ the rows are static markup you maintain yourself.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `accept` | `string` | — | Comma-separated `accept` list for the input |
-| `multiple` | `boolean` | `false` | Allow selecting more than one file |
-| `maxSize` | `number` | — | Max bytes per file (larger files are dropped) |
+| `accept` | `string` | — | Comma-separated `accept` list, also checked on drop. A file that doesn't match is listed with an error |
+| `multiple` | `boolean` | `false` | Allow more than one file; new files are added to the list |
+| `maxSize` | `number` | — | Max bytes per file. A larger file is listed with an error |
 | `disabled` | `boolean` | `false` | Disable the dropzone |
 | `size` | `"sm" \| "md"` | `"md"` | Dropzone padding |
 | `hint` | `ReactNode` | — | Override the auto hint line |
 | `files` | `UploadFile[]` | — | Controlled list to render (progress/status) |
-| `onFiles` | `(files: File[]) => void` | — | Fires with accepted files |
+| `onFiles` | `(files: File[]) => void` | — | Fires with the newly accepted files |
 | `onRemove` | `(index, item) => void` | — | Fires when a row's × is clicked |
 
 `UploadFile`: `{ name, size?, status?: "done" \| "uploading" \| "error", progress?, error?, file? }`.

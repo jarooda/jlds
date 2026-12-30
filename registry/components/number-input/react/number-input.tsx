@@ -27,6 +27,10 @@ function decimals(step: number): number {
   return s.includes(".") ? s.split(".")[1].length : 0;
 }
 
+function toText(v: number | "" | null | undefined): string {
+  return v === "" || v == null || Number.isNaN(v) ? "" : String(v);
+}
+
 export function NumberInput({
   value,
   defaultValue,
@@ -42,20 +46,22 @@ export function NumberInput({
   disabled = false,
   invalid = false,
   placeholder,
+  onBlur,
+  onKeyDown,
   className = "",
   ...rest
 }: NumberInputProps) {
   const isControlled = value !== undefined;
   const [unc, setUnc] = React.useState<number | "">(defaultValue ?? "");
   const raw = isControlled ? value : unc;
-  const [text, setText] = React.useState(raw === "" || raw == null ? "" : String(raw));
+  const [text, setText] = React.useState(toText(raw));
 
   // Sync the text field to a controlled value, derived during render (React docs
   // "adjust state during render" pattern) instead of resetting via an effect.
   const [prevValue, setPrevValue] = React.useState(value);
-  if (isControlled && value !== prevValue) {
+  if (isControlled && !Object.is(value, prevValue)) {
     setPrevValue(value);
-    setText(value === "" || value == null ? "" : String(value));
+    setText(toText(value));
   }
 
   const prec = precision != null ? precision : decimals(step);
@@ -75,16 +81,14 @@ export function NumberInput({
     onChange?.(next === "" ? null : (next as number));
   };
 
-  const bump = (dir: number) => {
-    const base = cur();
-    const start = base == null ? (Number.isFinite(min) ? min : 0) : base;
-    commit(start + dir * step);
-  };
+  const bump = (dir: number) => commit((cur() ?? 0) + dir * step);
 
   const atMin = cur() != null && (cur() as number) <= min;
   const atMax = cur() != null && (cur() as number) >= max;
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(e);
+    if (e.defaultPrevented) return;
     if (e.key === "ArrowUp") {
       e.preventDefault();
       bump(1);
@@ -139,7 +143,8 @@ export function NumberInput({
             if (!isControlled) setUnc(v === "" ? "" : (parseFloat(v) as number));
           }
         }}
-        onBlur={() => {
+        onBlur={(e) => {
+          onBlur?.(e);
           const n = cur();
           commit(n == null ? "" : n);
         }}

@@ -51,6 +51,8 @@ export function Tooltip({
   });
 
   const openIt = () => {
+    // Hover and focus can both ask to open; a timer left behind would reopen after close.
+    if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => set(true), delay);
   };
   const close = () => {

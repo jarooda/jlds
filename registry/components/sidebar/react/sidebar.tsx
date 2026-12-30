@@ -106,6 +106,7 @@ function SidebarItem({
   trailing = null,
   href,
   disabled = false,
+  onClick,
   className = "",
   children,
   title,
@@ -114,7 +115,7 @@ function SidebarItem({
   const { collapsed } = React.useContext(SbCtx);
   const content = label != null ? label : children;
   const Tag = (href ? "a" : "button") as React.ElementType;
-  const tagProps = href ? { href } : { type: "button" as const };
+  const tagProps = href ? { href: disabled ? undefined : href } : { type: "button" as const, disabled };
   return (
     <Tag
       className={["jl-sidebar__item", className].filter(Boolean).join(" ")}
@@ -122,6 +123,7 @@ function SidebarItem({
       aria-disabled={disabled || undefined}
       aria-current={active ? "page" : undefined}
       title={title != null ? title : collapsed && typeof content === "string" ? content : undefined}
+      onClick={disabled ? undefined : onClick}
       {...tagProps}
       {...rest}
     >

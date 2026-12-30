@@ -83,7 +83,7 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 50;
+  z-index: 130; /* above Dialog 100, Drawer 110, CommandPalette 120; below Toast 200 */
   min-width: 184px;
   padding: var(--space-1, 4px);
   background: var(--surface-overlay);
@@ -126,8 +126,9 @@
   position: absolute;
   visibility: hidden;
   pointer-events: none;
-  left: 0;
-  top: 0;
+  /* Clipped, or the full-width clone makes the page scroll sideways. */
+  inset: 0;
+  overflow: hidden;
   display: flex;
   gap: var(--space-1, 4px);
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { watch, onBeforeUnmount } from "vue";
+import { watch, onMounted, onBeforeUnmount } from "vue";
 
 const props = withDefaults(
   defineProps<{
@@ -21,15 +21,15 @@ function close() {
   emit("update:open", false);
 }
 function onKey(e: KeyboardEvent) {
-  if (e.key === "Escape") close();
+  if (e.key === "Escape" && !e.defaultPrevented) close();
 }
-watch(
-  () => props.open,
-  (v) => {
-    if (v) document.addEventListener("keydown", onKey);
-    else document.removeEventListener("keydown", onKey);
-  }
-);
+function sync(open: boolean) {
+  if (open) document.addEventListener("keydown", onKey);
+  else document.removeEventListener("keydown", onKey);
+}
+watch(() => props.open, sync);
+// Not `immediate`: that would also run during SSR, where there is no document.
+onMounted(() => sync(props.open));
 onBeforeUnmount(() => document.removeEventListener("keydown", onKey));
 </script>
 
