@@ -85,7 +85,7 @@ Files land under the path configured in `paths.components` — for example
 button/
 ├── button.css   # .jl-btn class system — variants, sizes, states
 ├── button.tsx   # self-contained component
-└── index.ts     # re-exports Button, ButtonProps, ButtonVariant, ButtonSize
+└── index.ts     # re-exports Button, ButtonProps
 ```
 
 (For Vue, the same `button.css` lands alongside `Button.vue` and `index.ts`.)
