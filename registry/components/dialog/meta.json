@@ -1,7 +1,7 @@
 {
   "name": "dialog",
   "description": "Centered modal dialog with overlay. Title, description, footer, sizes; closes on overlay/Esc/x.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "frameworks": ["react", "vue"],
   "dependencies": [],
   "devDependencies": [],
@@ -10,5 +10,5 @@
     "react": ["dialog.tsx", "index.ts"],
     "vue": ["Dialog.vue", "index.ts"]
   },
-  "registryDependencies": []
+  "registryDependencies": ["anchored-popup"]
 }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useFocusTrap } from "../anchored-popup";
 import "./dialog.css";
 
 export interface DialogProps {
@@ -27,6 +28,8 @@ export function Dialog({
   className = "",
   children,
 }: DialogProps) {
+  const panelRef = useFocusTrap<HTMLDivElement>(open);
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -43,13 +46,17 @@ export function Dialog({
       className="jl-dialog__overlay"
       data-mobile={mobile}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose?.();
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault(); // the press would take focus from where closing returns it
+        onClose?.();
       }}
     >
       <div
+        ref={panelRef}
         className={["jl-dialog", `jl-dialog--${size}`, className].filter(Boolean).join(" ")}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
       >
         {(title || showClose) && (
           <div className="jl-dialog__header">

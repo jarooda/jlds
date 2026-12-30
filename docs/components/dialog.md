@@ -108,10 +108,11 @@ const [open, setOpen] = useState(false)
 | Key | Action |
 |---|---|
 | <kbd>Esc</kbd> | Close the dialog |
-| <kbd>Tab</kbd> | Move to the next control |
+| <kbd>Tab</kbd> <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move to the next or previous control, staying inside the dialog |
 
-The HTML version moves focus into the dialog, keeps <kbd>Tab</kbd> inside it, and returns focus to the
-trigger on close. The React and Vue versions don't manage focus yet, so do that in your own code.
+Opening the dialog moves focus to its first control, and closing it returns focus to where it was. In
+React and Vue, a field that focuses itself (such as `autoFocus` in React) keeps focus, and
+<kbd>Tab</kbd> also reaches popups opened from the dialog, such as a [Popover](/components/popover).
 
 ## Props
 
