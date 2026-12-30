@@ -44,10 +44,10 @@ export interface UseAnchoredPopupOptions {
 const VIEWPORT_MARGIN = 8;
 
 /** Open popup → its anchor, to trace a popup back to the one it was opened from. */
-const anchors = new WeakMap<Element, HTMLElement>();
+export const anchors = new WeakMap<Element, HTMLElement>();
 
 /** Open popups in stacking order; tooltips are never dismissed. */
-const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])';
+export const OPEN_POPUPS = '[data-jl-anchored]:not([role="tooltip"])';
 
 /* Nothing here can run during SSR: there is no viewport to measure against and no
  * popup element to position. Guard every entry point rather than relying on the

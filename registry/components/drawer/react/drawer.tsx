@@ -1,4 +1,5 @@
 import * as React from "react";
+import { useFocusTrap } from "../anchored-popup";
 import "./drawer.css";
 
 export type DrawerSide = "right" | "left" | "bottom";
@@ -28,6 +29,8 @@ export function Drawer({
   className = "",
   children,
 }: DrawerProps) {
+  const panelRef = useFocusTrap<HTMLDivElement>(open);
+
   React.useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -50,13 +53,17 @@ export function Drawer({
       className="jl-drawer__overlay"
       data-side={side}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget && onClose) onClose();
+        if (e.target !== e.currentTarget) return;
+        e.preventDefault(); // the press would take focus from where closing returns it
+        onClose?.();
       }}
     >
       <div
+        ref={panelRef}
         className={["jl-drawer", className].filter(Boolean).join(" ")}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         style={{ "--_size": sizeVar } as React.CSSProperties}
       >
         {(title || showClose) && (

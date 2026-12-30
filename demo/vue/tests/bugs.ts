@@ -6,6 +6,7 @@ import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
 import { DescriptionList, DescriptionListItem } from "../../../registry/components/description-list/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
+import { Drawer } from "../../../registry/components/drawer/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
 import { Item } from "../../../registry/components/item/vue";
@@ -15,11 +16,12 @@ import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
 import { SidebarItem, Sidebar } from "../../../registry/components/sidebar/vue";
+import { Tabs } from "../../../registry/components/tabs/vue";
 import { Toaster, toast } from "../../../registry/components/toast/vue";
 import { TreeView } from "../../../registry/components/tree-view/vue";
 
 declare const check: (name: string, got: unknown, want: unknown) => void;
-declare const key: (el: Element, name: string) => void;
+declare const key: (el: Element, name: string, shift?: boolean) => boolean;
 declare const wait: (ms?: number) => Promise<void>;
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -38,6 +40,31 @@ const fruit = [
   { value: "carrot", label: "carrot", group: "Veg" },
   { value: "banana", label: "banana", group: "Fruit" },
 ];
+
+const tab = ref("b");
+const tabItems = ["a", "b", "c", "d"].map((v) => ({ value: v, label: v, disabled: v === "a" || v === "c" }));
+
+const Modal = defineComponent((p: { name: "dialog" | "drawer" }) => {
+  const open = ref(false);
+  return () => [
+    h("button", { id: `open-${p.name}`, onClick: () => (open.value = true) }, "Open"),
+    h(p.name === "dialog" ? Dialog : Drawer, { open: open.value, title: p.name, onClose: () => (open.value = false) }, () => [
+      h(Popover, null, { trigger: () => h("button", { id: `${p.name}-more` }, "More"), default: () => h("input", { id: `${p.name}-popup` }) }),
+      h("button", { id: `${p.name}-last` }, "Last"),
+      h("button", { tabindex: -1 }, "Not a stop"),
+    ]),
+  ];
+}, { props: ["name"] });
+
+const AutoFocus = defineComponent(() => {
+  const open = ref(false);
+  return () => [
+    h("button", { id: "open-auto", onClick: () => (open.value = true) }, "Open"),
+    h(Dialog, { open: open.value, title: "Auto", onClose: () => (open.value = false) }, () =>
+      h("input", { id: "auto", onVnodeMounted: (v) => (v.el as HTMLElement).focus() })
+    ),
+  ];
+});
 
 const App = defineComponent(() => () => [
   h(Button, { id: "button", variant: variant.value }, () => "Save"),
@@ -71,6 +98,10 @@ const App = defineComponent(() => () => [
   h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
   h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
   h(Item, { id: "row-off-link", title: "Off", href: "#x", disabled: true, onClick: () => log.push("off link") }),
+  h(Modal, { name: "dialog" }),
+  h(Modal, { name: "drawer" }),
+  h(AutoFocus),
+  h(Tabs, { id: "tabs", items: tabItems, modelValue: tab.value, "onUpdate:modelValue": (v: string) => { log.push("tab " + v); tab.value = v; } }),
   h(Toaster),
 ]);
 createApp(App).mount("#root");
@@ -189,6 +220,62 @@ check(
 
 $("#side").click();
 check("a disabled sidebar item does nothing", log.splice(0), []);
+
+const focused = () => document.activeElement!.id || document.activeElement!.className || document.activeElement!.tagName;
+for (const name of ["dialog", "drawer"]) {
+  $(`#open-${name}`).focus();
+  $(`#open-${name}`).click();
+  await wait();
+  const close = `jl-${name}__close`;
+  check(`${name} takes focus on open`, focused(), close);
+  key(document.activeElement!, "Tab", true);
+  check(`${name}: Shift+Tab wraps to the last control`, focused(), `${name}-last`);
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab wraps, past a tab that is not a Tab stop`, focused(), close);
+  check(`${name}: Tab in the middle is left to the browser`, key(document.activeElement!, "Tab"), true);
+
+  press($(`#${name}-more`));
+  await wait();
+  $(`#${name}-last`).focus();
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab reaches a popup opened from it`, focused(), `${name}-popup`);
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab goes back from the popup`, focused(), close);
+  key(document.activeElement!, "Tab", true);
+  check(`${name}: Shift+Tab goes into the popup`, focused(), `${name}-popup`);
+  key(document.activeElement!, "Escape");
+  await wait();
+  check(`${name}: Escape closes only the popup`, [!!$(`#${name}-popup`), !!$(`.jl-${name}`)], [false, true]);
+  key(document.body, "Tab");
+  check(`${name}: Tab recovers focus lost with the popup`, focused(), close);
+
+  key(document.activeElement!, "Escape");
+  await wait();
+  check(`${name} gives focus back on close`, [!!$(`.jl-${name}`), focused()], [false, `open-${name}`]);
+}
+$("#open-auto").focus();
+$("#open-auto").click();
+await wait();
+check("a dialog keeps focus on an autofocused field", focused(), "auto");
+key(document.activeElement!, "Escape");
+await wait();
+check("and still gives focus back", focused(), "open-auto");
+
+const strip = $("#tabs");
+const tabStops = () => [...strip.querySelectorAll<HTMLElement>('.jl-tab[tabindex="0"]')].map((t) => t.textContent!.trim());
+const arrow = async (name: string) => {
+  key(document.activeElement!, name);
+  await wait();
+  return document.activeElement!.textContent!.trim();
+};
+check("Tabs has one tab stop, the selected tab", tabStops(), ["b"]);
+strip.querySelectorAll<HTMLElement>(".jl-tab")[1]!.focus();
+check(
+  "Tabs keys move, wrap and skip disabled tabs",
+  [await arrow("ArrowRight"), await arrow("ArrowRight"), await arrow("ArrowLeft"), await arrow("ArrowUp"), await arrow("ArrowDown"), await arrow("Home"), await arrow("End")],
+  ["d", "b", "d", "b", "d", "b", "d"]
+);
+check("Tabs selects the tab it moves to", [tabStops(), strip.querySelector('[aria-selected="true"]')!.textContent!.trim(), log.splice(0)], [["d"], "d", ["d", "b", "d", "b", "d", "b", "d"].map((t) => "tab " + t)]);
 
 toast.promise(Promise.resolve(1), { loading: "Loading", success: "Saved" });
 await wait(100);
