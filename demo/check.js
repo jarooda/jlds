@@ -14,8 +14,11 @@
     document.getElementById("results").appendChild(line);
     document.title = failed ? "FAIL " + failed : "PASS";
   };
-  window.key = function (el, name) {
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+  /* Returns false when a handler called preventDefault. Keys sent from script never move focus natively. */
+  window.key = function (el, name, shift) {
+    return el.dispatchEvent(
+      new KeyboardEvent("keydown", { key: name, shiftKey: !!shift, bubbles: true, cancelable: true })
+    );
   };
   window.wait = function (ms) {
     return new Promise(function (r) {

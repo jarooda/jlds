@@ -12,6 +12,7 @@ dependency, so `jlds add combobox` pulls it in automatically. Used by
 [Combobox](/components/combobox), [Date Picker](/components/date-picker),
 [Dropdown Menu](/components/dropdown-menu), [Popover](/components/popover),
 [Tooltip](/components/tooltip), and the [Toolbar](/components/toolbar) overflow menu.
+[Dialog](/components/dialog) and [Drawer](/components/drawer) use its [focus trap](#focus-trap).
 
 ## The problem it solves
 
@@ -124,6 +125,33 @@ to its original place in the DOM.
   (the side it landed on), and `data-jl-docked` while docked as a sheet.
 - **Cleans up** on close — inline styles removed, attributes dropped, popup restored — unless
   `retainOnClose` keeps the position for a fade-out.
+
+## Focus trap
+
+React and Vue also export `useFocusTrap`, which [Dialog](/components/dialog) and
+[Drawer](/components/drawer) use. It moves focus into a modal panel on open, keeps <kbd>Tab</kbd>
+inside the panel and the popups opened from it, and returns focus on close. In HTML, use
+`JLDS.util.focusTrap(panel)`.
+
+::: code-group
+
+```tsx [React]
+const panelRef = useFocusTrap<HTMLDivElement>(open)
+
+{open && <div ref={panelRef} role="dialog" aria-modal="true" tabIndex={-1}>…</div>}
+```
+
+```vue [Vue]
+<script setup lang="ts">
+const panel = useFocusTrap(() => props.open)
+</script>
+
+<template>
+  <div v-if="open" ref="panel" role="dialog" aria-modal="true" tabindex="-1">…</div>
+</template>
+```
+
+:::
 
 ## CSS classes (HTML)
 

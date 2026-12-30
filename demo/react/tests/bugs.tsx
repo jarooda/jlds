@@ -5,6 +5,8 @@ import { createRoot } from "react-dom/client";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
 import { DescriptionList } from "../../../registry/components/description-list/react";
+import { Dialog } from "../../../registry/components/dialog/react";
+import { Drawer } from "../../../registry/components/drawer/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
 import { Item } from "../../../registry/components/item/react";
@@ -12,11 +14,12 @@ import { NumberInput } from "../../../registry/components/number-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
 import { Select } from "../../../registry/components/select/react";
+import { Tabs } from "../../../registry/components/tabs/react";
 import { Toaster, toast } from "../../../registry/components/toast/react";
 import { TreeView } from "../../../registry/components/tree-view/react";
 
 declare const check: (name: string, got: unknown, want: unknown) => void;
-declare const key: (el: Element, name: string) => void;
+declare const key: (el: Element, name: string, shift?: boolean) => boolean;
 declare const wait: (ms?: number) => Promise<void>;
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -31,7 +34,34 @@ const fruit = [
   { value: "banana", label: "banana", group: "Fruit" },
 ];
 
+const tabItems = ["a", "b", "c", "d"].map((v) => ({ value: v, label: v, disabled: v === "a" || v === "c" }));
+
+function Modal({ as: Panel, name }: { as: typeof Dialog | typeof Drawer; name: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button id={`open-${name}`} onClick={() => setOpen(true)}>Open</button>
+      <Panel open={open} onClose={() => setOpen(false)} title={name}>
+        <Popover trigger={<button id={`${name}-more`}>More</button>}><input id={`${name}-popup`} /></Popover>
+        <button id={`${name}-last`}>Last</button>
+        <button tabIndex={-1}>Not a stop</button>
+      </Panel>
+    </>
+  );
+}
+
+function AutoFocus() {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <button id="open-auto" onClick={() => setOpen(true)}>Open</button>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Auto"><input id="auto" autoFocus /></Dialog>
+    </>
+  );
+}
+
 function App() {
+  const [tab, setTab] = React.useState("b");
   const [value, setValue] = React.useState<string | string[] | null>("carrot");
   const [panels, setPanels] = React.useState(2);
   return (
@@ -66,6 +96,10 @@ function App() {
       <Item id="row-on" title="On" onClick={() => log.push("row")} />
       <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
       <Item id="row-off-link" title="Off" href="#x" disabled onClick={() => log.push("off link")} />
+      <Modal as={Dialog} name="dialog" />
+      <Modal as={Drawer} name="drawer" />
+      <React.StrictMode><AutoFocus /></React.StrictMode>
+      <Tabs id="tabs" items={tabItems} value={tab} onChange={(v) => { log.push("tab " + v); setTab(v); }} />
       <Toaster />
     </>
   );
@@ -151,6 +185,62 @@ check(
   new Set([...document.querySelectorAll<HTMLElement>("#resizable .jl-resizable__panel")].map((p) => p.offsetWidth)).size,
   1
 );
+
+const focused = () => document.activeElement!.id || document.activeElement!.className || document.activeElement!.tagName;
+for (const name of ["dialog", "drawer"]) {
+  $(`#open-${name}`).focus();
+  $(`#open-${name}`).click();
+  await wait();
+  const close = `jl-${name}__close`;
+  check(`${name} takes focus on open`, focused(), close);
+  key(document.activeElement!, "Tab", true);
+  check(`${name}: Shift+Tab wraps to the last control`, focused(), `${name}-last`);
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab wraps, past a tab that is not a Tab stop`, focused(), close);
+  check(`${name}: Tab in the middle is left to the browser`, key(document.activeElement!, "Tab"), true);
+
+  press($(`#${name}-more`));
+  await wait();
+  $(`#${name}-last`).focus();
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab reaches a popup opened from it`, focused(), `${name}-popup`);
+  key(document.activeElement!, "Tab");
+  check(`${name}: Tab goes back from the popup`, focused(), close);
+  key(document.activeElement!, "Tab", true);
+  check(`${name}: Shift+Tab goes into the popup`, focused(), `${name}-popup`);
+  key(document.activeElement!, "Escape");
+  await wait();
+  check(`${name}: Escape closes only the popup`, [!!$(`#${name}-popup`), !!$(`.jl-${name}`)], [false, true]);
+  key(document.body, "Tab");
+  check(`${name}: Tab recovers focus lost with the popup`, focused(), close);
+
+  key(document.activeElement!, "Escape");
+  await wait();
+  check(`${name} gives focus back on close`, [!!$(`.jl-${name}`), focused()], [false, `open-${name}`]);
+}
+$("#open-auto").focus();
+$("#open-auto").click();
+await wait();
+check("a dialog keeps focus on an autofocused field", focused(), "auto");
+key(document.activeElement!, "Escape");
+await wait();
+check("and still gives focus back", focused(), "open-auto");
+
+const strip = $("#tabs");
+const tabStops = () => [...strip.querySelectorAll<HTMLElement>('.jl-tab[tabindex="0"]')].map((t) => t.textContent!.trim());
+const arrow = async (name: string) => {
+  key(document.activeElement!, name);
+  await wait();
+  return document.activeElement!.textContent!.trim();
+};
+check("Tabs has one tab stop, the selected tab", tabStops(), ["b"]);
+strip.querySelectorAll<HTMLElement>(".jl-tab")[1]!.focus();
+check(
+  "Tabs keys move, wrap and skip disabled tabs",
+  [await arrow("ArrowRight"), await arrow("ArrowRight"), await arrow("ArrowLeft"), await arrow("ArrowUp"), await arrow("ArrowDown"), await arrow("Home"), await arrow("End")],
+  ["d", "b", "d", "b", "d", "b", "d"]
+);
+check("Tabs selects the tab it moves to", [tabStops(), strip.querySelector('[aria-selected="true"]')!.textContent!.trim(), log.splice(0)], [["d"], "d", ["d", "b", "d", "b", "d", "b", "d"].map((t) => "tab " + t)]);
 
 let done!: (v: unknown) => void;
 toast.promise(new Promise((r) => (done = r)), { loading: "Loading", success: "Saved" });
