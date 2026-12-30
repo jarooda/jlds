@@ -59,6 +59,15 @@
       <button class="jl-number__btn--dec">-</button><input class="jl-number__input" /><button class="jl-number__btn--inc">+</button>
     </div>
 
+    <div class="jl-otp">
+      <div class="jl-otp__cells" aria-hidden="true"><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span></div>
+      <input class="jl-otp__input" id="otp" aria-label="Code" />
+    </div>
+    <div class="jl-otp" data-mask="@@@-#*">
+      <div class="jl-otp__cells" aria-hidden="true"><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span></div>
+      <input class="jl-otp__input" id="mask" aria-label="Invite" />
+    </div>
+
     <ul class="jl-tree" id="tree" role="tree">
       <li class="jl-tree__li">
         <div class="jl-tree__row" role="treeitem" id="parent">A</div>
@@ -130,6 +139,27 @@
         check("slider has no float noise", $("#slider .jl-slider__value").textContent, "0.3");
         $("#number .jl-number__btn--inc").click();
         check("first step on an empty number is the minimum", $("#number input").value, "1");
+        const otpLog = [];
+        document.addEventListener("jl-otp:complete", (e) => otpLog.push("otp " + e.detail.value));
+        const otpType = (text, id = "#otp") => {
+          const el = $(id);
+          el.value = text;
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        const otpPaste = (text) => {
+          const data = new DataTransfer();
+          data.setData("text", text);
+          $("#otp").dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+        };
+        otpType("12a");
+        const partial = $("#otp").value;
+        otpPaste("123-456");
+        otpPaste("987 654");
+        otpType("9876543");
+        check("otp keeps digits, replaces on paste, and completes once per code", [partial, $("#otp").value, otpLog], ["12", "987654", ["otp 123456", "otp 987654"]]);
+        otpLog.length = 0;
+        otpType("1ab-c-x9z!", "#mask");
+        check("otp follows its mask and leaves separators out", [$("#mask").value, otpLog], ["abc9z", ["otp abc9z"]]);
         check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");

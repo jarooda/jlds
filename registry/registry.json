@@ -434,6 +434,13 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "otp-input",
+      "description": "One-time code field for two-step sign-in and email codes. One real input drawn as cells, so paste and SMS autofill work.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }

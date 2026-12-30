@@ -6,7 +6,7 @@ import { npmVersion, pinVersion } from '../scripts/npm-version.mjs'
 const componentGroups: Record<string, string[]> = {
   'Actions': ['button', 'icon-button', 'toggle', 'segmented-control', 'toolbar'],
   'Forms': [
-    'field', 'input', 'textarea', 'number-input', 'select', 'combobox', 'date-picker', 'checkbox',
+    'field', 'input', 'textarea', 'number-input', 'otp-input', 'select', 'combobox', 'date-picker', 'checkbox',
     'radio-group', 'switch', 'slider', 'rating', 'file-upload'
   ],
   'Overlays': [
@@ -24,7 +24,7 @@ const componentGroups: Record<string, string[]> = {
   ]
 }
 
-const titleCase = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash && ' ') + c.toUpperCase())
+const titleCase = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash && ' ') + c.toUpperCase()).replace('Otp', 'OTP')
 
 // Fail the build if a component page is missing from the sidebar, or the reverse.
 {

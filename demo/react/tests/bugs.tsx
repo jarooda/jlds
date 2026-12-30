@@ -10,6 +10,7 @@ import { FileUpload } from "../../../registry/components/file-upload/react";
 import { Item } from "../../../registry/components/item/react";
 import { Link } from "../../../registry/components/link/react";
 import { NumberInput } from "../../../registry/components/number-input/react";
+import { OtpInput } from "../../../registry/components/otp-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
 import { Select } from "../../../registry/components/select/react";
@@ -65,6 +66,9 @@ function App() {
       </DescriptionList>
       <Link id="link" href="#x">In</Link>
       <Link id="link-out" href="#x" external>Out</Link>
+      <OtpInput id="pin" aria-label="PIN" length={4} conceal />
+      <OtpInput id="mask" aria-label="Invite" mask="@@@-#*" onComplete={(v) => log.push("mask " + v)} />
+      <OtpInput id="otp" aria-label="Code" onComplete={(v) => log.push("otp " + v)} />
       <Item id="row-plain" title="Plain" />
       <Item id="row-on" title="On" onClick={() => log.push("row")} />
       <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
@@ -133,6 +137,35 @@ check(
   "Link opens a new tab and says so only when external",
   ["#link", "#link-out"].map((s) => [$(s).getAttribute("target"), $(s).getAttribute("rel"), $(s + " svg")?.getAttribute("aria-label") ?? null]),
   [[null, null, null], ["_blank", "noopener", "(opens in a new tab)"]]
+);
+
+const otpType = (text: string, id = "#otp") => {
+  const el = $<HTMLInputElement>(id);
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, text);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
+const otpPaste = (text: string) => {
+  const data = new DataTransfer();
+  data.setData("text", text);
+  $("#otp").dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+};
+otpType("12a");
+await wait();
+const partial = $<HTMLInputElement>("#otp").value;
+otpPaste("123-456");
+await wait();
+otpPaste("987 654");
+await wait();
+otpType("9876543");
+await wait();
+check("OtpInput conceals a PIN only when asked", [$<HTMLInputElement>("#pin").type, $<HTMLInputElement>("#otp").type], ["password", "text"]);
+check("OtpInput keeps digits, replaces on paste, and completes once per code", [partial, $<HTMLInputElement>("#otp").value, log.splice(0)], ["12", "987654", ["otp 123456", "otp 987654"]]);
+otpType("1ab-c-x9z!", "#mask");
+await wait();
+check(
+  "OtpInput follows its mask and leaves separators out",
+  [$<HTMLInputElement>("#mask").value, log.splice(0), $("#mask").closest(".jl-otp")!.querySelectorAll(".jl-otp__cell").length, $<HTMLInputElement>("#mask").validity.valid],
+  ["abc9z", ["mask abc9z"], 5, true]
 );
 
 check("Select starts on its placeholder", $<HTMLSelectElement>("#select").value, "");
