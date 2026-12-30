@@ -4,6 +4,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
+import { DescriptionList } from "../../../registry/components/description-list/react";
 import { Dialog } from "../../../registry/components/dialog/react";
 import { Drawer } from "../../../registry/components/drawer/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
@@ -87,6 +88,10 @@ function App() {
       <div id="resizable" style={{ width: 600 }}>
         <Resizable>{Array.from({ length: panels }, (_, i) => <Resizable.Panel key={i}>{i}</Resizable.Panel>)}</Resizable>
       </div>
+      <DescriptionList id="facts">
+        <DescriptionList.Item label="Node">22</DescriptionList.Item>
+        <DescriptionList.Item label="Domain">{undefined}</DescriptionList.Item>
+      </DescriptionList>
       <Item id="row-plain" title="Plain" />
       <Item id="row-on" title="On" onClick={() => log.push("row")} />
       <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
@@ -147,6 +152,12 @@ check(
   "Item picks its element and ignores clicks when disabled",
   [row("plain").tagName, row("off-link").tagName, row("on").tagName, (row("off") as HTMLButtonElement).disabled, row("off-link").hasAttribute("href"), log.splice(0)],
   ["DIV", "A", "BUTTON", true, false, ["row"]]
+);
+
+check(
+  "DescriptionList pairs labels with values and marks an empty one",
+  [...document.querySelectorAll("#facts dd")].map((dd) => [dd.previousElementSibling!.textContent, dd.textContent, getComputedStyle(dd, "::before").content]),
+  [["Node", "22", "none"], ["Domain", "", '"—"']]
 );
 
 check("Select starts on its placeholder", $<HTMLSelectElement>("#select").value, "");

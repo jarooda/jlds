@@ -1,0 +1,22 @@
+.jl-dl {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+/* Rows step aside so every label shares one column. */
+.jl-dl__row { display: contents; }
+.jl-dl__label { color: var(--text-secondary); overflow-wrap: break-word; }
+.jl-dl__value { min-width: 0; margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
+.jl-dl__value:empty::before { content: "—"; color: var(--text-secondary); }
+
+/* Label at the start, value at the end: totals and summaries. */
+.jl-dl--split { grid-template-columns: minmax(0, 1fr); }
+.jl-dl--split > .jl-dl__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.jl-dl--split > .jl-dl__row > .jl-dl__value { text-align: end; font-variant-numeric: tabular-nums; }

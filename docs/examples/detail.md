@@ -41,6 +41,7 @@ full workflow.
 [Snippet](/components/snippet) ·
 [Progress](/components/progress) ·
 [Collapsible](/components/collapsible) ·
+[Description List](/components/description-list) ·
 [Timeline](/components/timeline) ·
 [Badge](/components/badge) ·
 [Button](/components/button)

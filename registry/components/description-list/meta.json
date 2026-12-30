@@ -1,0 +1,14 @@
+{
+  "name": "description-list",
+  "description": "Label and value pairs in a real <dl>, as aligned columns or with values on the right.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["description-list.tsx", "index.ts"],
+    "vue": ["DescriptionList.vue", "DescriptionListItem.vue", "index.ts"]
+  },
+  "registryDependencies": []
+}
