@@ -10,6 +10,7 @@ import { Drawer } from "../../../registry/components/drawer/vue";
 import { FileUpload } from "../../../registry/components/file-upload/vue";
 import { Input } from "../../../registry/components/input/vue";
 import { Item } from "../../../registry/components/item/vue";
+import { Link } from "../../../registry/components/link/vue";
 import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
@@ -87,6 +88,8 @@ const App = defineComponent(() => () => [
     h(DescriptionListItem, { label: "Node" }, () => "22"),
     h(DescriptionListItem, { label: "Domain" }, () => ""),
   ]),
+  h(Link, { id: "link", href: "#x" }, () => "In"),
+  h(Link, { id: "link-out", href: "#x", external: true }, () => "Out"),
   h(Item, { id: "row-plain", title: "Plain" }),
   h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
   h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
@@ -125,6 +128,12 @@ check(
   "DescriptionList pairs labels with values and marks an empty one",
   [...document.querySelectorAll("#facts dd")].map((dd) => [dd.previousElementSibling!.textContent, dd.textContent, getComputedStyle(dd, "::before").content]),
   [["Node", "22", "none"], ["Domain", "", '"—"']]
+);
+
+check(
+  "Link opens a new tab and says so only when external",
+  ["#link", "#link-out"].map((s) => [$(s).getAttribute("target"), $(s).getAttribute("rel"), $(s + " svg")?.getAttribute("aria-label") ?? null]),
+  [[null, null, null], ["_blank", "noopener", "(opens in a new tab)"]]
 );
 
 const input = $<HTMLInputElement>("#combobox input");

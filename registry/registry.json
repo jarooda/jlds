@@ -427,6 +427,13 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "link",
+      "description": "A text link, underlined by default. Quiet for links that stand alone, external for a new tab.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }
