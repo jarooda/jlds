@@ -1,7 +1,7 @@
 {
   "name": "drawer",
   "description": "A panel that slides in from an edge (right/left/bottom). Locks scroll; closes on overlay/Esc/x.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "frameworks": ["react", "vue"],
   "dependencies": [],
   "devDependencies": [],
@@ -10,5 +10,5 @@
     "react": ["drawer.tsx", "index.ts"],
     "vue": ["Drawer.vue", "index.ts"]
   },
-  "registryDependencies": []
+  "registryDependencies": ["anchored-popup"]
 }
