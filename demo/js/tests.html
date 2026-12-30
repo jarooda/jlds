@@ -68,6 +68,20 @@
       <input class="jl-otp__input" id="mask" aria-label="Invite" />
     </div>
 
+    <div class="jl-context-menu">
+      <button id="ctx-row">Report</button><input id="ctx-field" />
+      <div class="jl-menu__pop" id="ctx-menu" role="menu" aria-label="File actions" hidden>
+        <button type="button" role="menuitem" class="jl-menu__item" id="ctx-item">Rename</button>
+      </div>
+    </div>
+    <span class="jl-menu">
+      <button id="drop">Menu</button>
+      <span class="jl-menu__pop" id="drop-menu" role="menu" hidden>
+        <button type="button" role="menuitem" class="jl-menu__item" id="drop-1">One</button>
+        <button type="button" role="menuitem" class="jl-menu__item" id="drop-2">Two</button>
+      </span>
+    </span>
+
     <ul class="jl-tree" id="tree" role="tree">
       <li class="jl-tree__li">
         <div class="jl-tree__row" role="treeitem" id="parent">A</div>
@@ -81,7 +95,7 @@
     <script>
       document.getElementById("rowbtn").addEventListener("click", function () { window.rowClicked = true; });
     </script>
-    <script src="../../registry/js/all.js"></script>
+    <script src="../../registry/js/all.js" defer></script>
     <script>
       window.addEventListener("load", async function () {
         const $ = (s, root) => (root || document).querySelector(s);
@@ -160,6 +174,52 @@
         otpLog.length = 0;
         otpType("1ab-c-x9z!", "#mask");
         check("otp follows its mask and leaves separators out", [$("#mask").value, otpLog], ["abc9z", ["otp abc9z"]]);
+        const log = [];
+        const ask = (s, x = 0, y = 0) =>
+          !$(s).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+        const ctxMenu = () => ($("#ctx-menu").hidden ? null : $("#ctx-menu"));
+        $("#ctx-item").addEventListener("click", () => log.push("ctx"));
+        const [px, py] = [60, 40];
+        $("#ctx-row").focus({ preventScroll: true });
+        const taken = ask("#ctx-row", px, py);
+        await wait();
+        const spot = ctxMenu().style;
+        check(
+          "ContextMenu opens at the pointer with the first item focused",
+          [taken, spot.left, spot.top, document.activeElement.id],
+          [true, px + "px", py + "px", "ctx-item"]
+        );
+        $("#ctx-item").click();
+        await wait();
+        check("a ContextMenu item runs, closes the menu and returns focus", [log.splice(0), !!ctxMenu(), document.activeElement.id], [["ctx"], false, "ctx-row"]);
+        check("ContextMenu leaves text fields alone", [ask("#ctx-field"), !!ctxMenu()], [false, false]);
+        $("#ctx-row").dispatchEvent(new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true }));
+        await wait();
+        const byKey = !!ctxMenu();
+        key(document.activeElement, "Tab");
+        await wait();
+        const afterTab = !!ctxMenu();
+        const touch = (type, x) =>
+          $("#ctx-row").dispatchEvent(new PointerEvent(type, { pointerType: "touch", isPrimary: true, bubbles: true, clientX: x, clientY: py }));
+        touch("pointerdown", px);
+        touch("pointermove", px + 40);
+        await wait(550);
+        const afterScroll = !!ctxMenu();
+        touch("pointerdown", px);
+        await wait(550);
+        const afterHold = !!ctxMenu();
+        key(document.body, "Escape");
+        await wait();
+        check(
+          "ContextMenu opens from the keyboard and a long press, not a scroll",
+          [byKey, afterTab, afterScroll, afterHold, !!ctxMenu()],
+          [true, false, false, true, false]
+        );
+        $("#drop").click();
+        key(document.activeElement, "ArrowDown");
+        const second = document.activeElement.id;
+        $("#drop-2").click();
+        check("dropdown items still move with the arrow keys and close the menu", [second, $("#drop-menu").hidden], ["drop-2", true]);
         check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");

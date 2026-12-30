@@ -251,6 +251,62 @@
     };
   };
 
+  function menuItems(pop) {
+    return Array.prototype.slice
+      .call(pop.querySelectorAll('[role^="menuitem"]'))
+      .filter(function (el) {
+        return el.getAttribute("aria-disabled") !== "true";
+      });
+  }
+
+  /* Arrow keys and item clicks for a .jl-menu__pop: Dropdown Menu and Context Menu. */
+  util.menuPanel = function (pop, close) {
+    pop.addEventListener("keydown", function (e) {
+      var list = menuItems(pop);
+      if (!list.length) return;
+      var i = list.indexOf(document.activeElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list[(i + 1) % list.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        list[(i - 1 + list.length) % list.length].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      }
+    });
+
+    pop.querySelectorAll(".jl-menu__item").forEach(function (item) {
+      item.addEventListener("click", function () {
+        if (item.getAttribute("aria-disabled") === "true") return;
+        var role = item.getAttribute("role");
+        if (role === "menuitemcheckbox") {
+          item.setAttribute(
+            "aria-checked",
+            item.getAttribute("aria-checked") === "true" ? "false" : "true"
+          );
+          if (item.hasAttribute("data-close-on-select")) close();
+          return;
+        }
+        if (role === "menuitemradio") {
+          var parent = item.parentElement;
+          if (parent) {
+            parent.querySelectorAll('[role="menuitemradio"]').forEach(function (r) {
+              r.setAttribute("aria-checked", r === item ? "true" : "false");
+            });
+          }
+          if (item.hasAttribute("data-close-on-select")) close();
+          return;
+        }
+        close();
+      });
+    });
+  };
+
   var FOCUSABLE =
     'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
 

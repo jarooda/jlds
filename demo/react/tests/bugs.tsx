@@ -4,6 +4,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
+import { ContextMenu } from "../../../registry/components/context-menu/react";
 import { DescriptionList } from "../../../registry/components/description-list/react";
 import { Dialog } from "../../../registry/components/dialog/react";
 import { Drawer } from "../../../registry/components/drawer/react";
@@ -99,6 +100,9 @@ function App() {
       <OtpInput id="pin" aria-label="PIN" length={4} conceal />
       <OtpInput id="mask" aria-label="Invite" mask="@@@-#*" onComplete={(v) => log.push("mask " + v)} />
       <OtpInput id="otp" aria-label="Code" onComplete={(v) => log.push("otp " + v)} />
+      <ContextMenu label="File actions" trigger={<><button id="ctx-row">Report</button><input id="ctx-field" /></>}>
+        <ContextMenu.Item id="ctx-item" onSelect={() => log.push("ctx")}>Rename</ContextMenu.Item>
+      </ContextMenu>
       <Item id="row-plain" title="Plain" />
       <Item id="row-on" title="On" onClick={() => log.push("row")} />
       <Item id="row-off" title="Off" disabled onClick={() => log.push("off")} />
@@ -152,6 +156,46 @@ $("#disabled").click();
 $("#item").click();
 await wait();
 check("menu items run your onClick and onSelect, not when disabled", log.splice(0), ["click", "select"]);
+
+const ask = (s: string, x = 0, y = 0) =>
+  !$(s).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+const ctxMenu = () => $('[aria-label="File actions"]');
+const [px, py] = [60, 40];
+$("#ctx-row").focus({ preventScroll: true });
+const taken = ask("#ctx-row", px, py);
+await wait();
+const spot = ctxMenu().style;
+check(
+  "ContextMenu opens at the pointer with the first item focused",
+  [taken, spot.left, spot.top, document.activeElement!.id],
+  [true, px + "px", py + "px", "ctx-item"]
+);
+$("#ctx-item").click();
+await wait();
+check("a ContextMenu item runs, closes the menu and returns focus", [log.splice(0), !!ctxMenu(), document.activeElement!.id], [["ctx"], false, "ctx-row"]);
+check("ContextMenu leaves text fields alone", [ask("#ctx-field"), !!ctxMenu()], [false, false]);
+$("#ctx-row").dispatchEvent(new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true }));
+await wait();
+const byKey = !!ctxMenu();
+key(document.activeElement!, "Tab");
+await wait();
+const afterTab = !!ctxMenu();
+const touch = (type: string, x: number) =>
+  $("#ctx-row").dispatchEvent(new PointerEvent(type, { pointerType: "touch", isPrimary: true, bubbles: true, clientX: x, clientY: py }));
+touch("pointerdown", px);
+touch("pointermove", px + 40);
+await wait(550);
+const afterScroll = !!ctxMenu();
+touch("pointerdown", px);
+await wait(550);
+const afterHold = !!ctxMenu();
+key(document.body, "Escape");
+await wait();
+check(
+  "ContextMenu opens from the keyboard and a long press, not a scroll",
+  [byKey, afterTab, afterScroll, afterHold, !!ctxMenu()],
+  [true, false, false, true, false]
+);
 
 const row = (id: string) => $("#row-" + id);
 for (const id of ["off", "off-link", "on"]) row(id).click();

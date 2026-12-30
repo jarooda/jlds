@@ -53,7 +53,8 @@ interface TriggerProps {
   "aria-expanded"?: boolean;
 }
 
-const MenuCtx = React.createContext<{ close: () => void }>({ close: () => {} });
+/** Lets items close the menu they are in. Also used by ContextMenu. */
+export const MenuCtx = React.createContext<{ close: () => void }>({ close: () => {} });
 const RadioCtx = React.createContext<{
   value?: string;
   onChange?: (value: string, e: React.MouseEvent) => void;
@@ -77,7 +78,7 @@ const RadioDot = () => (
 );
 
 /** Roving arrow-key navigation across a menu panel's items. */
-function useMenuKeys(ref: React.RefObject<HTMLElement | null>) {
+export function useMenuKeys(ref: React.RefObject<HTMLElement | null>) {
   return React.useCallback(
     (e: React.KeyboardEvent) => {
       if (!ref.current) return;

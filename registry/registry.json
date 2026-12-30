@@ -441,6 +441,13 @@
       "frameworks": ["react", "vue"],
       "dependencies": [],
       "devDependencies": []
+    },
+    {
+      "name": "context-menu",
+      "description": "Actions on right-click, long press, or Shift+F10. Uses the Dropdown Menu items, and opens as a bottom sheet on phones.",
+      "frameworks": ["react", "vue"],
+      "dependencies": [],
+      "devDependencies": []
     }
   ]
 }

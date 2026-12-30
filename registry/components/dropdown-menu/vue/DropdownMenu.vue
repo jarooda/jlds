@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, provide } from "vue";
 import { useAnchoredPopup } from "../anchored-popup";
+import { onMenuKey } from "./menuKeys";
 
 const props = withDefaults(
   defineProps<{ align?: "start" | "end"; side?: "bottom" | "top" }>(),
@@ -22,28 +23,6 @@ const close = () => (open.value = false);
 const toggle = () => (open.value = !open.value);
 provide("jlMenu", { close });
 
-/** Roving arrow-key navigation across the menu's items. */
-function onPanelKey(e: KeyboardEvent) {
-  if (!panel.value) return;
-  const items = Array.from(
-    panel.value.querySelectorAll<HTMLElement>('[role^="menuitem"]')
-  ).filter((el) => el.getAttribute("aria-disabled") !== "true");
-  if (!items.length) return;
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  if (e.key === "ArrowDown") {
-    e.preventDefault();
-    items[(i + 1) % items.length]?.focus();
-  } else if (e.key === "ArrowUp") {
-    e.preventDefault();
-    items[(i - 1 + items.length) % items.length]?.focus();
-  } else if (e.key === "Home") {
-    e.preventDefault();
-    items[0]?.focus();
-  } else if (e.key === "End") {
-    e.preventDefault();
-    items[items.length - 1]?.focus();
-  }
-}
 watch(open, (v) => {
   if (!v) return;
   nextTick(() => {
@@ -73,7 +52,7 @@ const origin = computed(
         :data-side="side"
         :data-align="align"
         :style="{ '--_origin': origin }"
-        @keydown="onPanelKey"
+        @keydown="onMenuKey($event, panel)"
       >
         <slot />
       </div>

@@ -4,6 +4,7 @@ import { createApp, defineComponent, Fragment, h, ref } from "vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
+import { ContextMenu, ContextMenuItem } from "../../../registry/components/context-menu/vue";
 import { DescriptionList, DescriptionListItem } from "../../../registry/components/description-list/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { Drawer } from "../../../registry/components/drawer/vue";
@@ -94,6 +95,10 @@ const App = defineComponent(() => () => [
   h(OtpInput, { id: "pin", "aria-label": "PIN", length: 4, conceal: true }),
   h(OtpInput, { id: "mask", "aria-label": "Invite", mask: "@@@-#*", onComplete: (v: string) => log.push("mask " + v) }),
   h(OtpInput, { id: "otp", "aria-label": "Code", onComplete: (v: string) => log.push("otp " + v) }),
+  h(ContextMenu, { label: "File actions" }, {
+    trigger: () => [h("button", { id: "ctx-row" }, "Report"), h("input", { id: "ctx-field" })],
+    default: () => h(ContextMenuItem, { id: "ctx-item", onSelect: () => log.push("ctx") }, () => "Rename"),
+  }),
   h(Item, { id: "row-plain", title: "Plain" }),
   h(Item, { id: "row-on", title: "On", onClick: () => log.push("row") }),
   h(Item, { id: "row-off", title: "Off", disabled: true, onClick: () => log.push("off") }),
@@ -119,6 +124,46 @@ $("#email").click();
 check("Input puts attributes on the input once", [document.querySelectorAll("#email").length, $("#email").tagName, log.splice(0)], [1, "INPUT", ["click"]]);
 check("Input keeps class on the wrapper", !!$("#input > .jl-input-wrap.mine"), true);
 check("Input attributes stay reactive", $("#email").getAttribute("aria-label"), "second");
+
+const ask = (s: string, x = 0, y = 0) =>
+  !$(s).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+const ctxMenu = () => $('[aria-label="File actions"]');
+const [px, py] = [60, 40];
+$("#ctx-row").focus({ preventScroll: true });
+const taken = ask("#ctx-row", px, py);
+await wait();
+const spot = ctxMenu().style;
+check(
+  "ContextMenu opens at the pointer with the first item focused",
+  [taken, spot.left, spot.top, document.activeElement!.id],
+  [true, px + "px", py + "px", "ctx-item"]
+);
+$("#ctx-item").click();
+await wait();
+check("a ContextMenu item runs, closes the menu and returns focus", [log.splice(0), !!ctxMenu(), document.activeElement!.id], [["ctx"], false, "ctx-row"]);
+check("ContextMenu leaves text fields alone", [ask("#ctx-field"), !!ctxMenu()], [false, false]);
+$("#ctx-row").dispatchEvent(new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true, cancelable: true }));
+await wait();
+const byKey = !!ctxMenu();
+key(document.activeElement!, "Tab");
+await wait();
+const afterTab = !!ctxMenu();
+const touch = (type: string, x: number) =>
+  $("#ctx-row").dispatchEvent(new PointerEvent(type, { pointerType: "touch", isPrimary: true, bubbles: true, clientX: x, clientY: py }));
+touch("pointerdown", px);
+touch("pointermove", px + 40);
+await wait(550);
+const afterScroll = !!ctxMenu();
+touch("pointerdown", px);
+await wait(550);
+const afterHold = !!ctxMenu();
+key(document.body, "Escape");
+await wait();
+check(
+  "ContextMenu opens from the keyboard and a long press, not a scroll",
+  [byKey, afterTab, afterScroll, afterHold, !!ctxMenu()],
+  [true, false, false, true, false]
+);
 
 const row = (id: string) => $("#row-" + id);
 for (const id of ["off", "off-link", "on"]) row(id).click();

@@ -1,6 +1,6 @@
 # Components
 
-63 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+64 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -48,6 +48,7 @@ The last column says how a component behaves on small screens. For the details, 
 | [Drawer](/components/drawer) | A panel that slides in from an edge | Adaptive |
 | [Popover](/components/popover) | A floating panel anchored to a trigger | Adaptive |
 | [Dropdown Menu](/components/dropdown-menu) | A trigger that opens a floating list of actions | Adaptive |
+| [Context Menu](/components/context-menu) | Actions on right-click or long press | Adaptive |
 | [Tooltip](/components/tooltip) | Hover/focus hint that wraps a single trigger element | Adaptive |
 | [Command Palette](/components/command-palette) | A ⌘K launcher with fuzzy search and grouped results | Same at every size |
 | [Anchored Popup](/components/anchored-popup) | Positioning primitive that keeps a popup from being clipped. The overlays install it for you | Adaptive |
