@@ -89,6 +89,73 @@
     };
   };
 
+  var ROW = 44; // height of .jl-wheels__opt
+  var wheelId = 0;
+
+  /* A component's own words, with those in `el`'s data-labels (a JSON object) over them. */
+  util.labels = function (el, words) {
+    try {
+      return Object.assign({}, words, JSON.parse(el.getAttribute("data-labels")));
+    } catch (e) {
+      console.warn("JLDS: data-labels is not valid JSON", el);
+      return words;
+    }
+  };
+
+  /* One column that scrolls and snaps; the row in the middle is the value. Append `el`, then
+   * call show([{ text, disabled }], index). onIndex(i) runs when the user turns it. */
+  util.wheel = function (label, onIndex) {
+    var el = document.createElement("div");
+    var id = "jl-wheel-" + ++wheelId;
+    var index = -1;
+    el.className = "jl-wheels__col";
+    el.tabIndex = 0;
+    el.setAttribute("role", "listbox");
+    el.setAttribute("aria-label", label);
+
+    function mark(i) {
+      if (el.children[index]) el.children[index].setAttribute("aria-selected", "false");
+      index = i;
+      el.children[i].setAttribute("aria-selected", "true");
+      el.setAttribute("aria-activedescendant", id + "-" + i);
+    }
+    function show(items, i) {
+      if (items.length !== el.children.length) {
+        el.innerHTML = items.map(function (item, n) {
+          return '<div class="jl-wheels__opt" role="option" aria-selected="false" id="' + id + "-" + n + '"><span>' + item.text + "</span></div>";
+        }).join("");
+        index = -1;
+      }
+      items.forEach(function (item, n) {
+        if (item.disabled) el.children[n].setAttribute("aria-disabled", "true");
+        else el.children[n].removeAttribute("aria-disabled");
+      });
+      if (i === index) return; // never move a wheel during its own flick
+      mark(i);
+      el.scrollTop = i * ROW;
+    }
+    el.addEventListener("scroll", function () {
+      var i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROW)));
+      if (i === index) return;
+      mark(i);
+      onIndex(i);
+    });
+    el.addEventListener("keydown", function (e) {
+      var to = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: el.children.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      if (!el.children[to]) return;
+      mark(to);
+      el.scrollTop = to * ROW;
+      onIndex(to);
+    });
+    el.addEventListener("click", function (e) {
+      var opt = e.target.closest(".jl-wheels__opt");
+      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+    return { el: el, show: show };
+  };
+
   /* Lock body scroll (compensating for the scrollbar). Ref-counted so nested
    * overlays don't unlock early. Returns an unlock fn. */
   var locks = 0;

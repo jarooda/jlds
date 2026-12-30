@@ -13,6 +13,7 @@
 .jl-cal__nav svg { width: 16px; height: 16px; }
 
 .jl-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.jl-cal[data-range] .jl-cal__grid { column-gap: 0; } /* so the span has no breaks */
 .jl-cal__weekday {
   display: flex; align-items: center; justify-content: center; height: 28px;
   font-size: var(--text-2xs); font-weight: var(--weight-semibold); text-transform: uppercase;
@@ -39,10 +40,13 @@
 .jl-cal__day[data-selected="true"]:hover { background: var(--accent-hover); }
 .jl-cal__day[data-selected="true"][data-today="true"]::after { background: var(--text-on-brand); }
 .jl-cal__day[data-in-range="true"] { background: var(--accent-subtle); color: var(--text-brand); border-radius: 0; }
-.jl-cal__day[data-range-start="true"] { border-top-left-radius: var(--radius-md); border-bottom-left-radius: var(--radius-md); }
-.jl-cal__day[data-range-end="true"] { border-top-right-radius: var(--radius-md); border-bottom-right-radius: var(--radius-md); }
+.jl-cal__day[data-range-start="true"] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.jl-cal__day[data-range-end="true"] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .jl-cal__day:disabled { color: var(--text-disabled); cursor: not-allowed; background: transparent; }
 .jl-cal__day:disabled:hover { background: transparent; }
+
+/* On phones DatePicker shows wheels: day, month, year. */
+.jl-datepicker__pop .jl-wheels__cols { grid-template-columns: 1fr 1.6fr 1.2fr; }
 
 /* ---------- DatePicker trigger + popover ---------- */
 .jl-datepicker { position: relative; display: inline-flex; font-family: var(--font-sans); }
@@ -78,8 +82,8 @@
 
 @media (prefers-reduced-motion: reduce) { .jl-cal__day, .jl-cal__nav, .jl-datepicker__pop { transition: none; animation: none; } }
 
-/* Responsive — Tier 2 "Promote". Below mobile (--bp-mobile 600px) the calendar opens
-   as a full-width bottom sheet; the grid stretches to fill the wider sheet. */
+/* Responsive — Tier 2 "Promote". Below mobile (--bp-mobile 600px) the picker opens
+   as a full-width bottom sheet with wheels; an inline calendar stretches to fill its parent. */
 @media (max-width: 600px) {
   .jl-datepicker__pop,
   .jl-datepicker__pop[data-align="end"] {
@@ -94,7 +98,9 @@
     padding-bottom: calc(var(--space-4) + var(--safe-bottom));
     animation-name: jl-datepicker-sheet;
   }
+  .jl-datepicker__trigger, .jl-datepicker--sm .jl-datepicker__trigger { min-height: 44px; }
   .jl-cal { width: 100%; }
-  .jl-cal__day { width: 100%; }
+  .jl-cal__day { width: 100%; height: 44px; }
+  .jl-cal__nav { width: 44px; height: 44px; }
 }
 @keyframes jl-datepicker-sheet { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: none; } }

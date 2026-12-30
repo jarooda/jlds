@@ -8,7 +8,7 @@ JLDS is a design system and component CLI. Instead of installing components as a
 
 The look is **light-first** — a low-glare off-white canvas with a deep-emerald accent. Clean layouts, clear hierarchy, soft 12–16px corners, roomy spacing, subtle depth (hairline borders over heavy shadows), and small, restrained interactions. A full **dark theme ships alongside**, opt-in via `<html data-theme="dark">`.
 
-**Components:** 64, listed in the [component docs](https://jlds.jaluwibowo.id/components/)<br>
+**Components:** 66, listed in the [component docs](https://jlds.jaluwibowo.id/components/)<br>
 **Supported frameworks:** React (incl. Next.js), Vue (incl. Nuxt), or [plain HTML](#using-jlds-without-a-framework-vanilla-html)<br>
 **Styling:** Self-contained CSS (`.jl-btn`-style classes) + CSS variable design tokens — Tailwind is **not required**<br>
 **Docs:** [jlds.jaluwibowo.id](https://jlds.jaluwibowo.id) — source in [`/docs`](docs/) (VitePress); run `pnpm --dir docs install`, then `pnpm --dir docs run docs:dev` for a local preview.

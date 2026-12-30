@@ -1,0 +1,14 @@
+{
+  "name": "time-picker",
+  "description": "A trigger button that opens hour and minute wheels. The value is a 24-hour HH:MM string.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["time-picker.tsx", "index.ts"],
+    "vue": ["TimePicker.vue", "index.ts"]
+  },
+  "registryDependencies": ["anchored-popup", "wheel"]
+}

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, provide, onMounted, onBeforeUnmount, watch, type CSSProperties, type Ref } from "vue";
+import { ref, computed, provide, useId, onMounted, onBeforeUnmount, watch, type CSSProperties, type Ref } from "vue";
 
 export interface AppShellCtx {
   open: Ref<boolean>;
@@ -13,6 +13,8 @@ const props = withDefaults(
     mobileBreakpoint?: number;
     mobileOpen?: boolean;
     defaultMobileOpen?: boolean;
+    /** Text of the link that lets keyboard users jump past the sidebar and header. */
+    skipLabel?: string;
   }>(),
   {
     padded: false,
@@ -20,11 +22,14 @@ const props = withDefaults(
     mobileBreakpoint: 900,
     mobileOpen: undefined,
     defaultMobileOpen: false,
+    skipLabel: "Skip to content",
   }
 );
 
 const emit = defineEmits<{ (e: "update:mobileOpen", value: boolean): void }>();
 
+const contentId = `jlshell-${useId()}`;
+const content = ref<HTMLElement | null>(null);
 const mobile = ref(false);
 const internalOpen = ref(props.defaultMobileOpen);
 const isControlled = computed(() => props.mobileOpen != null);
@@ -69,11 +74,18 @@ const rootStyle = computed<CSSProperties>(() => ({
     :data-open="mobile && open ? 'true' : undefined"
     :style="rootStyle"
   >
+    <!-- Moves focus itself, because changing the URL hash can upset a router. -->
+    <a class="jl-appshell__skip" :href="`#${contentId}`" @click.prevent="content?.focus()">{{ props.skipLabel }}</a>
     <div v-if="$slots.sidebar" class="jl-appshell__aside"><slot name="sidebar" /></div>
     <div v-if="mobile" class="jl-appshell__backdrop" aria-hidden="true" @click="setOpen(false)" />
     <div class="jl-appshell__main">
       <div v-if="$slots.header" class="jl-appshell__header"><slot name="header" /></div>
-      <div :class="['jl-appshell__content', padded ? 'jl-appshell__content--padded' : '']">
+      <div
+        :id="contentId"
+        ref="content"
+        tabindex="-1"
+        :class="['jl-appshell__content', padded ? 'jl-appshell__content--padded' : '']"
+      >
         <slot />
       </div>
     </div>

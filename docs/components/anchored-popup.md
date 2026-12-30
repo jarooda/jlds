@@ -12,7 +12,7 @@ dependency, so `jlds add combobox` pulls it in automatically. Used by
 [Combobox](/components/combobox), [Context Menu](/components/context-menu),
 [Date Picker](/components/date-picker),
 [Dropdown Menu](/components/dropdown-menu), [Popover](/components/popover),
-[Tooltip](/components/tooltip), and the [Toolbar](/components/toolbar) overflow menu.
+[Time Picker](/components/time-picker), [Tooltip](/components/tooltip), and the [Toolbar](/components/toolbar) overflow menu.
 [Dialog](/components/dialog) and [Drawer](/components/drawer) use its [focus trap](#focus-trap).
 
 ## The problem it solves

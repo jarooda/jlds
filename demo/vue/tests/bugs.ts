@@ -1,10 +1,12 @@
 import "../../check.js";
 import "../../../registry/css/index.css";
 import { createApp, defineComponent, Fragment, h, ref } from "vue";
+import { AppShell } from "../../../registry/components/app-shell/vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
 import { ContextMenu, ContextMenuItem } from "../../../registry/components/context-menu/vue";
+import { DatePicker, type DateRange } from "../../../registry/components/date-picker/vue";
 import { DescriptionList, DescriptionListItem } from "../../../registry/components/description-list/vue";
 import { Dialog } from "../../../registry/components/dialog/vue";
 import { Drawer } from "../../../registry/components/drawer/vue";
@@ -18,6 +20,7 @@ import { Resizable, ResizablePanel } from "../../../registry/components/resizabl
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
 import { SidebarItem, Sidebar } from "../../../registry/components/sidebar/vue";
 import { Tabs } from "../../../registry/components/tabs/vue";
+import { TimePicker } from "../../../registry/components/time-picker/vue";
 import { Toaster, toast } from "../../../registry/components/toast/vue";
 import { TreeView } from "../../../registry/components/tree-view/vue";
 
@@ -34,6 +37,7 @@ const log: string[] = [];
 const variant = ref<"primary" | "danger">("primary");
 const open = ref(true);
 const value = ref("carrot");
+const dates = ref<DateRange | null>(null);
 const panels = ref(3);
 const label = ref("first");
 const fruit = [
@@ -70,6 +74,11 @@ const AutoFocus = defineComponent(() => {
 const App = defineComponent(() => () => [
   h(Button, { id: "button", variant: variant.value }, () => "Save"),
   h("div", { id: "input" }, h(Input, { id: "email", class: "mine", "aria-label": label.value, onClick: () => log.push("click") })),
+  h("form", { id: "login", onSubmit: (e: Event) => e.preventDefault() }, [
+    h(Input, { id: "pass", type: "password", revealable: true }),
+    h(Input, { id: "plain-pass", type: "password" }),
+    h(Input, { id: "not-pass", type: "email", revealable: true }),
+  ]),
   h("div", { id: "combobox" }, h(Combobox, {
     options: fruit,
     modelValue: value.value,
@@ -81,6 +90,15 @@ const App = defineComponent(() => () => [
   })),
   h("div", { id: "avatars" }, h(AvatarGroup, { max: 2 }, () => h(Fragment, [1, 2, 3, 4].map((i) => h(Avatar, { key: i, name: "N " + i }))))),
   h("div", { id: "scroll" }, h(ScrollArea, { maxHeight: 80 }, () => h("div", { style: "height: 300px" }))),
+  h("div", { id: "shell" }, h(AppShell, { fullHeight: false }, { sidebar: () => h("a", { href: "#x" }, "Nav"), default: () => "Page" })),
+  h("div", { id: "range" }, h(DatePicker<true>, {
+    range: true,
+    modelValue: dates.value,
+    format: (d: Date) => String(d.getDate()),
+    "onUpdate:modelValue": (v: DateRange) => { log.push(v.start.getDate() + "-" + v.end.getDate()); dates.value = v; },
+  })),
+  h("div", { id: "wheels" }, h(DatePicker, { labels: { day: "Hari" }, modelValue: "2024-01-31", "onUpdate:modelValue": (v: Date) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate()) })),
+  h("div", { id: "time" }, h(TimePicker, { hour12: true, modelValue: "09:30", max: "17:30", minuteStep: 15, "onUpdate:modelValue": (t: string) => log.push(t) })),
   h("div", { id: "upload" }, h(FileUpload, { multiple: true, accept: ".png" })),
   h("div", { id: "tree" }, h(TreeView, { defaultSelected: "b1", items: [{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }] })),
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
@@ -124,6 +142,99 @@ $("#email").click();
 check("Input puts attributes on the input once", [document.querySelectorAll("#email").length, $("#email").tagName, log.splice(0)], [1, "INPUT", ["click"]]);
 check("Input keeps class on the wrapper", !!$("#input > .jl-input-wrap.mine"), true);
 check("Input attributes stay reactive", $("#email").getAttribute("aria-label"), "second");
+
+const reveal = $<HTMLButtonElement>("#login .jl-input-reveal");
+const secret = $<HTMLInputElement>("#pass");
+const states = [secret.type];
+reveal.click();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+$<HTMLFormElement>("#login").requestSubmit();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
+check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
+
+const skip = $("#shell .jl-appshell__skip");
+const hash = location.hash;
+skip.click();
+check(
+  "AppShell's skip link comes first and focuses the content",
+  [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
+  [true, true, true]
+);
+
+const realMedia = window.matchMedia;
+const phone = (on: boolean) => {
+  window.matchMedia = (q) => (q.includes("600px") ? ({ matches: on } as MediaQueryList) : realMedia.call(window, q));
+};
+phone(false);
+$("#range button").click();
+await wait();
+const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".jl-datepicker__pop .jl-cal__day:not([data-outside])")][n - 1];
+day(20).click();
+await wait();
+const half = [log.length, !!day(20)];
+day(10).click();
+await wait();
+const text = $("#range .jl-datepicker__value").textContent;
+$("#range button").click();
+await wait();
+check(
+  "DatePicker range reports once, in order, then closes and highlights the span",
+  [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
+  [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
+);
+const movedIn = $<HTMLElement>(".jl-datepicker__pop").contains(document.activeElement);
+key(document.body, "Escape");
+await wait();
+check("DatePicker moves focus into the calendar and Escape gives it back", [movedIn, document.activeElement === $("#range button")], [true, true]);
+
+phone(true);
+$("#wheels button").click();
+await wait(50);
+const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+check("DatePicker takes your own words and keeps the rest", [dayWheel, monthWheel].map((w) => w.getAttribute("aria-label")), ["Hari", "Month"]);
+const middle = () => dayWheel.querySelector('[aria-selected="true"]')!.textContent;
+key(monthWheel, "ArrowDown");
+await wait(50);
+const february = middle();
+key(monthWheel, "ArrowDown");
+await wait(50);
+const march = middle();
+dayWheel.scrollTop = 44 * 4;
+dayWheel.dispatchEvent(new Event("scroll")); // the browser sends none while the tab is hidden
+await wait(50);
+const unsaved = log.length;
+$(".jl-wheels__done").click();
+await wait();
+check(
+  "DatePicker shows wheels on phones and reports on Done",
+  [february, march, unsaved, log.splice(0), !!$(".jl-wheels")],
+  ["29", "31", 0, ["2024-3-5"], false]
+);
+window.matchMedia = realMedia;
+
+$("#time button").focus();
+$("#time button").click();
+await wait(50);
+const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+const inside = document.activeElement === hourWheel;
+key(halfWheel, "ArrowDown");
+await wait(50);
+const late = $(".jl-wheels__done") as HTMLButtonElement;
+const blocked = late.disabled;
+key(hourWheel, "Home");
+await wait(50);
+key(minuteWheel, "ArrowDown");
+await wait(50);
+late.click();
+await wait(50);
+check(
+  "TimePicker focuses the wheels, respects max, and reports 24-hour time on Done",
+  [inside, blocked, log.splice(0), !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+  [true, true, ["12:45"], false, true]
+);
 
 const ask = (s: string, x = 0, y = 0) =>
   !$(s).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y }));

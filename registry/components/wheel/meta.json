@@ -1,0 +1,14 @@
+{
+  "name": "wheel",
+  "description": "A column that scrolls and snaps to one value, like the iPhone pickers. Used by Date Picker and Time Picker.",
+  "version": "0.1.0",
+  "frameworks": ["react", "vue"],
+  "dependencies": [],
+  "devDependencies": [],
+  "files": {
+    "shared": [],
+    "react": ["wheel.tsx", "index.ts"],
+    "vue": ["Wheel.vue", "index.ts"]
+  },
+  "registryDependencies": []
+}

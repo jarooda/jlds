@@ -11,6 +11,8 @@ export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
   mobileOpen?: boolean;
   defaultMobileOpen?: boolean;
   onMobileOpenChange?: (open: boolean) => void;
+  /** Text of the link that lets keyboard users jump past the sidebar and header. */
+  skipLabel?: string;
 }
 
 export type AppShellMenuButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
@@ -58,11 +60,14 @@ function AppShellRoot({
   mobileOpen: openProp,
   defaultMobileOpen = false,
   onMobileOpenChange,
+  skipLabel = "Skip to content",
   className = "",
   style,
   children,
   ...rest
 }: AppShellProps) {
+  const contentId = React.useId();
+  const contentRef = React.useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = React.useState(false);
   const isControlled = openProp != null;
   const [internalOpen, setInternalOpen] = React.useState(defaultMobileOpen);
@@ -106,6 +111,17 @@ function AppShellRoot({
         style={{ height: fullHeight ? "100dvh" : "100%", ...style }}
         {...rest}
       >
+        {/* Moves focus itself, because changing the URL hash can upset a router. */}
+        <a
+          className="jl-appshell__skip"
+          href={`#${contentId}`}
+          onClick={(e) => {
+            e.preventDefault();
+            contentRef.current?.focus();
+          }}
+        >
+          {skipLabel}
+        </a>
         {sidebar != null && <div className="jl-appshell__aside">{sidebar}</div>}
         {mobile && (
           <div className="jl-appshell__backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
@@ -113,6 +129,9 @@ function AppShellRoot({
         <div className="jl-appshell__main">
           {header != null && <div className="jl-appshell__header">{header}</div>}
           <div
+            ref={contentRef}
+            id={contentId}
+            tabIndex={-1}
             className={["jl-appshell__content", padded ? "jl-appshell__content--padded" : ""]
               .filter(Boolean)
               .join(" ")}

@@ -59,6 +59,9 @@
       <button class="jl-number__btn--dec">-</button><input class="jl-number__input" /><button class="jl-number__btn--inc">+</button>
     </div>
 
+    <form id="login" onsubmit="return false">
+      <div class="jl-input-wrap"><input class="jl-input" id="pass" type="password" /><button type="button" class="jl-input-reveal" aria-label="Show password" aria-pressed="false"></button></div>
+    </form>
     <div class="jl-otp">
       <div class="jl-otp__cells" aria-hidden="true"><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span></div>
       <input class="jl-otp__input" id="otp" aria-label="Code" />
@@ -90,6 +93,10 @@
     </ul>
 
     <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
+
+    <div class="jl-datepicker" id="phone" data-labels='{"day":"Hari"}' data-value="2024-01-31"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
+    <div class="jl-timepicker" id="time" data-value="09:30" data-max="17:30" data-minute-step="15" data-hour12="true"><button class="jl-timepicker__trigger"><span class="jl-timepicker__value"></span></button></div>
+    <div class="jl-cal" id="range" data-range data-value="2024-01-15/2024-01-16"></div>
 
     <script src="../check.js"></script>
     <script>
@@ -153,6 +160,13 @@
         check("slider has no float noise", $("#slider .jl-slider__value").textContent, "0.3");
         $("#number .jl-number__btn--inc").click();
         check("first step on an empty number is the minimum", $("#number input").value, "1");
+        const secret = $("#pass"), reveal = $("#login .jl-input-reveal");
+        const states = [secret.type];
+        reveal.click();
+        states.push(secret.type, reveal.getAttribute("aria-pressed"));
+        $("#login").requestSubmit();
+        states.push(secret.type, reveal.getAttribute("aria-pressed"));
+        check("input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
         const otpLog = [];
         document.addEventListener("jl-otp:complete", (e) => otpLog.push("otp " + e.detail.value));
         const otpType = (text, id = "#otp") => {
@@ -223,7 +237,65 @@
         check("tree tab stop is a visible row", [...document.querySelectorAll('#tree [tabindex="0"]')].map((n) => n.id), ["parent"]);
         $("#date button").click();
         check("ISO date is read as a local day", $('.jl-datepicker__pop [data-selected="true"]').dataset.iso, "2024-01-15");
+        const focusedDay = document.activeElement.getAttribute("aria-label");
         key(document.body, "Escape");
+        check("the calendar takes focus on a day with its full date, and Escape gives it back", [/2024/.test(focusedDay), document.activeElement === $("#date button")], [true, true]);
+
+        const ranges = [];
+        $("#range").addEventListener("jl-cal:change", (e) => ranges.push(e.detail.value));
+        const day = (iso) => $(`#range [data-iso="${iso}"]`);
+        day("2024-01-20").focus();
+        day("2024-01-20").click();
+        const kept = document.activeElement === day("2024-01-20");
+        day("2024-01-10").click();
+        check(
+          "a calendar range reports once, in order, and keeps focus",
+          [kept, ranges, document.querySelectorAll("#range [data-in-range]").length, day("2024-01-10").dataset.rangeStart, day("2024-01-20").dataset.rangeEnd],
+          [true, ["2024-01-10/2024-01-20"], 9, "true", "true"]
+        );
+
+        const realPhone = JLDS.util.isMobile;
+        JLDS.util.isMobile = () => true;
+        $("#phone button").click();
+        const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+        check("data-labels replaces only the words it has", [dayWheel, monthWheel].map((w) => w.getAttribute("aria-label")), ["Hari", "Month"]);
+        const middle = () => $('[aria-selected="true"]', dayWheel).textContent;
+        const picked = [];
+        $("#phone").addEventListener("jl-datepicker:change", (e) => picked.push(e.detail.value));
+        key(monthWheel, "ArrowDown");
+        await wait(100);
+        picked.push(middle());
+        key(monthWheel, "ArrowDown");
+        await wait(100);
+        picked.push(middle());
+        dayWheel.scrollTop = 44 * 4;
+        dayWheel.dispatchEvent(new Event("scroll")); // the browser sends none while the tab is hidden
+        $(".jl-wheels__done").click();
+        check("the date picker shows wheels on phones and reports on Done", [picked, !!$(".jl-wheels")], [["29", "31", "2024-03-05"], false]);
+        JLDS.util.isMobile = realPhone;
+
+        const times = [];
+        $("#time").addEventListener("jl-timepicker:change", (e) => times.push(e.detail.value));
+        $("#time button").focus();
+        $("#time button").click();
+        await wait(50);
+        const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+        const inside = document.activeElement === hourWheel;
+        key(halfWheel, "ArrowDown");
+        await wait(50);
+        const late = $(".jl-wheels__done");
+        const blocked = late.disabled;
+        key(hourWheel, "Home");
+        await wait(50);
+        key(minuteWheel, "ArrowDown");
+        await wait(50);
+        late.click();
+        await wait(50);
+        check(
+          "the time picker focuses the wheels, respects max, and reports 24-hour time on Done",
+          [inside, blocked, times, !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+          [true, true, ["12:45"], false, true]
+        );
       });
     </script>
   </body>

@@ -2,14 +2,17 @@ import "../../check.js";
 import "../../../registry/css/index.css";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { AppShell } from "../../../registry/components/app-shell/react";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
 import { ContextMenu } from "../../../registry/components/context-menu/react";
+import { DatePicker } from "../../../registry/components/date-picker/react";
 import { DescriptionList } from "../../../registry/components/description-list/react";
 import { Dialog } from "../../../registry/components/dialog/react";
 import { Drawer } from "../../../registry/components/drawer/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
 import { FileUpload } from "../../../registry/components/file-upload/react";
+import { Input } from "../../../registry/components/input/react";
 import { Item } from "../../../registry/components/item/react";
 import { Link } from "../../../registry/components/link/react";
 import { NumberInput } from "../../../registry/components/number-input/react";
@@ -18,6 +21,7 @@ import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
 import { Select } from "../../../registry/components/select/react";
 import { Tabs } from "../../../registry/components/tabs/react";
+import { TimePicker } from "../../../registry/components/time-picker/react";
 import { Toaster, toast } from "../../../registry/components/toast/react";
 import { TreeView } from "../../../registry/components/tree-view/react";
 
@@ -85,6 +89,15 @@ function App() {
         <Select id="select" placeholder="Pick" options={["A", "B"]} />
         <Button id="button">Plain</Button>
       </form>
+      <form id="login" onSubmit={(e) => e.preventDefault()}>
+        <Input id="pass" type="password" revealable />
+        <Input id="plain-pass" type="password" />
+        <Input id="not-pass" type="email" revealable />
+      </form>
+      <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
+      <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
+      <div id="wheels"><DatePicker labels={{ day: "Hari" }} defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
+      <div id="time"><TimePicker hour12 defaultValue="09:30" max="17:30" minuteStep={15} onChange={(t) => log.push(t)} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -118,6 +131,99 @@ function App() {
 
 createRoot($("#root")).render(<App />);
 await wait(100);
+
+const reveal = $<HTMLButtonElement>("#login .jl-input-reveal");
+const secret = $<HTMLInputElement>("#pass");
+const states = [secret.type];
+reveal.click();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+$<HTMLFormElement>("#login").requestSubmit();
+await wait();
+states.push(secret.type, reveal.getAttribute("aria-pressed")!);
+check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
+check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
+
+const skip = $("#shell .jl-appshell__skip");
+const hash = location.hash;
+skip.click();
+check(
+  "AppShell's skip link comes first and focuses the content",
+  [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
+  [true, true, true]
+);
+
+const realMedia = window.matchMedia;
+const phone = (on: boolean) => {
+  window.matchMedia = (q) => (q.includes("600px") ? ({ matches: on } as MediaQueryList) : realMedia.call(window, q));
+};
+phone(false);
+$("#range button").click();
+await wait();
+const day = (n: number) => [...document.querySelectorAll<HTMLElement>(".jl-datepicker__pop .jl-cal__day:not([data-outside])")][n - 1];
+day(20).click();
+await wait();
+const half = [log.length, !!day(20)];
+day(10).click();
+await wait();
+const text = $("#range .jl-datepicker__value").textContent;
+$("#range button").click();
+await wait();
+check(
+  "DatePicker range reports once, in order, then closes and highlights the span",
+  [half, log.splice(0), text, document.querySelectorAll(".jl-cal__day[data-in-range]").length, day(10).dataset.rangeStart, day(20).dataset.rangeEnd],
+  [[0, true], ["10-20"], "10 – 20", 9, "true", "true"]
+);
+const movedIn = $<HTMLElement>(".jl-datepicker__pop").contains(document.activeElement);
+key(document.body, "Escape");
+await wait();
+check("DatePicker moves focus into the calendar and Escape gives it back", [movedIn, document.activeElement === $("#range button")], [true, true]);
+
+phone(true);
+$("#wheels button").click();
+await wait(50);
+const [dayWheel, monthWheel] = document.querySelectorAll(".jl-wheels__col");
+check("DatePicker takes your own words and keeps the rest", [dayWheel, monthWheel].map((w) => w.getAttribute("aria-label")), ["Hari", "Month"]);
+const middle = () => dayWheel.querySelector('[aria-selected="true"]')!.textContent;
+key(monthWheel, "ArrowDown");
+await wait(50);
+const february = middle();
+key(monthWheel, "ArrowDown");
+await wait(50);
+const march = middle();
+dayWheel.scrollTop = 44 * 4;
+dayWheel.dispatchEvent(new Event("scroll")); // the browser sends none while the tab is hidden
+await wait(50);
+const unsaved = log.length;
+$(".jl-wheels__done").click();
+await wait();
+check(
+  "DatePicker shows wheels on phones and reports on Done",
+  [february, march, unsaved, log.splice(0), !!$(".jl-wheels")],
+  ["29", "31", 0, ["2024-3-5"], false]
+);
+window.matchMedia = realMedia;
+
+$("#time button").focus();
+$("#time button").click();
+await wait(50);
+const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+const inside = document.activeElement === hourWheel;
+key(halfWheel, "ArrowDown");
+await wait(50);
+const late = $(".jl-wheels__done") as HTMLButtonElement;
+const blocked = late.disabled;
+key(hourWheel, "Home");
+await wait(50);
+key(minuteWheel, "ArrowDown");
+await wait(50);
+late.click();
+await wait(50);
+check(
+  "TimePicker focuses the wheels, respects max, and reports 24-hour time on Done",
+  [inside, blocked, log.splice(0), !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+  [true, true, ["12:45"], false, true]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

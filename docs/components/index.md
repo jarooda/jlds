@@ -1,6 +1,6 @@
 # Components
 
-64 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
+66 components. Every one works in HTML, Vue, and React, ships its own `.jl-*` CSS classes built on
 the [design tokens](/guide/theming), and doesn't need Tailwind.
 
 The last column says how a component behaves on small screens. For the details, see
@@ -33,6 +33,8 @@ The last column says how a component behaves on small screens. For the details, 
 | [Select](/components/select) | Styled native dropdown | Adaptive |
 | [Combobox](/components/combobox) | Searchable select: single or multiple, creatable, and async | Adaptive |
 | [Date Picker](/components/date-picker) | A button that opens a calendar, plus a standalone Calendar | Adaptive |
+| [Time Picker](/components/time-picker) | A button that opens hour and minute wheels | Adaptive |
+| [Wheel](/components/wheel) | A column that scrolls and snaps to one value. The pickers install it for you | Responsive |
 | [Checkbox](/components/checkbox) | On/off choice saved with a form | Responsive |
 | [Radio Group](/components/radio-group) | Choose one option from a visible list | Responsive |
 | [Switch](/components/switch) | Instant on/off toggle for settings that apply immediately (no separate save) | Responsive |

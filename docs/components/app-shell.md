@@ -25,6 +25,7 @@ Set the viewport switcher (bottom right) to **Mobile** to see the sidebar collap
 <script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/app-shell.js" defer></script>
 
 <div class="jl-appshell" data-mobile-breakpoint="880">
+  <a class="jl-appshell__skip" href="#content">Skip to content</a>
   <div class="jl-appshell__aside"><!-- sidebar --></div>
   <div class="jl-appshell__backdrop" aria-hidden="true"></div>
   <div class="jl-appshell__main">
@@ -32,7 +33,7 @@ Set the viewport switcher (bottom right) to **Mobile** to see the sidebar collap
       <button type="button" class="jl-appshell__menubtn" aria-label="Open navigation"><!-- menu svg --></button>
       <!-- header content -->
     </div>
-    <div class="jl-appshell__content jl-appshell__content--padded"><!-- page --></div>
+    <div id="content" class="jl-appshell__content jl-appshell__content--padded" tabindex="-1"><!-- page --></div>
   </div>
 </div>
 ```
@@ -73,6 +74,13 @@ The mobile drawer is uncontrolled by default. In HTML, include the `.jl-appshell
 and a `.jl-appshell__menubtn` inside the header; the behavior toggles `data-open` and adds
 `data-mobile` below the `data-mobile-breakpoint`.
 
+## Skip link
+
+The first press of <kbd>Tab</kbd> shows a "Skip to content" link, so keyboard users don't have to go
+through the whole sidebar on every page. It stays hidden for everyone else. React and Vue add it for
+you; translate it with `skipLabel`. In HTML, make `.jl-appshell__skip` the first element of the shell,
+and give the content the `id` it points to and `tabindex="-1"`.
+
 ## Props
 
 ### React
@@ -85,10 +93,11 @@ and a `.jl-appshell__menubtn` inside the header; the behavior toggles `data-open
 | `header` | `React.ReactNode` | — | Header slot content |
 | `padded` | `boolean` | `false` | Pad the content area |
 | `fullHeight` | `boolean` | `true` | Fill the viewport (`100dvh`) |
-| `mobileBreakpoint` | `number` | `880` | Max width (px) for drawer mode |
+| `mobileBreakpoint` | `number` | `900` | Max width (px) for drawer mode |
 | `mobileOpen` | `boolean` | — | Controlled drawer open state |
 | `defaultMobileOpen` | `boolean` | `false` | Uncontrolled initial drawer state |
 | `onMobileOpenChange` | `(open: boolean) => void` | — | Fires on drawer toggle |
+| `skipLabel` | `string` | `"Skip to content"` | Text of the link that jumps to the content |
 
 `AppShell.MenuButton` renders the drawer toggle (hidden on desktop) — place it in your header.
 
@@ -102,6 +111,7 @@ Same options. `sidebar`, `header`, and the page are slots (`#sidebar`, `#header`
 | Class | Purpose |
 |---|---|
 | `.jl-appshell` + `[data-mobile]` / `[data-open]` | Root and its responsive/drawer state |
+| `.jl-appshell__skip` | Link to the content, hidden until it is focused |
 | `.jl-appshell__aside` | Sidebar slot (becomes an overlay drawer on mobile) |
 | `.jl-appshell__backdrop` | Drawer scrim (mobile only) |
 | `.jl-appshell__main` / `__header` / `__content` (+ `--padded`) | The main column |

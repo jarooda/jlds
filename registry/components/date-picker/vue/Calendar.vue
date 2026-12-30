@@ -1,42 +1,70 @@
-<script setup lang="ts">
+<script lang="ts">
+export interface DateRange {
+  start: Date;
+  end: Date;
+}
+
+/** Every word the picker shows or reads out. Pass `labels` to translate them. */
+export const DATE_LABELS = {
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], // from Sunday, whatever `weekStartsOn` is
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
+  /** The wheels, on phones. */
+  dateToChange: "Date to change",
+  start: "Start",
+  end: "End",
+  day: "Day",
+  month: "Month",
+  year: "Year",
+  done: "Done",
+  /** Takes the place of `done` when the date can't be picked. */
+  unavailable: "Not available",
+};
+export type DateLabels = typeof DATE_LABELS;
+</script>
+
+<script setup lang="ts" generic="R extends boolean = false">
 import { computed, ref } from "vue";
 
 type DatePickerSize = "sm" | "md";
 type DateInput = Date | string | number | null | undefined;
+type PickerValue = R extends true ? DateRange : Date;
 
 const props = withDefaults(
   defineProps<{
-    /** v-model: the selected date */
-    modelValue?: DateInput;
+    /** Pick a start and an end day. v-model then uses `{ start, end }`. */
+    range?: R & boolean;
+    /** v-model: the selected date or range */
+    modelValue?: R extends true ? { start: DateInput; end: DateInput } | null : DateInput;
     /** v-model:month: the visible month */
     month?: DateInput;
     defaultMonth?: DateInput;
     min?: DateInput;
     max?: DateInput;
     disabledDate?: (date: Date) => boolean;
+    /** Your own words, for translation. */
+    labels?: Partial<DateLabels>;
     weekStartsOn?: number;
     size?: DatePickerSize;
   }>(),
   {
-    modelValue: null,
     month: undefined,
     defaultMonth: undefined,
     min: undefined,
     max: undefined,
     disabledDate: undefined,
+    labels: undefined,
     weekStartsOn: 0,
     size: "md",
   }
 );
 
 const emit = defineEmits<{
-  (e: "update:modelValue", date: Date): void;
+  (e: "update:modelValue", value: PickerValue): void;
   (e: "update:month", month: Date): void;
-  (e: "change", date: Date): void;
+  (e: "change", value: PickerValue): void;
 }>();
-
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const sameDay = (a: Date | null, b: Date | null) =>
@@ -45,10 +73,23 @@ const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth()
 // `new Date("2024-01-15")` is midnight UTC, the 14th in the Americas; with a time it is local.
 const toDate = (v: DateInput): Date | null =>
   v == null ? null : v instanceof Date ? v : new Date(typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) ? `${v}T00:00` : v);
+// A single date is a span with only a start.
+const toSpan = (v: unknown): { start: Date | null; end: Date | null } =>
+  v && typeof v === "object" && "start" in v && "end" in v
+    ? { start: toDate(v.start as DateInput), end: toDate(v.end as DateInput) }
+    : { start: toDate(v as DateInput), end: null };
 
-const sel = computed(() => toDate(props.modelValue));
+// The first day of a range, until the second is picked.
+const draft = ref<Date | null>(null);
+const sel = computed(() => {
+  const { start, end } = draft.value ? { start: draft.value, end: null } : toSpan(props.modelValue);
+  return { start: start && startOfDay(start), end: end && startOfDay(end) };
+});
+const spans = computed(() => !!sel.value.start && !!sel.value.end && sel.value.start < sel.value.end);
+const isSelected = (d: Date) => sameDay(d, sel.value.start) || sameDay(d, sel.value.end);
+const inRange = (d: Date) => spans.value && d > sel.value.start! && d < sel.value.end!;
 
-const initialView = toDate(props.month) || toDate(props.defaultMonth) || sel.value || new Date();
+const initialView = toDate(props.month) || toDate(props.defaultMonth) || sel.value.start || new Date();
 const innerView = ref(new Date(initialView.getFullYear(), initialView.getMonth(), 1));
 const view = computed(() =>
   props.month !== undefined ? new Date(toDate(props.month)!.getFullYear(), toDate(props.month)!.getMonth(), 1) : innerView.value
@@ -73,8 +114,15 @@ function isDisabled(d: Date) {
 
 function pick(d: Date) {
   if (isDisabled(d)) return;
-  emit("update:modelValue", d);
-  emit("change", d);
+  if (props.range && !draft.value) {
+    draft.value = d;
+    return;
+  }
+  const first = draft.value;
+  const next = (first ? (d < first ? { start: d, end: first } : { start: first, end: d }) : d) as PickerValue;
+  draft.value = null;
+  emit("update:modelValue", next);
+  emit("change", next);
 }
 
 function buildWeeks(viewMonth: Date, weekStartsOn: number) {
@@ -92,7 +140,9 @@ function buildWeeks(viewMonth: Date, weekStartsOn: number) {
 }
 
 const days = computed(() => buildWeeks(view.value, props.weekStartsOn));
-const orderedDays = computed(() => WEEKDAYS.slice(props.weekStartsOn).concat(WEEKDAYS.slice(0, props.weekStartsOn)));
+const words = computed(() => ({ ...DATE_LABELS, ...props.labels }));
+const orderedDays = computed(() => words.value.weekdays.slice(props.weekStartsOn).concat(words.value.weekdays.slice(0, props.weekStartsOn)));
+const title = computed(() => `${words.value.months[view.value.getMonth()]} ${view.value.getFullYear()}`);
 
 function dayLabel(d: Date) {
   return d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
@@ -100,18 +150,18 @@ function dayLabel(d: Date) {
 </script>
 
 <template>
-  <div class="jl-cal" :class="props.size === 'sm' ? 'jl-cal--sm' : ''">
+  <div class="jl-cal" :class="props.size === 'sm' ? 'jl-cal--sm' : ''" :data-range="props.range || undefined">
     <div class="jl-cal__header">
-      <button type="button" class="jl-cal__nav" aria-label="Previous month" @click="setView(addMonths(view, -1))">
+      <button type="button" class="jl-cal__nav" :aria-label="words.previousMonth" @click="setView(addMonths(view, -1))">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
-      <div class="jl-cal__title" aria-live="polite">{{ MONTHS[view.getMonth()] }} {{ view.getFullYear() }}</div>
-      <button type="button" class="jl-cal__nav" aria-label="Next month" @click="setView(addMonths(view, 1))">
+      <div class="jl-cal__title" aria-live="polite">{{ title }}</div>
+      <button type="button" class="jl-cal__nav" :aria-label="words.nextMonth" @click="setView(addMonths(view, 1))">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>
-    <div class="jl-cal__grid" role="grid">
-      <div v-for="w in orderedDays" :key="w" class="jl-cal__weekday" role="columnheader">{{ w }}</div>
+    <div class="jl-cal__grid" role="grid" :aria-label="title">
+      <div v-for="(w, i) in orderedDays" :key="i" class="jl-cal__weekday" role="columnheader">{{ w }}</div>
       <button
         v-for="(d, i) in days"
         :key="i"
@@ -121,8 +171,11 @@ function dayLabel(d: Date) {
         :disabled="isDisabled(d)"
         :data-outside="d.getMonth() !== view.getMonth() || undefined"
         :data-today="sameDay(d, today) || undefined"
-        :data-selected="sameDay(d, sel) || undefined"
-        :aria-selected="sameDay(d, sel) || undefined"
+        :data-selected="isSelected(d) || undefined"
+        :data-in-range="inRange(d) || undefined"
+        :data-range-start="(spans && sameDay(d, sel.start)) || undefined"
+        :data-range-end="(spans && sameDay(d, sel.end)) || undefined"
+        :aria-selected="isSelected(d) || inRange(d) || undefined"
         :aria-label="dayLabel(d)"
         @click="pick(d)"
       >
