@@ -73,6 +73,7 @@
     <div class="jl-datepicker" id="date" data-value="2024-01-15"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
 
     <div class="jl-datepicker" id="phone" data-value="2024-01-31"><button class="jl-datepicker__trigger"><span class="jl-datepicker__value"></span></button></div>
+    <div class="jl-timepicker" id="time" data-value="09:30" data-max="17:30" data-minute-step="15" data-hour12="true"><button class="jl-timepicker__trigger"><span class="jl-timepicker__value"></span></button></div>
     <div class="jl-cal" id="range" data-range data-value="2024-01-15/2024-01-16"></div>
 
     <script src="../check.js"></script>
@@ -180,6 +181,29 @@
         $(".jl-wheels__done").click();
         check("the date picker shows wheels on phones and reports on Done", [picked, !!$(".jl-wheels")], [["29", "31", "2024-03-05"], false]);
         JLDS.util.isMobile = realPhone;
+
+        const times = [];
+        $("#time").addEventListener("jl-timepicker:change", (e) => times.push(e.detail.value));
+        $("#time button").focus();
+        $("#time button").click();
+        await wait(50);
+        const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+        const inside = document.activeElement === hourWheel;
+        key(halfWheel, "ArrowDown");
+        await wait(50);
+        const late = $(".jl-wheels__done");
+        const blocked = late.disabled;
+        key(hourWheel, "Home");
+        await wait(50);
+        key(minuteWheel, "ArrowDown");
+        await wait(50);
+        late.click();
+        await wait(50);
+        check(
+          "the time picker focuses the wheels, respects max, and reports 24-hour time on Done",
+          [inside, blocked, times, !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+          [true, true, ["12:45"], false, true]
+        );
       });
     </script>
   </body>

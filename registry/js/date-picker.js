@@ -122,58 +122,6 @@
     return reset;
   }
 
-  var ROW = 44; // height of .jl-wheels__opt
-  var wheelId = 0;
-
-  /* One column that scrolls and snaps; the row in the middle is the value. */
-  function makeWheel(label, onIndex) {
-    var el = document.createElement("div");
-    var id = "jl-wheel-" + ++wheelId;
-    var index = -1;
-    el.className = "jl-wheels__col";
-    el.tabIndex = 0;
-    el.setAttribute("role", "listbox");
-    el.setAttribute("aria-label", label);
-
-    function mark(i) {
-      if (el.children[index]) el.children[index].setAttribute("aria-selected", "false");
-      index = i;
-      el.children[i].setAttribute("aria-selected", "true");
-      el.setAttribute("aria-activedescendant", id + "-" + i);
-    }
-    function show(items, i) {
-      if (items.length !== el.children.length) {
-        el.innerHTML = items.map(function (text, n) {
-          return '<div class="jl-wheels__opt" role="option" aria-selected="false" id="' + id + "-" + n + '"><span>' + text + "</span></div>";
-        }).join("");
-        index = -1;
-      }
-      if (i === index) return; // never move a wheel during its own flick
-      mark(i);
-      el.scrollTop = i * ROW;
-    }
-    el.addEventListener("scroll", function () {
-      var i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROW)));
-      if (i === index) return;
-      mark(i);
-      onIndex(i);
-    });
-    el.addEventListener("keydown", function (e) {
-      var to = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: el.children.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      if (!el.children[to]) return;
-      mark(to);
-      el.scrollTop = to * ROW;
-      onIndex(to);
-    });
-    el.addEventListener("click", function (e) {
-      var opt = e.target.closest(".jl-wheels__opt");
-      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: "smooth" });
-    });
-    return { el: el, show: show };
-  }
-
   /* Adds the wheels to a visible `pop`. onDone(value) fires on Done. Returns their element. */
   function mountWheels(pop, value, range, onDone) {
     var ends = (value || "").split("/").map(parseISO);
@@ -184,7 +132,7 @@
     var thisYear = new Date().getFullYear();
     var firstYear = Math.min(thisYear - 100, picks[0].y, picks[1].y);
     var years = [];
-    for (var y = firstYear; y <= Math.max(thisYear + 50, picks[0].y, picks[1].y); y++) years.push(y);
+    for (var y = firstYear; y <= Math.max(thisYear + 50, picks[0].y, picks[1].y); y++) years.push({ text: y });
 
     function daysIn(p) { return new Date(p.y, p.m + 1, 0).getDate(); }
     // `d` keeps the 31 while the month wheel rolls past shorter months.
@@ -201,17 +149,17 @@
       '<div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button>';
     var buttons = box.querySelectorAll(".jl-wheels__end");
 
-    var day = makeWheel("Day", function (i) { picks[active].d = i + 1; update(); });
-    var month = makeWheel("Month", function (i) { picks[active].m = i; update(); });
-    var year = makeWheel("Year", function (i) { picks[active].y = firstYear + i; update(); });
+    var day = JLDS.util.wheel("Day", function (i) { picks[active].d = i + 1; update(); });
+    var month = JLDS.util.wheel("Month", function (i) { picks[active].m = i; update(); });
+    var year = JLDS.util.wheel("Year", function (i) { picks[active].y = firstYear + i; update(); });
     [day, month, year].forEach(function (w) { box.querySelector(".jl-wheels__cols").appendChild(w.el); });
 
     function update() {
       var p = picks[active];
       var days = [];
-      for (var i = 1; i <= daysIn(p); i++) days.push(i);
+      for (var i = 1; i <= daysIn(p); i++) days.push({ text: i });
       day.show(days, dateOf(p).getDate() - 1);
-      month.show(MONTHS, p.m);
+      month.show(MONTHS.map(function (m) { return { text: m }; }), p.m);
       year.show(years, p.y - firstYear);
       if (!range) box.querySelector(".jl-wheels__title").textContent = fmt(dateOf(p));
       buttons.forEach(function (b, n) {

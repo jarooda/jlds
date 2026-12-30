@@ -11,7 +11,7 @@ You rarely install it directly — the overlay components that need it declare i
 dependency, so `jlds add combobox` pulls it in automatically. Used by
 [Combobox](/components/combobox), [Date Picker](/components/date-picker),
 [Dropdown Menu](/components/dropdown-menu), [Popover](/components/popover),
-[Tooltip](/components/tooltip), and the [Toolbar](/components/toolbar) overflow menu.
+[Time Picker](/components/time-picker), [Tooltip](/components/tooltip), and the [Toolbar](/components/toolbar) overflow menu.
 
 ## The problem it solves
 

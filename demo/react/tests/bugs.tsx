@@ -13,6 +13,7 @@ import { NumberInput } from "../../../registry/components/number-input/react";
 import { Popover } from "../../../registry/components/popover/react";
 import { Resizable } from "../../../registry/components/resizable/react";
 import { Select } from "../../../registry/components/select/react";
+import { TimePicker } from "../../../registry/components/time-picker/react";
 import { Toaster, toast } from "../../../registry/components/toast/react";
 import { TreeView } from "../../../registry/components/tree-view/react";
 
@@ -61,6 +62,7 @@ function App() {
       <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
       <div id="range"><DatePicker range format={(d) => String(d.getDate())} onChange={(v) => log.push(v.start.getDate() + "-" + v.end.getDate())} /></div>
       <div id="wheels"><DatePicker defaultValue="2024-01-31" onChange={(v) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate())} /></div>
+      <div id="time"><TimePicker hour12 defaultValue="09:30" max="17:30" minuteStep={15} onChange={(t) => log.push(t)} /></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -143,6 +145,27 @@ check(
   ["29", "31", 0, ["2024-3-5"], false]
 );
 window.matchMedia = realMedia;
+
+$("#time button").focus();
+$("#time button").click();
+await wait(50);
+const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+const inside = document.activeElement === hourWheel;
+key(halfWheel, "ArrowDown");
+await wait(50);
+const late = $(".jl-wheels__done") as HTMLButtonElement;
+const blocked = late.disabled;
+key(hourWheel, "Home");
+await wait(50);
+key(minuteWheel, "ArrowDown");
+await wait(50);
+late.click();
+await wait(50);
+check(
+  "TimePicker focuses the wheels, respects max, and reports 24-hour time on Done",
+  [inside, blocked, log.splice(0), !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+  [true, true, ["12:45"], false, true]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

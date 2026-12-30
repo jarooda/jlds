@@ -151,6 +151,63 @@
     };
   };
 
+  var ROW = 44; // height of .jl-wheels__opt
+  var wheelId = 0;
+
+  /* One column that scrolls and snaps; the row in the middle is the value. Append `el`, then
+   * call show([{ text, disabled }], index). onIndex(i) runs when the user turns it. */
+  util.wheel = function (label, onIndex) {
+    var el = document.createElement("div");
+    var id = "jl-wheel-" + ++wheelId;
+    var index = -1;
+    el.className = "jl-wheels__col";
+    el.tabIndex = 0;
+    el.setAttribute("role", "listbox");
+    el.setAttribute("aria-label", label);
+
+    function mark(i) {
+      if (el.children[index]) el.children[index].setAttribute("aria-selected", "false");
+      index = i;
+      el.children[i].setAttribute("aria-selected", "true");
+      el.setAttribute("aria-activedescendant", id + "-" + i);
+    }
+    function show(items, i) {
+      if (items.length !== el.children.length) {
+        el.innerHTML = items.map(function (item, n) {
+          return '<div class="jl-wheels__opt" role="option" aria-selected="false" id="' + id + "-" + n + '"><span>' + item.text + "</span></div>";
+        }).join("");
+        index = -1;
+      }
+      items.forEach(function (item, n) {
+        if (item.disabled) el.children[n].setAttribute("aria-disabled", "true");
+        else el.children[n].removeAttribute("aria-disabled");
+      });
+      if (i === index) return; // never move a wheel during its own flick
+      mark(i);
+      el.scrollTop = i * ROW;
+    }
+    el.addEventListener("scroll", function () {
+      var i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROW)));
+      if (i === index) return;
+      mark(i);
+      onIndex(i);
+    });
+    el.addEventListener("keydown", function (e) {
+      var to = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: el.children.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      if (!el.children[to]) return;
+      mark(to);
+      el.scrollTop = to * ROW;
+      onIndex(to);
+    });
+    el.addEventListener("click", function (e) {
+      var opt = e.target.closest(".jl-wheels__opt");
+      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: "smooth" });
+    });
+    return { el: el, show: show };
+  };
+
   /* Lock body scroll (compensating for the scrollbar). Ref-counted so nested
    * overlays don't unlock early. Returns an unlock fn. */
   var locks = 0;
@@ -1575,58 +1632,6 @@
     return reset;
   }
 
-  var ROW = 44; // height of .jl-wheels__opt
-  var wheelId = 0;
-
-  /* One column that scrolls and snaps; the row in the middle is the value. */
-  function makeWheel(label, onIndex) {
-    var el = document.createElement("div");
-    var id = "jl-wheel-" + ++wheelId;
-    var index = -1;
-    el.className = "jl-wheels__col";
-    el.tabIndex = 0;
-    el.setAttribute("role", "listbox");
-    el.setAttribute("aria-label", label);
-
-    function mark(i) {
-      if (el.children[index]) el.children[index].setAttribute("aria-selected", "false");
-      index = i;
-      el.children[i].setAttribute("aria-selected", "true");
-      el.setAttribute("aria-activedescendant", id + "-" + i);
-    }
-    function show(items, i) {
-      if (items.length !== el.children.length) {
-        el.innerHTML = items.map(function (text, n) {
-          return '<div class="jl-wheels__opt" role="option" aria-selected="false" id="' + id + "-" + n + '"><span>' + text + "</span></div>";
-        }).join("");
-        index = -1;
-      }
-      if (i === index) return; // never move a wheel during its own flick
-      mark(i);
-      el.scrollTop = i * ROW;
-    }
-    el.addEventListener("scroll", function () {
-      var i = Math.max(0, Math.min(el.children.length - 1, Math.round(el.scrollTop / ROW)));
-      if (i === index) return;
-      mark(i);
-      onIndex(i);
-    });
-    el.addEventListener("keydown", function (e) {
-      var to = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: el.children.length - 1 }[e.key];
-      if (to === undefined) return;
-      e.preventDefault();
-      if (!el.children[to]) return;
-      mark(to);
-      el.scrollTop = to * ROW;
-      onIndex(to);
-    });
-    el.addEventListener("click", function (e) {
-      var opt = e.target.closest(".jl-wheels__opt");
-      if (opt) el.scrollTo({ top: [].indexOf.call(el.children, opt) * ROW, behavior: "smooth" });
-    });
-    return { el: el, show: show };
-  }
-
   /* Adds the wheels to a visible `pop`. onDone(value) fires on Done. Returns their element. */
   function mountWheels(pop, value, range, onDone) {
     var ends = (value || "").split("/").map(parseISO);
@@ -1637,7 +1642,7 @@
     var thisYear = new Date().getFullYear();
     var firstYear = Math.min(thisYear - 100, picks[0].y, picks[1].y);
     var years = [];
-    for (var y = firstYear; y <= Math.max(thisYear + 50, picks[0].y, picks[1].y); y++) years.push(y);
+    for (var y = firstYear; y <= Math.max(thisYear + 50, picks[0].y, picks[1].y); y++) years.push({ text: y });
 
     function daysIn(p) { return new Date(p.y, p.m + 1, 0).getDate(); }
     // `d` keeps the 31 while the month wheel rolls past shorter months.
@@ -1654,17 +1659,17 @@
       '<div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button>';
     var buttons = box.querySelectorAll(".jl-wheels__end");
 
-    var day = makeWheel("Day", function (i) { picks[active].d = i + 1; update(); });
-    var month = makeWheel("Month", function (i) { picks[active].m = i; update(); });
-    var year = makeWheel("Year", function (i) { picks[active].y = firstYear + i; update(); });
+    var day = JLDS.util.wheel("Day", function (i) { picks[active].d = i + 1; update(); });
+    var month = JLDS.util.wheel("Month", function (i) { picks[active].m = i; update(); });
+    var year = JLDS.util.wheel("Year", function (i) { picks[active].y = firstYear + i; update(); });
     [day, month, year].forEach(function (w) { box.querySelector(".jl-wheels__cols").appendChild(w.el); });
 
     function update() {
       var p = picks[active];
       var days = [];
-      for (var i = 1; i <= daysIn(p); i++) days.push(i);
+      for (var i = 1; i <= daysIn(p); i++) days.push({ text: i });
       day.show(days, dateOf(p).getDate() - 1);
-      month.show(MONTHS, p.m);
+      month.show(MONTHS.map(function (m) { return { text: m }; }), p.m);
       year.show(years, p.y - firstYear);
       if (!range) box.querySelector(".jl-wheels__title").textContent = fmt(dateOf(p));
       buttons.forEach(function (b, n) {
@@ -3391,6 +3396,118 @@
 
   register("textarea", function (root) {
     root.querySelectorAll(".jl-textarea").forEach(initTextarea);
+  });
+})();
+
+/* ---- time-picker.js ---- */
+/* JLDS behavior — TimePicker. A .jl-timepicker trigger opens hour and minute wheels;
+ * Done writes the time to .jl-timepicker__value and data-value (24-hour HH:MM) and
+ * emits jl-timepicker:change. Options on .jl-timepicker: data-min, data-max (HH:MM),
+ * data-minute-step, data-hour12 ("true" / "false", default: the reader's locale),
+ * data-align. Requires core.js + util.js (or the all.js bundle). */
+(function () {
+  function register(name, fn) {
+    var J = (window.JLDS = window.JLDS || {});
+    if (J.register) J.register(name, fn);
+    else (J._pending = J._pending || []).push([name, fn]);
+  }
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function at(h, m) { return pad(h) + ":" + pad(m); }
+
+  function initTimePicker(tp) {
+    if (tp.__jlTimePicker) return;
+    tp.__jlTimePicker = true;
+    var trigger = tp.querySelector(".jl-timepicker__trigger");
+    var valueEl = tp.querySelector(".jl-timepicker__value");
+    if (!trigger) return;
+    var close = null; // set while open
+
+    function open() {
+      var u = window.JLDS.util;
+      var value = tp.getAttribute("data-value");
+      var min = tp.getAttribute("data-min") || "00:00";
+      var max = tp.getAttribute("data-max") || "23:59";
+      var step = parseInt(tp.getAttribute("data-minute-step"), 10) || 1;
+      var set12 = tp.getAttribute("data-hour12");
+      var hour12 = set12 ? set12 === "true" : !!new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12;
+      var now = new Date();
+      var start = value || at(now.getHours(), now.getMinutes());
+      if (!value && start < min) start = min;
+      if (!value && start > max) start = max;
+      var h = +start.split(":")[0];
+      var m = +start.split(":")[1];
+      m -= m % step;
+
+      var pop = document.createElement("div");
+      pop.className = "jl-timepicker__pop";
+      pop.setAttribute("role", "dialog");
+      pop.setAttribute("aria-label", trigger.textContent.trim());
+      pop.setAttribute("data-align", tp.getAttribute("data-align") || "start");
+      pop.innerHTML = '<div class="jl-wheels"><div class="jl-wheels__cols"></div><button type="button" class="jl-wheels__done">Done</button></div>';
+      var cols = pop.querySelector(".jl-wheels__cols");
+      var done = pop.querySelector(".jl-wheels__done");
+
+      function outside(t) { return t < min || t > max; }
+      function pm() { return h >= 12 ? 12 : 0; }
+      var hours = u.wheel("Hour", function (i) { h = hour12 ? i + pm() : i; update(); });
+      var minutes = u.wheel("Minute", function (i) { m = i * step; update(); });
+      var half = hour12 && u.wheel("AM or PM", function (i) { h = (h % 12) + i * 12; update(); });
+      cols.appendChild(hours.el);
+      cols.appendChild(minutes.el);
+      if (half) cols.appendChild(half.el);
+
+      function update() {
+        var items = [];
+        for (var i = 0; i < (hour12 ? 12 : 24); i++) {
+          var hour = hour12 ? i + pm() : i;
+          items.push({ text: hour12 ? i || 12 : pad(i), disabled: at(hour, 59) < min || at(hour, 0) > max });
+        }
+        hours.show(items, hour12 ? h - pm() : h);
+        items = [];
+        for (var j = 0; j < 60; j += step) items.push({ text: pad(j), disabled: outside(at(h, j)) });
+        minutes.show(items, m / step);
+        if (half) half.show([{ text: "AM" }, { text: "PM" }], pm() / 12);
+        done.disabled = outside(at(h, m));
+      }
+
+      tp.appendChild(pop);
+      trigger.setAttribute("aria-expanded", "true");
+      var anchored = u.anchorPopup(trigger, pop, { align: pop.getAttribute("data-align") === "end" ? "end" : "start", gap: 8 });
+      update();
+      hours.el.focus({ preventScroll: true });
+      close = function () {
+        if (pop.contains(document.activeElement)) trigger.focus();
+        offOutside();
+        offEscape();
+        anchored.release();
+        pop.remove();
+        trigger.setAttribute("aria-expanded", "false");
+        close = null;
+      };
+      var offOutside = u.onClickOutside([tp, pop], close);
+      var offEscape = u.onEscape(close);
+
+      done.addEventListener("click", function () {
+        var time = at(h, m);
+        tp.setAttribute("data-value", time);
+        if (valueEl) {
+          valueEl.textContent = new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", hourCycle: hour12 ? "h12" : "h23" });
+          valueEl.removeAttribute("data-placeholder");
+        }
+        close();
+        tp.dispatchEvent(new CustomEvent("jl-timepicker:change", { detail: { value: time }, bubbles: true }));
+      });
+    }
+
+    trigger.addEventListener("click", function () {
+      if (close) close();
+      else open();
+    });
+  }
+
+  register("time-picker", function (root) {
+    root.querySelectorAll(".jl-timepicker").forEach(initTimePicker);
   });
 })();
 

@@ -6,7 +6,7 @@ import { npmVersion, pinVersion } from '../scripts/npm-version.mjs'
 const componentGroups: Record<string, string[]> = {
   'Actions': ['button', 'icon-button', 'toggle', 'segmented-control', 'toolbar'],
   'Forms': [
-    'field', 'input', 'textarea', 'number-input', 'select', 'combobox', 'date-picker', 'checkbox',
+    'field', 'input', 'textarea', 'number-input', 'select', 'combobox', 'date-picker', 'time-picker', 'wheel', 'checkbox',
     'radio-group', 'switch', 'slider', 'rating', 'file-upload'
   ],
   'Overlays': [

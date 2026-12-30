@@ -13,6 +13,7 @@ import { Popover } from "../../../registry/components/popover/vue";
 import { Resizable, ResizablePanel } from "../../../registry/components/resizable/vue";
 import { ScrollArea } from "../../../registry/components/scroll-area/vue";
 import { SidebarItem, Sidebar } from "../../../registry/components/sidebar/vue";
+import { TimePicker } from "../../../registry/components/time-picker/vue";
 import { Toaster, toast } from "../../../registry/components/toast/vue";
 import { TreeView } from "../../../registry/components/tree-view/vue";
 
@@ -65,6 +66,7 @@ const App = defineComponent(() => () => [
     "onUpdate:modelValue": (v: DateRange) => { log.push(v.start.getDate() + "-" + v.end.getDate()); dates.value = v; },
   })),
   h("div", { id: "wheels" }, h(DatePicker, { modelValue: "2024-01-31", "onUpdate:modelValue": (v: Date) => log.push(v.getFullYear() + "-" + (v.getMonth() + 1) + "-" + v.getDate()) })),
+  h("div", { id: "time" }, h(TimePicker, { hour12: true, modelValue: "09:30", max: "17:30", minuteStep: 15, "onUpdate:modelValue": (t: string) => log.push(t) })),
   h("div", { id: "upload" }, h(FileUpload, { multiple: true, accept: ".png" })),
   h("div", { id: "tree" }, h(TreeView, { defaultSelected: "b1", items: [{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }] })),
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
@@ -156,6 +158,27 @@ check(
   ["29", "31", 0, ["2024-3-5"], false]
 );
 window.matchMedia = realMedia;
+
+$("#time button").focus();
+$("#time button").click();
+await wait(50);
+const [hourWheel, minuteWheel, halfWheel] = document.querySelectorAll(".jl-timepicker__pop .jl-wheels__col");
+const inside = document.activeElement === hourWheel;
+key(halfWheel, "ArrowDown");
+await wait(50);
+const late = $(".jl-wheels__done") as HTMLButtonElement;
+const blocked = late.disabled;
+key(hourWheel, "Home");
+await wait(50);
+key(minuteWheel, "ArrowDown");
+await wait(50);
+late.click();
+await wait(50);
+check(
+  "TimePicker focuses the wheels, respects max, and reports 24-hour time on Done",
+  [inside, blocked, log.splice(0), !!$(".jl-timepicker__pop"), document.activeElement === $("#time button")],
+  [true, true, ["12:45"], false, true]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

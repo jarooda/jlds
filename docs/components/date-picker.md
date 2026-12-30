@@ -11,8 +11,8 @@ npx @jarooda/jlds add date-picker
 
 The calendar is rendered into `<body>` and anchored to the trigger by
 [Anchored Popup](/components/anchored-popup), so it opens over the edge of a Card, a scrolling
-table, or any other ancestor that would otherwise clip it. That primitive installs automatically
-as a registry dependency.
+table, or any other ancestor that would otherwise clip it. It installs automatically, as
+does the [Wheel](/components/wheel) that phones show instead of the calendar.
 
 ## Usage
 
@@ -25,6 +25,7 @@ Click the trigger to open the calendar; pick a day to set the value.
 ```html [HTML]
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/date-picker.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/wheel.css">
 <!-- behavior layer: build grid, open/close, select -->
 <script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
 <script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
