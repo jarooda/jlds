@@ -27,7 +27,7 @@ size yourself.
 </span>
 
 <!-- initials fallback -->
-<span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #1b8a64">
+<span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #157053">
   AL
 </span>
 ```
@@ -62,9 +62,9 @@ a pixel number.
 ::: code-group
 
 ```html [HTML]
-<span class="jl-avatar" style="width: 22px; height: 22px; font-size: 10px; background: #2ea67c">A</span>
-<span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #2ea67c">A</span>
-<span class="jl-avatar" style="width: 64px; height: 64px; font-size: 26px; background: #2ea67c">A</span>
+<span class="jl-avatar" style="width: 22px; height: 22px; font-size: 10px; background: #0f766e">A</span>
+<span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #0f766e">A</span>
+<span class="jl-avatar" style="width: 64px; height: 64px; font-size: 26px; background: #0f766e">A</span>
 ```
 
 ```vue [Vue]
@@ -92,11 +92,11 @@ Add a `status` presence dot, or `square` for rounded-square corners.
 ::: code-group
 
 ```html [HTML]
-<span class="jl-avatar" style="width: 44px; height: 44px; font-size: 17px; background: #0ea5e9">
+<span class="jl-avatar" style="width: 44px; height: 44px; font-size: 17px; background: #0369a1">
   AL
   <span class="jl-avatar__status jl-avatar__status--online"></span>
 </span>
-<span class="jl-avatar jl-avatar--square" style="width: 44px; height: 44px; font-size: 17px; background: #7c5cff">
+<span class="jl-avatar jl-avatar--square" style="width: 44px; height: 44px; font-size: 17px; background: #6d28d9">
   JW
 </span>
 ```
@@ -125,9 +125,9 @@ Add a `status` presence dot, or `square` for rounded-square corners.
 
 ```html [HTML]
 <span class="jl-avatar-group">
-  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #1b8a64">AL</span>
-  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #0ea5e9">JW</span>
-  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #f59e0b">RT</span>
+  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #157053">AL</span>
+  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #0369a1">JW</span>
+  <span class="jl-avatar" style="width: 36px; height: 36px; font-size: 14px; background: #b45309">RT</span>
   <span class="jl-avatar-group__more" style="width: 36px; height: 36px">+3</span>
 </span>
 ```

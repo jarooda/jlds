@@ -29,7 +29,7 @@
 .jl-cal--sm .jl-cal__day { width: 32px; height: 30px; }
 .jl-cal__day:hover { background: var(--surface-hover); color: var(--text-primary); }
 .jl-cal__day:focus-visible { outline: none; box-shadow: var(--ring-focus); z-index: 1; }
-.jl-cal__day[data-outside="true"] { color: var(--text-disabled); }
+.jl-cal__day[data-outside="true"] { color: var(--text-tertiary); }
 .jl-cal__day[data-today="true"]::after {
   content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
   width: 4px; height: 4px; border-radius: 50%; background: var(--accent);

@@ -68,7 +68,7 @@
   /* --- Text --- */
   --text-primary:   #161b18;
   --text-secondary: #5a655f;
-  --text-tertiary:  #8a948f;
+  --text-tertiary:  #65706a;
   --text-disabled:  #aab2ad;
   --text-inverse:   var(--neutral-25);
   --text-brand:     var(--brand-600);
@@ -80,7 +80,7 @@
   --accent-active: var(--brand-800);
   --accent-subtle: var(--brand-50);
   --accent-muted:  var(--brand-100);
-  --accent-ring:   color-mix(in srgb, var(--brand-500) 35%, transparent);
+  --accent-ring:   color-mix(in srgb, var(--brand-500) 90%, transparent); /* 3:1 on every surface */
 
   /* --- Semantic: success / warning / danger / info --- */
   --success:        #16a34a;  --success-hover: #15803d;  --success-subtle: #e7f6ec;  --success-text: #15803d;
@@ -168,7 +168,7 @@
   --shadow-inset: inset 0 1px 0 hsl(0 0% 100% / 0.6);
   --shadow-hairline: 0 0 0 1px hsl(var(--shadow-color) / 0.06);
   --ring-focus:   0 0 0 3px var(--accent-ring);
-  --ring-danger:  0 0 0 3px color-mix(in srgb, var(--danger) 30%, transparent);
+  --ring-danger:  0 0 0 3px color-mix(in srgb, var(--danger) 75%, transparent);
   --elevation-card:    var(--shadow-sm);
   --elevation-raised:  var(--shadow-md);
   --elevation-popover: var(--shadow-lg);
@@ -213,19 +213,19 @@
   /* Text */
   --text-primary:   #eaf1ed;
   --text-secondary: #a3b0aa;
-  --text-tertiary:  #72807a;
+  --text-tertiary:  #84928c;
   --text-disabled:  #515b56;
   --text-inverse:   var(--neutral-950);
   --text-brand:     var(--brand-400);
   --text-on-brand:  #ffffff;
 
-  /* Accent (dark: hover LIGHTENS, active deepens) */
-  --accent:        var(--brand-500);
-  --accent-hover:  var(--brand-400);
-  --accent-active: var(--brand-600);
+  /* Accent (dark: also deepens, since white text needs 4.5:1 on it) */
+  --accent:        color-mix(in srgb, var(--brand-500) 75%, var(--brand-600));
+  --accent-hover:  var(--brand-600);
+  --accent-active: var(--brand-700);
   --accent-subtle: #15271f;
   --accent-muted:  #1d3a2d;
-  --accent-ring:   color-mix(in srgb, var(--brand-400) 40%, transparent);
+  --accent-ring:   color-mix(in srgb, var(--brand-400) 80%, transparent);
 
   /* Semantic */
   --success:        var(--green-500);  --success-hover: var(--green-400);  --success-subtle: #112a1c;  --success-text: var(--green-700);

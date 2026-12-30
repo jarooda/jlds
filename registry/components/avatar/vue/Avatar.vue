@@ -17,7 +17,7 @@ const props = withDefaults(
 );
 
 const SIZES: Record<AvatarSize, number> = { xs: 22, sm: 28, md: 36, lg: 48, xl: 64 };
-const PALETTE = ["#1b8a64", "#2ea67c", "#0ea5e9", "#f59e0b", "#7c5cff", "#ef4444"];
+const PALETTE = ["#157053", "#0f766e", "#0369a1", "#b45309", "#6d28d9", "#b91c1c"];
 
 function hashColor(str = ""): string {
   let h = 0;
