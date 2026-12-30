@@ -166,6 +166,13 @@ content — a badge, count, or hint — shown before the chevron.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move to the control |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Expand or collapse the focused section |
+
 ## Props
 
 ### React

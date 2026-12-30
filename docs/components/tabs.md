@@ -189,6 +189,17 @@ Pass `count` on an item for a trailing badge.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move into the tabs |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Select the focused tab |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Select the previous or next tab (HTML only) |
+| <kbd>Home</kbd> <kbd>End</kbd> | Select the first or last tab (HTML only) |
+
+In React and Vue each tab is its own <kbd>Tab</kbd> stop, and arrow keys aren't handled yet.
+
 ## Props
 
 ### React

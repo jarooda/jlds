@@ -103,6 +103,16 @@ const [open, setOpen] = useState(false)
 
 `sm` (380px) · `md` (460px, default) · `lg` (620px).
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Esc</kbd> | Close the dialog |
+| <kbd>Tab</kbd> | Move to the next control |
+
+The HTML version moves focus into the dialog, keeps <kbd>Tab</kbd> inside it, and returns focus to the
+trigger on close. The React and Vue versions don't manage focus yet, so do that in your own code.
+
 ## Props
 
 | Prop | Type | Default | Description |

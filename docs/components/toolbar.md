@@ -69,6 +69,14 @@ import { Toolbar } from "@/components/ui/toolbar"
 Items are listed in **priority order** — the first survive longest as width shrinks. Give an item
 `active: true` for a pressed (accent) toggle state, or `type: "separator"` for a vertical rule.
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move between actions |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Run the action, or open the “More” menu |
+| <kbd>Esc</kbd> | Close the “More” menu |
+
 ## Props
 
 ### React

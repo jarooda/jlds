@@ -152,6 +152,16 @@ Set `direction="row"` (React/Vue) or add `jl-radiogroup--row` (HTML).
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move to the group |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Select the previous or next option |
+| <kbd>Space</kbd> | Select the focused option |
+
+This is the browser's native radio behavior.
+
 ## Props
 
 `RadioGroup` is a controlled component — pass `value`/`v-model` and handle changes.

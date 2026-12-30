@@ -144,6 +144,14 @@ leading side (parity with `Checkbox`).
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Turn on or off |
+
+This is the browser's native checkbox behavior.
+
 ## Props
 
 ### React

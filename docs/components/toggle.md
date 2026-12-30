@@ -131,6 +131,13 @@ const [align, setAlign] = useState<string | null>("Left")
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move to the control |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Turn the button on or off |
+
 ## Props
 
 ### React — `Toggle`

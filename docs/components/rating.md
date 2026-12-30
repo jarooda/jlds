@@ -91,6 +91,14 @@ Set `tone` to recolour the stars.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>→</kbd> <kbd>↑</kbd> | Raise the rating by 1, or by 0.5 with half values |
+| <kbd>←</kbd> <kbd>↓</kbd> | Lower it by the same amount |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Set the rating to the focused star |
+
 ## Props
 
 ### React

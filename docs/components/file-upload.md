@@ -115,6 +115,13 @@ the rows are static markup you maintain yourself.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move to the control |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Open the file picker |
+
 ## Props
 
 ### React

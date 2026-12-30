@@ -100,6 +100,12 @@ finish a task. To explain a label or term, open a [Popover](/components/popover)
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Focusing the trigger shows the tooltip; leaving it hides the tooltip |
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -103,6 +103,16 @@ or height (bottom).
 
 <Preview src="/preview/drawer/sides.html" />
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Esc</kbd> | Close the drawer |
+| <kbd>Tab</kbd> | Move to the next control |
+
+The HTML version moves focus into the drawer, keeps <kbd>Tab</kbd> inside it, and returns focus to the
+trigger on close. The React and Vue versions don't manage focus yet, so do that in your own code.
+
 ## Props
 
 | Prop | Type | Default | Description |

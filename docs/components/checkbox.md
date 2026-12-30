@@ -131,6 +131,14 @@ box (parity with Input/Textarea/Combobox); add `disabled` to dim and lock.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Check or uncheck |
+
+This is the browser's native checkbox behavior.
+
 ## Props
 
 ### React

@@ -92,6 +92,13 @@ chevron before the label, and pass an `icon` to lead the trigger.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move to the control |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Show or hide the content |
+
 ## Props
 
 ### React

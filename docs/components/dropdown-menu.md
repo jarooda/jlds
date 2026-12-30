@@ -147,6 +147,15 @@ import { DropdownMenu } from "@/components/ui/dropdown-menu"
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between items, wrapping at the ends |
+| <kbd>Home</kbd> <kbd>End</kbd> | Move to the first or last item |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Run the focused item |
+| <kbd>Esc</kbd> | Close the menu |
+
 ## Props
 
 | Prop | Type | Default | Description |

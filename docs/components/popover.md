@@ -114,6 +114,13 @@ React the children can be a function `({ close }) => …`; in Vue it's a slot pr
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open or close the popover |
+| <kbd>Esc</kbd> | Close the popover |
+
 ## Props
 
 | Prop | Type | Default | Description |

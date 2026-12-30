@@ -115,6 +115,17 @@ types — local filtering is disabled while you drive the list.
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↓</kbd> | Open the list, or move to the next option |
+| <kbd>↑</kbd> | Move to the previous option |
+| <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Tab</kbd> | Close the list and move on |
+| <kbd>Esc</kbd> | Close the list |
+| <kbd>Backspace</kbd> | With an empty query, remove the last chip (multiple select, React and Vue) |
+
 ## Props
 
 | Prop | Type | Default | Description |

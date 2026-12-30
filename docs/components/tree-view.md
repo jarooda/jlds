@@ -81,6 +81,15 @@ const items: TreeNode[] = [
 In HTML, set `data-expanded="true"` on initially-open parent rows (the behavior hides collapsed
 groups automatically) and add `jl-tree__twist--leaf` to the caret of leaf rows.
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between visible rows |
+| <kbd>→</kbd> | Expand a closed row, or move to its first child |
+| <kbd>←</kbd> | Collapse an open row, or move to its parent |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Select the row, and expand or collapse it if it has children |
+
 ## Props
 
 ### React

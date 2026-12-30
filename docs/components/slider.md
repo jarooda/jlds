@@ -153,6 +153,15 @@ const [priceRange, setPriceRange] = useState<[number, number]>([25, 75])
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>→</kbd> <kbd>↑</kbd> | Raise the value by one `step` |
+| <kbd>←</kbd> <kbd>↓</kbd> | Lower the value by one `step` |
+| <kbd>Page Up</kbd> <kbd>Page Down</kbd> | Change the value by 10 steps |
+| <kbd>Home</kbd> <kbd>End</kbd> | Jump to the minimum or maximum |
+
 ## Props
 
 `Slider` is controlled (`value` + `onChange`) or uncontrolled (`defaultValue`). The value is a

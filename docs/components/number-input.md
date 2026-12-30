@@ -117,6 +117,12 @@ const [qty, setQty] = useState<number | null>(3)
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Raise or lower the value by one `step` |
+
 ## Props
 
 ### React

@@ -113,6 +113,15 @@ Add `fullWidth` (React/Vue) or `jl-segmented--full` (HTML) to stretch and share 
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move between options |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Select the focused option |
+
+Each option is its own <kbd>Tab</kbd> stop. Arrow keys aren't handled yet.
+
 ## Props
 
 ### React

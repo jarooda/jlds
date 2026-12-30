@@ -99,6 +99,14 @@ const [date, setDate] = useState(new Date(2026, 5, 15))
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open or close the calendar. On a day, select it |
+| <kbd>Tab</kbd> | Move through the month buttons and days |
+| <kbd>Esc</kbd> | Close the calendar |
+
 ## Props
 
 ### React

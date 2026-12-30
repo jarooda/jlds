@@ -82,6 +82,15 @@ const items = [
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>⌘K</kbd> <kbd>Ctrl K</kbd> | Open or close the palette. Both work, and the letter is configurable |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between results |
+| <kbd>Enter</kbd> | Run the highlighted result |
+| <kbd>Esc</kbd> | Close the palette |
+
 ## Props
 
 | Prop | Type | Default | Description |

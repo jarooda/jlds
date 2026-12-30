@@ -92,6 +92,13 @@ optional `data-min-size` (percent). The handle must sit between the two panels i
 
 :::
 
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>←</kbd> <kbd>→</kbd> | Move a focused handle by 2%, in a horizontal layout |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move a focused handle by 2%, in a vertical layout |
+
 ## Props
 
 ### React
