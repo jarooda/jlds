@@ -8,9 +8,10 @@ JLDS is a design system and component CLI. Instead of installing components as a
 
 The look is **light-first** — a low-glare off-white canvas with a deep-emerald accent. Clean layouts, clear hierarchy, soft 12–16px corners, roomy spacing, subtle depth (hairline borders over heavy shadows), and small, restrained interactions. A full **dark theme ships alongside**, opt-in via `<html data-theme="dark">`.
 
-**Supported frameworks:** React, Vue
-**Styling:** Self-contained CSS (`.jl-btn`-style classes) + CSS variable design tokens — Tailwind is **not required**
-**Docs:** Full documentation lives in [`/docs`](docs/) (VitePress) — run `pnpm --dir docs run docs:dev` for a local preview.
+**Components:** 59, listed in the [component docs](https://jlds.jaluwibowo.id/components/)<br>
+**Supported frameworks:** React (incl. Next.js), Vue (incl. Nuxt), or [plain HTML](#using-jlds-without-a-framework-vanilla-html)<br>
+**Styling:** Self-contained CSS (`.jl-btn`-style classes) + CSS variable design tokens — Tailwind is **not required**<br>
+**Docs:** [jlds.jaluwibowo.id](https://jlds.jaluwibowo.id) — source in [`/docs`](docs/) (VitePress); run `pnpm --dir docs install`, then `pnpm --dir docs run docs:dev` for a local preview.
 
 ---
 
@@ -33,7 +34,7 @@ Or install globally (`npm i -g @jarooda/jlds`, then use the `jlds` command), or 
 jlds add button
 ```
 
-This fetches `button.tsx` + `button.css` (or `Button.vue`) from the registry and writes them into your project under the path configured in `jlds.json`. The files are self-contained — no runtime dependency on JLDS, no Tailwind required.
+This fetches `button.tsx` (or `Button.vue`), `index.ts` and `button.css` from the registry, writes them into your project under the path configured in `jlds.json`, and registers the stylesheet in your global CSS. The code is yours — no runtime dependency on JLDS, no Tailwind required.
 
 ---
 
@@ -42,11 +43,17 @@ This fetches `button.tsx` + `button.css` (or `Button.vue`) from the registry and
 ```
 jlds/
 ├── cli/          # Rust CLI — the jlds binary
+├── npm/jlds/     # @jarooda/jlds npm package — thin launcher that downloads the binary
 ├── registry/     # Component source of truth (served via jsDelivr)
 │   ├── registry.json
 │   ├── css/              # single source of truth for component CSS
 │   │   ├── index.css     # design tokens + base resets (also used by `jlds init`)
-│   │   └── button.css    # .jl-btn class system
+│   │   ├── breakpoints.css  # responsive tokens
+│   │   ├── button.css    # .jl-btn class system
+│   │   └── all.css       # generated bundle
+│   ├── js/               # behavior layer for plain HTML (all.js is generated)
+│   ├── examples/         # full-page HTML examples
+│   ├── scripts/          # generators for all.css and all.js
 │   └── components/
 │       └── button/
 │           ├── meta.json
@@ -57,11 +64,12 @@ jlds/
 │               ├── Button.vue
 │               └── index.ts
 ├── demo/
-│   ├── react/    # Vite + React 19 demo project
-│   └── vue/      # Vite + Vue demo project
-├── todo/
-│   ├── TODO.md
-│   └── deploy-to-registry.md
+│   ├── react/    # Vite + React
+│   ├── next/     # Next.js
+│   ├── vue/      # Vite + Vue
+│   ├── nuxt/     # Nuxt 4
+│   └── js/       # regression checks for the plain JS behaviors
+├── docs/         # VitePress documentation site
 └── README.md
 ```
 
@@ -94,15 +102,15 @@ jlds --help
 ## Git hooks (one-time setup)
 
 The repo ships a tracked pre-commit hook in [`.githooks/`](.githooks/) that regenerates derived,
-committed artifacts (currently the [`registry/css/all.css`](registry/css/all.css) bundle) and
-stages them, so they never drift from their sources. Enable it once per clone:
+committed artifacts (the [`registry/css/all.css`](registry/css/all.css) and
+[`registry/js/all.js`](registry/js/all.js) bundles) and stages them, so they never drift from their sources. Enable it once per clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
 The hook only touches committed artifacts — generated-but-gitignored output (docs `public/css`,
-VitePress `dist`) is rebuilt by the docs scripts and never committed, so it's deliberately left
+`public/js`, VitePress `dist`) is rebuilt by the docs scripts and never committed, so it's deliberately left
 out.
 
 ---
@@ -117,28 +125,45 @@ The registry is just a folder of static files (`registry/`). For local developme
 }
 ```
 
-The path is resolved relative to the directory `jlds` is run from (e.g. `demo/vue/` or `demo/react/`). Any path starting with `/`, `./`, `../`, or `file://` is treated as local.
+The path is resolved relative to the directory `jlds` is run from (e.g. `demo/vue/` or `demo/react/`; every demo is already set up this way). Any path starting with `/`, `./`, `../`, or `file://` is treated as local.
 
-For production, the registry is deployed to GitHub + jsDelivr. See [`todo/deploy-to-registry.md`](todo/deploy-to-registry.md) for the full process. Once deployed, `jlds.json` points at:
+To use a different registry for a single run, pass `--registry <url or path>` to `jlds add` or `jlds update`; `jlds.json` is left alone.
+
+By default, `jlds init` points at the registry on jsDelivr, pinned to the release tag of the CLI that ran it:
 
 ```json
 {
-  "registry": "https://cdn.jsdelivr.net/gh/<org>/jlds@main/registry"
+  "registry": "https://cdn.jsdelivr.net/gh/jarooda/jlds@v<version>/registry"
 }
 ```
+
+The pin never moves on its own. `add` and `update` warn when it's behind; edit `registry` in `jlds.json` to move to a newer release. See [`jlds update`](docs/cli/update.md).
+
+---
+
+## Releasing
+
+Push a version tag:
+
+```bash
+git tag v<version>
+git push origin v<version>
+```
+
+The [`release` workflow](.github/workflows/release.yml) builds the binaries, attaches them to the GitHub Release and publishes `@jarooda/jlds` to npm, taking the version from the tag. jsDelivr serves the registry from that same tag, so there is no separate registry deploy. The docs site redeploys after a successful release, or when `docs/` changes on `main`.
 
 ---
 
 ## Setting up a project
 
 ```bash
-cd demo/react          # or demo/vue
+cd demo/react          # or demo/next, demo/vue, demo/nuxt
 jlds init
 ```
 
 `jlds init` auto-detects everything from `package.json`:
 - **Framework** — React (or Next.js) / Vue (or Nuxt). Errors if neither or both are found — pass `--framework react|vue` to settle it.
-- **TypeScript** — from `package.json` or presence of `tsconfig.json`
+- **TypeScript** — from `package.json` or presence of `tsconfig.json` (`--typescript` / `--javascript` to override)
 - **Tailwind** — detected and version-labeled if present, but not required
 
 You'll only be prompted for:
@@ -159,7 +184,9 @@ jlds init --yes --framework vue --components app/components/ui --css app/assets/
 
 `jlds init` then injects the JLDS design tokens (colors, typography, spacing, radius, shadows, motion + Geist font) into your global CSS file. If the file already has content, the `@import` is hoisted to the top and the `:root` token block is appended — existing styles are preserved.
 
-For local development, point the registry at the local folder after init (see above).
+On Nuxt, also list that file in the `css` array of `nuxt.config` — `init` reminds you if it's missing.
+
+For local development, pass `--registry ../../registry` to `init`, or edit `jlds.json` afterwards (see above).
 
 ---
 
@@ -176,10 +203,12 @@ For the React demo: `src/components/ui/button/`
 button/
 ├── button.css   # .jl-btn class system — variants, sizes, states (from registry/css/button.css)
 ├── button.tsx   # self-contained component
-└── index.ts     # re-exports Button, ButtonProps, ButtonVariant, ButtonSize
+└── index.ts     # re-exports Button, ButtonProps
 ```
 
-For Vue, the same `button.css` lands alongside `Button.vue` and `index.ts`, referenced via `<style src="./button.css">`.
+For Vue, the same `button.css` lands alongside `Button.vue` and `index.ts`.
+
+The component files don't import the stylesheet themselves. `jlds add` puts an `@import` for it in your global CSS file instead, so the same output works under Vite, Nuxt and both Next.js routers.
 
 ```tsx
 import { Button } from "@/components/ui/button"
@@ -190,7 +219,7 @@ import { Button } from "@/components/ui/button"
 Available `variant`s: `primary`, `secondary`, `ghost`, `subtle`, `danger`
 Available `size`s: `sm`, `md`, `lg`
 
-If the registry component declares `dependencies` in `meta.json`, `jlds add` installs them automatically using your detected package manager (pnpm/yarn/bun/npm, based on lockfile).
+Add several at once with `jlds add button input dialog`. Components that build on others bring them along — `jlds add table` also installs `checkbox` (`registryDependencies` in `meta.json`). Any npm `dependencies` are installed with your detected package manager (pnpm/yarn/bun/npm, based on lockfile).
 
 ---
 
@@ -199,8 +228,8 @@ If the registry component declares `dependencies` in `meta.json`, `jlds add` ins
 No CLI, no build step — link the stylesheets straight from jsDelivr and use the `.jl-*` classes directly:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/<org>/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/<org>/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
 
 <button class="jl-btn jl-btn--primary jl-btn--md">Click me</button>
 ```
@@ -210,18 +239,28 @@ No CLI, no build step — link the stylesheets straight from jsDelivr and use th
 Want everything in one link? Use the bundle, which `@import`s `index.css` plus every component:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/<org>/jlds@main/registry/css/all.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/all.css">
 ```
 
-`css/all.css` is generated by `node registry/scripts/build-css-bundle.mjs` — re-run it whenever you add or remove a component stylesheet.
+`css/all.css` is generated by `node registry/scripts/build-css-bundle.mjs` — re-run it whenever you add or remove a component stylesheet (the [pre-commit hook](#git-hooks-one-time-setup) does this for you).
 
-`registry/css/<name>.css` is also the single source of truth for `jlds add` — the CLI fetches it directly and writes it as `<name>.css` alongside the component, so the React `.css` file, the Vue `<style src="...">` file, and the vanilla CDN file are always identical.
+Components that need behavior (Dialog, Tabs, Combobox, …) get it from an optional script, which wires up `.jl-*` markup on load:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/all.js" defer></script>
+```
+
+For markup you inject later, call `JLDS.init(container)`. `js/all.js` is generated by `node registry/scripts/build-js-bundle.mjs`; re-run it after editing any file in `registry/js/`.
+
+`@main` follows the latest commit. In production, replace it with a release tag (`@v<version>`). See the [HTML guide](docs/guide/vanilla-html.md).
+
+`registry/css/<name>.css` is also the single source of truth for `jlds add` — the CLI fetches it directly and writes it as `<name>.css` alongside the component, so the React, Vue and vanilla CDN stylesheets are identical for a given release.
 
 ---
 
 ## Checking component behavior
 
-Each `tests.html` runs a few regression checks on the components in `registry/` and lists the results.
+Each `tests.html` runs a few regression checks on the components in `registry/` and lists the results. Install the React and Vue demos' dependencies first.
 
 ```bash
 # Plain JS: open demo/js/tests.html in a browser
@@ -239,7 +278,7 @@ When you update a component in `registry/components/<name>/`, sync it to demo pr
 jlds update button
 ```
 
-This re-fetches from the registry and overwrites the local files.
+This re-fetches from the registry and overwrites the local files, including any edits you made to them.
 
 **Typical workflow when editing a component:**
 
@@ -263,8 +302,8 @@ cat src/components/ui/button/button.tsx
 | Command | Description |
 |---|---|
 | `jlds init` | Auto-detect framework/TS/Tailwind, create `jlds.json`, inject CSS design tokens |
-| `jlds add <name>` | Download a component into your project |
-| `jlds update <name>` | Re-fetch a component from the registry (overwrites local) |
+| `jlds add <name...>` | Download one or more components, plus any components they depend on |
+| `jlds update <name...>` | Re-fetch components from the registry (overwrites local) |
 | `jlds list` | List all components available for your framework |
 
 ---

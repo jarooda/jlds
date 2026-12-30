@@ -28,7 +28,7 @@ know your framework, install paths, and registry location.
     "components": "src/components/ui",
     "utils": "src/lib/utils"
   },
-  "registry": "https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry"
+  "registry": "https://cdn.jsdelivr.net/gh/jarooda/jlds@v<version>/registry"
 }
 ```
 
@@ -55,7 +55,7 @@ HTTP(S) URL.
 
 ```json
 // Remote registry (default — served via jsDelivr)
-{ "registry": "https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry" }
+{ "registry": "https://cdn.jsdelivr.net/gh/jarooda/jlds@v<version>/registry" }
 ```
 
 ### Why the remote URL is pinned to a version
