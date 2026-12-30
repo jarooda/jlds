@@ -32,7 +32,7 @@ so component CSS never encodes a theme.
 | Category | Examples | Purpose |
 |---|---|---|
 | Neutral ramp | `--neutral-0` … `--neutral-950` | Cool, slightly green-tinted grayscale used for surfaces, text, and borders |
-| Brand | `--brand-400`, `--brand-500`, `--brand-600` | Deep emerald accent ramp |
+| Brand | `--brand-50` … `--brand-900` | Deep emerald accent ramp: fills, hover and pressed states, tints, and focus rings |
 | Semantic hues | `--green-400/700`, `--amber-400/700`, `--red-400/700`, `--sky-400/700` | Raw hues backing success/warning/danger/info |
 | Surfaces | `--bg-app`, `--surface-card`, `--surface-raised`, `--surface-sunken`, `--surface-muted` | Background layers — app canvas, cards, and raised/sunken/muted variants |
 | Borders | `--border-subtle`, `--border-default`, `--border-strong`, `--border-focus` | Border colors and focus ring source |
@@ -52,16 +52,31 @@ without touching component files:
 
 ```css
 :root {
-  /* Swap the deep-emerald accent for purple */
+  /* Swap the whole emerald ramp for violet */
+  --brand-50:  #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
   --brand-400: #a78bfa;
-  --brand-500: #6d28d9;
-  --brand-600: #5b21b6;
+  --brand-500: #7c3aed;
+  --brand-600: #6d28d9;
+  --brand-700: #5b21b6;
+  --brand-800: #4c1d95;
+  --brand-900: #2e1065;
 
-  /* Or go further and remap a semantic alias directly */
-  --accent: #6d28d9;
-  --radius-control: var(--radius-md); /* squarer buttons/inputs */
+  --radius-control: var(--radius-md); /* squarer buttons */
+}
+
+/* The dark theme sets its two accent tints directly */
+[data-theme="dark"] {
+  --accent-subtle: #1e1533;
+  --accent-muted:  #2e1f4f;
 }
 ```
+
+Replace the full ramp, not just one or two steps. Hover uses `--brand-700`, pressed uses
+`--brand-800`, and light tints use `--brand-50` and `--brand-100`, so any step you leave out stays
+emerald.
 
 Because components only ever reference semantic aliases (`--accent`, `--surface-card`,
 `--radius-control`, …) rather than raw values, most re-themes only need to touch the

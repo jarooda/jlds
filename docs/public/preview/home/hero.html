@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/css/index.css">
+    <link rel="stylesheet" href="/css/card.css">
+    <link rel="stylesheet" href="/css/field.css">
+    <link rel="stylesheet" href="/css/input.css">
+    <link rel="stylesheet" href="/css/segmented-control.css">
+    <link rel="stylesheet" href="/css/switch.css">
+    <link rel="stylesheet" href="/css/button.css">
+    <style>
+      body { margin: 0; padding: var(--space-2) var(--space-6) var(--space-10); }
+      form { display: grid; gap: var(--space-5); }
+      h2 { margin: 0; font-size: var(--text-xl); letter-spacing: var(--heading-tracking); }
+      .role { display: grid; gap: var(--space-2); justify-items: start; }
+      .actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+      @media (max-width: 420px) {
+        body { padding-inline: var(--space-1); }
+        .actions { flex-direction: column-reverse; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="jl-card jl-card--floating">
+      <div class="jl-card__body">
+        <form onsubmit="return false">
+          <h2>Invite a teammate</h2>
+          <div class="jl-field">
+            <label class="jl-field__label" for="email">Work email</label>
+            <div class="jl-input-wrap jl-input-wrap--md">
+              <input id="email" class="jl-input" type="email" placeholder="name@company.com" />
+            </div>
+          </div>
+          <div class="role">
+            <span class="jl-field__label" id="role">Role</span>
+            <div class="jl-segmented" role="radiogroup" aria-labelledby="role">
+              <span class="jl-segmented__thumb" aria-hidden="true"></span>
+              <button type="button" role="radio" class="jl-segmented__option" data-value="viewer" aria-checked="false">Viewer</button>
+              <button type="button" role="radio" class="jl-segmented__option" data-value="editor" aria-checked="true">Editor</button>
+              <button type="button" role="radio" class="jl-segmented__option" data-value="admin" aria-checked="false">Admin</button>
+            </div>
+          </div>
+          <label class="jl-switch jl-switch--md">
+            <input type="checkbox" role="switch" class="jl-switch__input" checked />
+            <span class="jl-switch__track"><span class="jl-switch__thumb"></span></span>
+            <span class="jl-switch__label">Can invite other people</span>
+          </label>
+          <div class="actions">
+            <button type="button" class="jl-btn jl-btn--secondary jl-btn--md">Copy link</button>
+            <button type="button" class="jl-btn jl-btn--primary jl-btn--md">Send invite</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <script src="/js/all.js" defer></script>
+    <script src="/preview/resize.js"></script>
+  </body>
+</html>

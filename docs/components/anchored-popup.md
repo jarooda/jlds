@@ -4,7 +4,7 @@ A positioning primitive, not a visual component. It renders a popup into `<body>
 to its trigger, so the popup escapes any ancestor that would clip it.
 
 ```bash
-jlds add anchored-popup
+npx @jarooda/jlds add anchored-popup
 ```
 
 You rarely install it directly — the overlay components that need it declare it as a registry

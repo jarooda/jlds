@@ -5,7 +5,7 @@ optional fade masks at the scrollable edges. Constrain it with `maxHeight` (or a
 `style`). The scrollbar styling is pure CSS; the fade reacts to scroll position.
 
 ```bash
-jlds add scroll-area
+npx @jarooda/jlds add scroll-area
 ```
 
 ## Usage
@@ -18,8 +18,8 @@ Wrap content and cap the viewport height. `axis` controls which directions scrol
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/scroll-area.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/scroll-area.css">
 
 <div class="jl-scrollarea jl-scrollarea--y">
   <div class="jl-scrollarea__viewport" style="max-height: 220px">
@@ -62,8 +62,8 @@ the root and include the two `__fade` elements — the behavior script toggles `
 
 ```html [HTML]
 <!-- behavior layer: toggles the edge fades on scroll -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/scroll-area.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/scroll-area.js" defer></script>
 
 <div class="jl-scrollarea jl-scrollarea--y" data-fade>
   <div class="jl-scrollarea__fade jl-scrollarea__fade--top"></div>

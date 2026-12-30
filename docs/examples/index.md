@@ -1,8 +1,8 @@
 # Examples
 
 Ready-made page layouts built from JLDS components. Each one is a single self-contained HTML
-file — no framework, no build step. Open one full screen, read the source, or copy the markup into
-your own project and point the stylesheet links at the [CDN](/guide/vanilla-html).
+file, with no framework and no build step. Open one full screen, download it from its page, or copy
+the markup into your own project.
 
 | Example | What it shows | |
 |---|---|---|

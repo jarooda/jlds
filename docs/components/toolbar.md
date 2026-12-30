@@ -4,7 +4,7 @@ A horizontal action bar that **measures its own container** and folds the lowest
 a trailing "More" menu when width runs out — no breakpoint, no API change. Tier-2 adaptive.
 
 ```bash
-jlds add toolbar
+npx @jarooda/jlds add toolbar
 ```
 
 The overflow menu is rendered into `<body>` and anchored to the “More” button by
@@ -19,11 +19,11 @@ registry dependency.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/toolbar.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/toolbar.css">
 <!-- behavior layer: overflow measuring + More menu -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/toolbar.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/toolbar.js" defer></script>
 
 <div class="jl-toolbar jl-toolbar--block" role="toolbar" data-more-label="More">
   <button type="button" class="jl-toolbar__btn"><!-- icon -->New</button>
@@ -68,6 +68,14 @@ import { Toolbar } from "@/components/ui/toolbar"
 
 Items are listed in **priority order** — the first survive longest as width shrinks. Give an item
 `active: true` for a pressed (accent) toggle state, or `type: "separator"` for a vertical rule.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move between actions |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Run the action, or open the “More” menu |
+| <kbd>Esc</kbd> | Close the “More” menu |
 
 ## Props
 

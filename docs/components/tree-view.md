@@ -6,7 +6,7 @@ full keyboard navigation (arrow keys move/open/close, Enter/Space toggle and sel
 the indent rails.
 
 ```bash
-jlds add tree-view
+npx @jarooda/jlds add tree-view
 ```
 
 ## Usage
@@ -16,11 +16,11 @@ jlds add tree-view
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/tree-view.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/tree-view.css">
 <!-- behavior layer: expand/collapse, select, keyboard nav -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/tree-view.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/tree-view.js" defer></script>
 
 <ul class="jl-tree jl-tree--guides" role="tree">
   <li class="jl-tree__li" role="none">
@@ -80,6 +80,15 @@ const items: TreeNode[] = [
 
 In HTML, set `data-expanded="true"` on initially-open parent rows (the behavior hides collapsed
 groups automatically) and add `jl-tree__twist--leaf` to the caret of leaf rows.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between visible rows |
+| <kbd>→</kbd> | Expand a closed row, or move to its first child |
+| <kbd>←</kbd> | Collapse an open row, or move to its parent |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Select the row, and expand or collapse it if it has children |
 
 ## Props
 

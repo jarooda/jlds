@@ -5,7 +5,7 @@ Page navigation for tables and lists. Previous/next arrows, numbered pages that 
 track the page and update it on change.
 
 ```bash
-jlds add pagination
+npx @jarooda/jlds add pagination
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add pagination
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/pagination.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/pagination.css">
 
 <nav class="jl-pagination" aria-label="Pagination">
   <div class="jl-pagination__list">

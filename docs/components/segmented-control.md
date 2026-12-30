@@ -5,7 +5,7 @@ selected thumb slides between options. For long or many options, use [Select](/c
 or [Radio Group](/components/radio-group) instead.
 
 ```bash
-jlds add segmented-control
+npx @jarooda/jlds add segmented-control
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add segmented-control
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/segmented-control.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/segmented-control.css">
 <!-- behavior layer: selection + sliding thumb -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/segmented-control.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/segmented-control.js" defer></script>
 
 <div class="jl-segmented" role="radiogroup" aria-label="View">
   <span class="jl-segmented__thumb" aria-hidden="true"></span>
@@ -112,6 +112,15 @@ Add `fullWidth` (React/Vue) or `jl-segmented--full` (HTML) to stretch and share 
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Tab</kbd> | Move between options |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Select the focused option |
+
+Each option is its own <kbd>Tab</kbd> stop. Arrow keys aren't handled yet.
 
 ## Props
 

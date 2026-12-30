@@ -41,7 +41,7 @@ JLDS.util.isMobile() // true below --bp-mobile
 ## See it adapt
 
 ::: tip Try the viewport toggle
-Every preview on this page (and on every component page) is driven by the floating **viewport
+On a tablet or desktop, every preview on this page (and on every component page) is driven by the floating **viewport
 switcher** in the **bottom-right corner** of the docs. Pick a width — **Fit** (fills the page),
 **Mobile (380px)**, **Tablet (768px)**, or **Desktop (1024px)** — and **every example on the page
 reflows at once**, so you can watch the whole system adapt without resizing your browser. Collapse it

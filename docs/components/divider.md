@@ -4,7 +4,7 @@ A thin rule that separates content. Horizontal by default, vertical for inline g
 centered label to break up a stack (e.g. "OR").
 
 ```bash
-jlds add divider
+npx @jarooda/jlds add divider
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add divider
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/divider.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/divider.css">
 
 <hr class="jl-divider jl-divider--h" role="separator" />
 ```

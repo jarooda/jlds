@@ -5,7 +5,7 @@ icon, a short headline, supporting copy, and optional action buttons. Pairs natu
 [Card](/components/card) or table body.
 
 ```bash
-jlds add empty-state
+npx @jarooda/jlds add empty-state
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add empty-state
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/empty-state.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/empty-state.css">
 
 <div class="jl-empty">
   <span class="jl-empty__media">

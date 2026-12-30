@@ -6,23 +6,23 @@ content area. Below `mobileBreakpoint` the sidebar becomes an overlay drawer tog
 [Page Header](/components/page-header) into the header.
 
 ```bash
-jlds add app-shell
+npx @jarooda/jlds add app-shell
 ```
 
 ## Usage
 
-Resize the frame narrow to see the sidebar collapse into a drawer.
+Set the viewport switcher (bottom right) to **Mobile** to see the sidebar collapse into a drawer.
 
 <Preview src="/preview/app-shell/usage.html" />
 
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/app-shell.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/app-shell.css">
 <!-- behavior layer: responsive drawer -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/app-shell.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/app-shell.js" defer></script>
 
 <div class="jl-appshell" data-mobile-breakpoint="880">
   <div class="jl-appshell__aside"><!-- sidebar --></div>

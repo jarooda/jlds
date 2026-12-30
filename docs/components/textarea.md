@@ -4,7 +4,7 @@ A multi-line text field. Vertically resizable, with the same border/focus/disabl
 as [Input](/components/input) and an optional invalid state.
 
 ```bash
-jlds add textarea
+npx @jarooda/jlds add textarea
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add textarea
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/textarea.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/textarea.css">
 
 <textarea class="jl-textarea" placeholder="Write a message…"></textarea>
 ```

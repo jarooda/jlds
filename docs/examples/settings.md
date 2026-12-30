@@ -13,17 +13,18 @@ Settings that need saving have a Save button, and the notification switches appl
 
 ## Use it
 
-This example is one self-contained file. Link the JLDS stylesheets and the behavior bundle from the
-CDN, then paste the markup. See [Vanilla HTML](/guide/vanilla-html) for the full workflow.
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/all.css">
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/all.js" defer></script>
-```
+Download the page. Its stylesheets and scripts already point at the CDN, so it opens as is:
 
 ```bash
-curl -O https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/examples/settings.html
+curl -O https://jlds.jaluwibowo.id/examples/download/settings.html
+```
+
+Or paste the markup into your own page and link the bundle. See [HTML](/guide/vanilla-html) for the
+full workflow.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/all.css">
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/all.js" defer></script>
 ```
 
 ## Components used

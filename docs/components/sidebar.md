@@ -5,7 +5,7 @@ An app navigation rail. Compose it from `Sidebar.Header`, `Sidebar.Body` (the sc
 icon rail. Usually rendered into [AppShell](/components/app-shell)'s sidebar slot.
 
 ```bash
-jlds add sidebar
+npx @jarooda/jlds add sidebar
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add sidebar
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/sidebar.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/sidebar.css">
 
 <aside class="jl-sidebar">
   <div class="jl-sidebar__header"><!-- brand --></div>

@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useData } from 'vitepress'
-import { VIEWPORTS, viewportWidth, viewportCollapsed } from '../viewport'
+import { VIEWPORTS, viewportWidth, viewportCollapsed, previewCount } from '../viewport'
 import DeviceIcon from './DeviceIcon.vue'
 
-const { page } = useData()
-
-// Only show where there are component previews: every /components/* page and the
-// responsive guide. Elsewhere the control would be meaningless noise.
-const show = computed(() => {
-  const p = page.value.relativePath
-  return p.startsWith('components/') || p === 'guide/responsive.md'
-})
+// Arrow keys move the selection, as in any radio group.
+function onKey(event: KeyboardEvent) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]
+  if (!step) return
+  event.preventDefault()
+  const next = (activeIndex.value + step + VIEWPORTS.length) % VIEWPORTS.length
+  viewportWidth.value = VIEWPORTS[next].value
+  const options = (event.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role="radio"]')
+  options[next].focus()
+}
 
 const activeIndex = computed(() =>
   VIEWPORTS.findIndex((w) => w.value === viewportWidth.value)
@@ -23,7 +24,7 @@ const activeViewport = computed(
 </script>
 
 <template>
-  <div v-if="show" class="jlds-vp" :class="{ 'jlds-vp--collapsed': viewportCollapsed }">
+  <div v-if="previewCount" class="jlds-vp" :class="{ 'jlds-vp--collapsed': viewportCollapsed }">
     <button
       type="button"
       class="jlds-vp__toggle"
@@ -50,7 +51,7 @@ const activeViewport = computed(
     <span v-if="viewportCollapsed" class="jlds-vp__current">
       <span class="jlds-vp__px">{{ activeViewport.value ? activeViewport.value + 'px' : 'Fit' }}</span>
     </span>
-    <div class="jlds-vp__panel">
+    <div class="jlds-vp__panel" :inert="viewportCollapsed">
       <!-- JLDS SegmentedControl pattern (sunken track + sliding thumb), themed with
            VitePress vars so it follows docs light/dark. Equal-width options keep the
            thumb pure-CSS. Drives the shared viewportWidth store. -->
@@ -59,6 +60,7 @@ const activeViewport = computed(
         role="radiogroup"
         aria-label="Preview viewport width"
         :style="{ '--n': VIEWPORTS.length }"
+        @keydown="onKey"
       >
         <span
           class="jlds-vp__thumb"
@@ -71,6 +73,7 @@ const activeViewport = computed(
           type="button"
           role="radio"
           :aria-checked="viewportWidth === w.value"
+          :tabindex="viewportWidth === w.value ? 0 : -1"
           class="jlds-vp__opt"
           :title="w.value ? `${w.label} · ${w.value}px` : 'Fit (fills the page)'"
           :aria-label="w.value ? `${w.label}, ${w.value} pixels` : 'Fit, fills the page'"
@@ -221,9 +224,13 @@ const activeViewport = computed(
 .jlds-vp--collapsed .jlds-vp__toggle svg {
   transform: rotate(180deg);
 }
-/* On phones, tighten into the corner. */
+/* On a phone the control would cover the text, and previews are already phone-width. */
 @media (max-width: 640px) {
-  .jlds-vp { right: 12px; bottom: 12px; }
+  .jlds-vp { display: none; }
+}
+@media (pointer: coarse) {
+  .jlds-vp__toggle,
+  .jlds-vp__opt { min-width: 44px; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jlds-vp__panel,

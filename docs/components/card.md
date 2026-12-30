@@ -4,7 +4,7 @@ The primary surface container. Three elevation treatments, an optional hover-lif
 cards, and composable header / body / footer sections.
 
 ```bash
-jlds add card
+npx @jarooda/jlds add card
 ```
 
 ## Usage
@@ -17,8 +17,8 @@ Compose with `Card.Header`, `Card.Body`, `Card.Footer` (React) / `CardHeader`, `
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/card.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/card.css">
 
 <div class="jl-card jl-card--flat">
   <div class="jl-card__header">

@@ -1,4 +1,4 @@
-# IconButton
+# Icon Button
 
 A square, label-less button for toolbar and inline icon actions. Three variants and three
 sizes, with an optional fully-round shape.
@@ -6,7 +6,7 @@ sizes, with an optional fully-round shape.
 > **Accessibility:** icon buttons have no visible text, so always pass an `aria-label`.
 
 ```bash
-jlds add icon-button
+npx @jarooda/jlds add icon-button
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ jlds add icon-button
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/icon-button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/icon-button.css">
 
 <button class="jl-iconbtn jl-iconbtn--ghost jl-iconbtn--md" aria-label="Settings">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

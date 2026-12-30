@@ -6,7 +6,7 @@ shrinks its neighbor. Drag with the pointer or focus a handle and use the arrow 
 is `horizontal` (default) or `vertical`.
 
 ```bash
-jlds add resizable
+npx @jarooda/jlds add resizable
 ```
 
 ## Usage
@@ -16,11 +16,11 @@ jlds add resizable
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/resizable.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/resizable.css">
 <!-- behavior layer: pointer drag + arrow keys -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/resizable.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/resizable.js" defer></script>
 
 <div class="jl-resizable jl-resizable--horizontal">
   <div class="jl-resizable__panel" style="flex: 0 0 30%" data-min-size="15">Files</div>
@@ -91,6 +91,13 @@ optional `data-min-size` (percent). The handle must sit between the two panels i
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>←</kbd> <kbd>→</kbd> | Move a focused handle by 2%, in a horizontal layout |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move a focused handle by 2%, in a vertical layout |
 
 ## Props
 

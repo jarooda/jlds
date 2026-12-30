@@ -5,7 +5,7 @@ chevron while keeping native keyboard and mobile behavior. Pass an `options` arr
 `<option>` children.
 
 ```bash
-jlds add select
+npx @jarooda/jlds add select
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add select
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/select.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/select.css">
 
 <span class="jl-select-wrap">
   <select class="jl-select jl-select--md">

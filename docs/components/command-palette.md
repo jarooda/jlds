@@ -5,7 +5,7 @@ Enter, Esc), and a scroll-locked overlay. Controlled via `open`/`onOpenChange`, 
 uncontrolled with the built-in global shortcut.
 
 ```bash
-jlds add command-palette
+npx @jarooda/jlds add command-palette
 ```
 
 ## Usage
@@ -17,12 +17,12 @@ Press **⌘K** / **Ctrl-K**, or use the button. Type to filter, ↑/↓ to move,
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/command-palette.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/command-palette.css">
 <!-- behavior layer: ⌘K toggle, filter, keyboard, scroll-lock (needs util.js) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/command-palette.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/command-palette.js" defer></script>
 
 <button data-cmdk-trigger>Open ⌘K</button>
 
@@ -81,6 +81,15 @@ const items = [
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>⌘K</kbd> <kbd>Ctrl K</kbd> | Open or close the palette. Both work, and the letter is configurable |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between results |
+| <kbd>Enter</kbd> | Run the highlighted result |
+| <kbd>Esc</kbd> | Close the palette |
 
 ## Props
 

@@ -14,24 +14,36 @@ hero:
       text: View on GitHub
       link: https://github.com/jarooda/jlds
 
-features:
-  - title: Own your code
-    details: Components are copied into your project as plain source files — no npm package, no version lock-in. Read it, edit it, ship it.
-  - title: React & Vue
-    details: jlds init auto-detects your framework (including Next.js and Nuxt) and scaffolds jlds.json accordingly.
-  - title: No Tailwind required
-    details: Every component ships self-contained .jl-* CSS classes built on CSS variable design tokens — Tailwind is optional.
-  - title: HTML too
-    details: Skip the CLI entirely — link css/index.css and css/<name>.css from jsDelivr and use the same classes directly.
-  - title: Responsive by default
-    details: Resize the window and watch it adapt — columns collapse, buttons stretch full-width, and dialogs rise from the bottom as sheets on small screens. Same components, nothing extra to wire up.
-    link: /guide/responsive
-    linkText: See how it adapts
-  - title: Dark theme built in
-    details: A calm, off-white canvas to start, with a full dark theme one attribute away. Flip data-theme="dark" and every component follows along — no extra setup, no flash of the wrong colors.
-    link: /guide/theming
-    linkText: Theming guide
 ---
+
+## What you get
+
+<dl class="home-facts">
+  <div>
+    <dt>Own your code</dt>
+    <dd>Components are copied into your project as plain source files, with no runtime dependency and no version lock-in. Read it, edit it, ship it.</dd>
+  </div>
+  <div>
+    <dt>React &amp; Vue</dt>
+    <dd><code>jlds init</code> detects your framework, including Next.js and Nuxt, and sets up <code>jlds.json</code> to match.</dd>
+  </div>
+  <div>
+    <dt>HTML too</dt>
+    <dd>Skip the CLI: link <code>css/index.css</code> and <code>css/&lt;name&gt;.css</code> from jsDelivr and use the same classes directly. See <a href="/guide/vanilla-html">HTML</a>.</dd>
+  </div>
+  <div>
+    <dt>No Tailwind required</dt>
+    <dd>Every component ships self-contained <code>.jl-*</code> CSS classes built on CSS variable design tokens. Tailwind is optional.</dd>
+  </div>
+  <div>
+    <dt>Responsive by default</dt>
+    <dd>On small screens, columns collapse, buttons stretch full-width, and dialogs rise from the bottom as sheets. Same components, nothing extra to wire up. <a href="/guide/responsive">See how it adapts</a>.</dd>
+  </div>
+  <div>
+    <dt>Dark theme built in</dt>
+    <dd>Light by default, with a full dark theme one attribute away. Set <code>data-theme="dark"</code> and every component follows. Read the <a href="/guide/theming">theming guide</a>.</dd>
+  </div>
+</dl>
 
 ## Using an AI agent?
 

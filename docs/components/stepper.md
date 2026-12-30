@@ -5,7 +5,7 @@ current (ringed), the rest are upcoming. Horizontal or vertical, with optional d
 clickable markers.
 
 ```bash
-jlds add stepper
+npx @jarooda/jlds add stepper
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add stepper
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/stepper.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/stepper.css">
 
 <ol class="jl-stepper jl-stepper--horizontal">
   <li class="jl-step" data-state="completed">

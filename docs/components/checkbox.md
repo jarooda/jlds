@@ -4,7 +4,7 @@ A boolean control with an optional label, secondary description, and an indeterm
 state. The whole thing is a `<label>`, so clicking the text toggles the box.
 
 ```bash
-jlds add checkbox
+npx @jarooda/jlds add checkbox
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add checkbox
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/checkbox.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/checkbox.css">
 
 <label class="jl-check">
   <input type="checkbox" class="jl-check__input" checked />
@@ -130,6 +130,14 @@ box (parity with Input/Textarea/Combobox); add `disabled` to dim and lock.
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Space</kbd> | Check or uncheck |
+
+This is the browser's native checkbox behavior.
 
 ## Props
 

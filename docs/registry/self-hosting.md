@@ -1,6 +1,6 @@
 # Self-hosting a registry
 
-The default registry is `https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry` — jsDelivr
+The default registry is `https://cdn.jsdelivr.net/gh/jarooda/jlds@v<version>/registry` — jsDelivr
 serving the `registry/` subfolder of the [jlds monorepo](https://github.com/jarooda/jlds)
 directly from GitHub. No server is involved, so hosting your own fork (with custom or
 modified components) only requires GitHub + jsDelivr.

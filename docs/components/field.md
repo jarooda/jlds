@@ -5,7 +5,7 @@ or error line below. Pairs with [Input](/components/input), [Select](/components
 [Textarea](/components/textarea), and the other form controls.
 
 ```bash
-jlds add field
+npx @jarooda/jlds add field
 ```
 
 ## Usage
@@ -18,9 +18,9 @@ Put any control in the default slot. Associate the label with it via `htmlFor` +
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/field.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/input.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/field.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/input.css">
 
 <div class="jl-field">
   <label class="jl-field__label" for="email">Email</label>

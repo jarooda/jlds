@@ -5,7 +5,7 @@ A panel that slides in from a screen edge — detail views, filters, multi-step 
 click, Esc, or ×. Use a [Dialog](/components/dialog) for short blocking decisions.
 
 ```bash
-jlds add drawer
+npx @jarooda/jlds add drawer
 ```
 
 ## Usage
@@ -15,13 +15,13 @@ jlds add drawer
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/drawer.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/drawer.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 <!-- behavior layer: slide-in, scroll-lock + focus-trap (needs util.js) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/drawer.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/drawer.js" defer></script>
 
 <button class="jl-btn jl-btn--secondary" data-drawer-trigger data-drawer-target="#filters">Filters</button>
 
@@ -102,6 +102,16 @@ const [open, setOpen] = useState(false)
 or height (bottom).
 
 <Preview src="/preview/drawer/sides.html" />
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Esc</kbd> | Close the drawer |
+| <kbd>Tab</kbd> | Move to the next control |
+
+The HTML version moves focus into the drawer, keeps <kbd>Tab</kbd> inside it, and returns focus to the
+trigger on close. The React and Vue versions don't manage focus yet, so do that in your own code.
 
 ## Props
 

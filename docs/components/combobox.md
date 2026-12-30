@@ -13,7 +13,7 @@ table, or any other ancestor that would otherwise clip it. That primitive instal
 as a registry dependency.
 
 ```bash
-jlds add combobox
+npx @jarooda/jlds add combobox
 ```
 
 ## Usage
@@ -23,12 +23,12 @@ jlds add combobox
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/combobox.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/combobox.css">
 <!-- behavior layer: single-select filter + keyboard (needs util.js) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/combobox.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/combobox.js" defer></script>
 
 <div class="jl-combobox jl-combobox--md">
   <div class="jl-combobox__control">
@@ -114,6 +114,17 @@ types — local filtering is disabled while you drive the list.
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↓</kbd> | Open the list, or move to the next option |
+| <kbd>↑</kbd> | Move to the previous option |
+| <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Tab</kbd> | Close the list and move on |
+| <kbd>Esc</kbd> | Close the list |
+| <kbd>Backspace</kbd> | With an empty query, remove the last chip (multiple select, React and Vue) |
 
 ## Props
 

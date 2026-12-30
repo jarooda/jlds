@@ -5,7 +5,7 @@ delta's arrow and color auto-derive from a leading `+`/`-` (override with `delta
 group wrapper to lay out a responsive row.
 
 ```bash
-jlds add stat
+npx @jarooda/jlds add stat
 ```
 
 ## Usage
@@ -15,8 +15,8 @@ jlds add stat
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/stat.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/stat.css">
 
 <div class="jl-stat">
   <div class="jl-stat__top">

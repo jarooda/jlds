@@ -5,7 +5,7 @@ interactive content (forms, menus, info with links). Opens on click; closes on o
 Escape.
 
 ```bash
-jlds add popover
+npx @jarooda/jlds add popover
 ```
 
 The panel is rendered into `<body>` and anchored to the trigger by
@@ -21,13 +21,13 @@ dependency.
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/popover.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/popover.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 <!-- behavior layer: open/close, outside-click + Esc (needs util.js) -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/util.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/popover.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/util.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/popover.js" defer></script>
 
 <span class="jl-popover">
   <button class="jl-btn jl-btn--secondary jl-btn--md">Open</button>
@@ -113,6 +113,13 @@ React the children can be a function `({ close }) => …`; in Vue it's a slot pr
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>Enter</kbd> <kbd>Space</kbd> | On the trigger, open or close the popover |
+| <kbd>Esc</kbd> | Close the popover |
 
 ## Props
 

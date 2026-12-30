@@ -4,7 +4,7 @@ An indeterminate circular loading indicator. It inherits the current text color 
 so it sits naturally inside buttons and other controls.
 
 ```bash
-jlds add spinner
+npx @jarooda/jlds add spinner
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add spinner
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/spinner.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/spinner.css">
 
 <span class="jl-spinner" role="status" aria-label="Loading">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none">

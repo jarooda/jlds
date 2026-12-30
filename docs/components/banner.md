@@ -12,7 +12,7 @@ center alignment, and sticky positioning.
 > removes the banner automatically.
 
 ```bash
-jlds add banner
+npx @jarooda/jlds add banner
 ```
 
 ## Usage
@@ -22,11 +22,11 @@ jlds add banner
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/banner.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/banner.css">
 <!-- behavior layer (optional): wires up the dismiss button -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/banner.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/banner.js" defer></script>
 
 <div class="jl-banner jl-banner--subtle jl-banner--info" role="status">
   <span class="jl-banner__content">

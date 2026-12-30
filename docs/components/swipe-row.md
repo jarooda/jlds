@@ -5,7 +5,7 @@ hover-revealed button cluster on fine-pointer (desktop) devices. A Tier-3 native
 equivalent, so it ships its own file.
 
 ```bash
-jlds add swipe-row
+npx @jarooda/jlds add swipe-row
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add swipe-row
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/swipe-row.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/swipe-row.css">
 <!-- behavior layer: swipe / hover reveal -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/swipe-row.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/swipe-row.js" defer></script>
 
 <div class="jl-swiperow">
   <div class="jl-swiperow__actions">

@@ -4,7 +4,7 @@ A loading placeholder with a soft shimmer, shown while content is fetching. Come
 shapes: `text` (single or multi-line), `circle`, and `rect`.
 
 ```bash
-jlds add skeleton
+npx @jarooda/jlds add skeleton
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add skeleton
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/skeleton.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/skeleton.css">
 
 <span class="jl-skel jl-skel--text" style="width: 220px"></span>
 ```

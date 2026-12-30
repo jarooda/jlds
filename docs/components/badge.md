@@ -4,7 +4,7 @@ A compact status or metadata label. Six semantic colors, soft-tinted by default 
 for high emphasis, with optional pill shape and status dot.
 
 ```bash
-jlds add badge
+npx @jarooda/jlds add badge
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add badge
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/badge.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/badge.css">
 
 <span class="jl-badge jl-badge--neutral">Badge</span>
 ```

@@ -4,7 +4,7 @@ A versatile, self-contained button. Five variants, three sizes, optional leading
 icons (React) or icon slots (Vue).
 
 ```bash
-jlds add button
+npx @jarooda/jlds add button
 ```
 
 ## Usage
@@ -14,8 +14,8 @@ jlds add button
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/button.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/button.css">
 
 <button class="jl-btn jl-btn--primary jl-btn--md">Click me</button>
 ```

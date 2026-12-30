@@ -1,20 +1,43 @@
+import { readdirSync } from 'node:fs'
 import { defineConfig } from 'vitepress'
+import { npmVersion, pinVersion } from '../scripts/npm-version.mjs'
 
-// Resolve the latest published version at build time so the nav can show it
-// without a client-side request. Falls back to empty (hidden) if npm is
-// unreachable during the build.
-async function getNpmVersion(): Promise<string> {
-  try {
-    const res = await fetch('https://registry.npmjs.org/@jarooda/jlds/latest')
-    if (!res.ok) return ''
-    const data = (await res.json()) as { version?: string }
-    return data.version ?? ''
-  } catch {
-    return ''
-  }
+// Grouped by the job a component does, so readers can find one without knowing its name.
+const componentGroups: Record<string, string[]> = {
+  'Actions': ['button', 'icon-button', 'toggle', 'segmented-control', 'toolbar'],
+  'Forms': [
+    'field', 'input', 'textarea', 'number-input', 'select', 'combobox', 'date-picker', 'checkbox',
+    'radio-group', 'switch', 'slider', 'rating', 'file-upload'
+  ],
+  'Overlays': [
+    'dialog', 'drawer', 'popover', 'dropdown-menu', 'tooltip', 'command-palette', 'anchored-popup'
+  ],
+  'Navigation': ['sidebar', 'bottom-nav', 'tabs', 'breadcrumb', 'pagination', 'stepper'],
+  'Data display': [
+    'table', 'responsive-table', 'chart', 'stat', 'timeline', 'tree-view', 'swipe-row', 'avatar',
+    'badge', 'tag', 'kbd', 'snippet'
+  ],
+  'Feedback': ['alert', 'banner', 'toast', 'progress', 'spinner', 'skeleton', 'empty-state'],
+  'Layout': [
+    'app-shell', 'page-header', 'card', 'accordion', 'collapsible', 'carousel', 'resizable',
+    'scroll-area', 'divider'
+  ]
 }
 
-const npmVersion = await getNpmVersion()
+const titleCase = (slug: string) => slug.replace(/(^|-)(\w)/g, (_, dash, c) => (dash && ' ') + c.toUpperCase())
+
+// Fail the build if a component page is missing from the sidebar, or the reverse.
+{
+  const listed = Object.values(componentGroups).flat()
+  const pages = readdirSync(new URL('../components', import.meta.url))
+    .filter((f) => f.endsWith('.md') && f !== 'index.md')
+    .map((f) => f.slice(0, -3))
+  const drift = [
+    ...pages.filter((p) => !listed.includes(p)),
+    ...listed.filter((p, i) => !pages.includes(p) || listed.indexOf(p) !== i)
+  ]
+  if (drift.length) throw new Error(`componentGroups is out of sync with docs/components: ${drift.join(', ')}`)
+}
 
 // Shared by the /cli/ and /registry/ prefixes so both sections appear under the
 // single "Reference" nav item.
@@ -45,8 +68,21 @@ export default defineConfig({
   sitemap: { hostname: 'https://jlds.jaluwibowo.id' },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    // Geist, from the same stylesheet URL the components load, so it is fetched once.
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap' }],
     ['link', { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' }]
   ],
+  markdown: {
+    // The default light theme's oranges and greens fall below 4.5:1 on code blocks.
+    theme: { light: 'github-light-high-contrast', dark: 'github-dark' },
+    config(md) {
+      md.core.ruler.before('normalize', 'pin-version', (state) => {
+        state.src = pinVersion(state.src)
+      })
+    }
+  },
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: '/favicon.svg',
@@ -79,71 +115,11 @@ export default defineConfig({
         }
       ],
       '/components/': [
-        {
-          text: 'Components',
-          items: [
-            { text: 'Overview', link: '/components/' },
-            { text: 'Accordion', link: '/components/accordion' },
-            { text: 'Alert', link: '/components/alert' },
-            { text: 'Anchored Popup', link: '/components/anchored-popup' },
-            { text: 'App Shell', link: '/components/app-shell' },
-            { text: 'Avatar', link: '/components/avatar' },
-            { text: 'Badge', link: '/components/badge' },
-            { text: 'Banner', link: '/components/banner' },
-            { text: 'Bottom Nav', link: '/components/bottom-nav' },
-            { text: 'Breadcrumb', link: '/components/breadcrumb' },
-            { text: 'Button', link: '/components/button' },
-            { text: 'Card', link: '/components/card' },
-            { text: 'Carousel', link: '/components/carousel' },
-            { text: 'Chart', link: '/components/chart' },
-            { text: 'Checkbox', link: '/components/checkbox' },
-            { text: 'Collapsible', link: '/components/collapsible' },
-            { text: 'Combobox', link: '/components/combobox' },
-            { text: 'Command Palette', link: '/components/command-palette' },
-            { text: 'Date Picker', link: '/components/date-picker' },
-            { text: 'Dialog', link: '/components/dialog' },
-            { text: 'Divider', link: '/components/divider' },
-            { text: 'Drawer', link: '/components/drawer' },
-            { text: 'Dropdown Menu', link: '/components/dropdown-menu' },
-            { text: 'Empty State', link: '/components/empty-state' },
-            { text: 'Field', link: '/components/field' },
-            { text: 'File Upload', link: '/components/file-upload' },
-            { text: 'Icon Button', link: '/components/icon-button' },
-            { text: 'Input', link: '/components/input' },
-            { text: 'Kbd', link: '/components/kbd' },
-            { text: 'Number Input', link: '/components/number-input' },
-            { text: 'Page Header', link: '/components/page-header' },
-            { text: 'Pagination', link: '/components/pagination' },
-            { text: 'Popover', link: '/components/popover' },
-            { text: 'Progress', link: '/components/progress' },
-            { text: 'Radio Group', link: '/components/radio-group' },
-            { text: 'Rating', link: '/components/rating' },
-            { text: 'Resizable', link: '/components/resizable' },
-            { text: 'Responsive Table', link: '/components/responsive-table' },
-            { text: 'Scroll Area', link: '/components/scroll-area' },
-            { text: 'Segmented Control', link: '/components/segmented-control' },
-            { text: 'Select', link: '/components/select' },
-            { text: 'Sidebar', link: '/components/sidebar' },
-            { text: 'Skeleton', link: '/components/skeleton' },
-            { text: 'Slider', link: '/components/slider' },
-            { text: 'Snippet', link: '/components/snippet' },
-            { text: 'Spinner', link: '/components/spinner' },
-            { text: 'Stat', link: '/components/stat' },
-            { text: 'Stepper', link: '/components/stepper' },
-            { text: 'Swipe Row', link: '/components/swipe-row' },
-            { text: 'Switch', link: '/components/switch' },
-            { text: 'Table', link: '/components/table' },
-            { text: 'Tabs', link: '/components/tabs' },
-            { text: 'Tag', link: '/components/tag' },
-            { text: 'Textarea', link: '/components/textarea' },
-            { text: 'Timeline', link: '/components/timeline' },
-            { text: 'Toast', link: '/components/toast' },
-            { text: 'Toggle', link: '/components/toggle' },
-            { text: 'Toolbar', link: '/components/toolbar' },
-            { text: 'Tooltip', link: '/components/tooltip' },
-            { text: 'Tree View', link: '/components/tree-view' }
-          ]
-        }
+        { text: 'Components', items: [{ text: 'Overview', link: '/components/' }] },
+        ...Object.entries(componentGroups).map(([text, slugs]) => ({
+          text,
+          items: slugs.map((slug) => ({ text: titleCase(slug), link: `/components/${slug}` }))
+        }))
       ],
       '/examples/': [
         {

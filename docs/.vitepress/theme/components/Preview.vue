@@ -1,15 +1,24 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useData } from 'vitepress'
-import { VIEWPORTS, viewportWidth } from '../viewport'
+import { VIEWPORTS, viewportWidth, previewCount } from '../viewport'
 import DeviceIcon from './DeviceIcon.vue'
 
-defineProps<{ src: string }>()
+// `bare` drops the frame and ignores the viewport switcher (homepage hero).
+const props = defineProps<{ src: string; bare?: boolean }>()
+
+// "/preview/button/full-width.html" → "button full width preview", so screen reader
+// users can tell the frames on a page apart.
+const title = computed(() => {
+  const [folder, name] = props.src.replace(/\.html$/, '').split('/').slice(-2)
+  return `${folder === 'preview' ? '' : folder} ${name} preview`.replaceAll('-', ' ').trim()
+})
+const width = computed(() => (props.bare ? null : viewportWidth.value))
 
 // The active viewport, shown as a caption only when constrained (not "Fit"), so
 // readers know why a preview looks narrow / scrolls. At Fit there's nothing to show.
 const activeViewport = computed(() =>
-  VIEWPORTS.find((w) => w.value === viewportWidth.value)
+  VIEWPORTS.find((w) => w.value === width.value)
 )
 
 const { isDark } = useData()
@@ -36,8 +45,14 @@ function onMessage(event: MessageEvent) {
 // Re-sync whenever the site's appearance toggle flips.
 watch(isDark, sendTheme)
 
-onMounted(() => window.addEventListener('message', onMessage))
-onBeforeUnmount(() => window.removeEventListener('message', onMessage))
+onMounted(() => {
+  window.addEventListener('message', onMessage)
+  if (!props.bare) previewCount.value++
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('message', onMessage)
+  if (!props.bare) previewCount.value--
+})
 </script>
 
 <template>
@@ -57,12 +72,12 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
     <iframe
       ref="frame"
       :src="src"
-      :style="{ height: height + 'px', width: viewportWidth ? viewportWidth + 'px' : '100%' }"
+      :style="{ height: height + 'px', width: width ? width + 'px' : '100%' }"
       class="jlds-preview"
-      :class="{ dark: isDark }"
+      :class="{ dark: isDark, bare }"
       sandbox="allow-scripts"
       loading="lazy"
-      title="Component preview"
+      :title="title"
       @load="sendTheme"
     />
   </div>
@@ -99,6 +114,11 @@ onBeforeUnmount(() => window.removeEventListener('message', onMessage))
 }
 .jlds-preview.dark {
   background: #0a0d0c;
+}
+
+.jlds-preview.bare {
+  border: 0;
+  border-radius: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

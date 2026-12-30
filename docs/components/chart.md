@@ -5,7 +5,7 @@ redraws crisply, with hover tooltips on pointer devices. Tier-1 adapt: the width
 dashboards, deploy histories, and usage trends.
 
 ```bash
-jlds add chart
+npx @jarooda/jlds add chart
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add chart
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/chart.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/chart.css">
 <!-- behavior layer: builds the SVG + hover tooltip -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/chart.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/chart.js" defer></script>
 
 <div
   class="jl-chart"

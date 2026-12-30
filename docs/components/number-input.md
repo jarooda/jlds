@@ -5,7 +5,7 @@ A numeric field with −/+ steppers, min/max clamping, step increments, and arro
 (`defaultValue`); an empty field is `null`.
 
 ```bash
-jlds add number-input
+npx @jarooda/jlds add number-input
 ```
 
 ## Usage
@@ -15,11 +15,11 @@ jlds add number-input
 ::: code-group
 
 ```html [HTML]
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/index.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/css/number-input.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/number-input.css">
 <!-- behavior layer: steppers, clamping, arrow keys -->
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/core.js" defer></script>
-<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@main/registry/js/number-input.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/core.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/number-input.js" defer></script>
 
 <div class="jl-number jl-number--md" data-min="0" data-max="10" data-step="1" style="max-width: 160px">
   <button type="button" class="jl-number__btn jl-number__btn--dec" aria-label="Decrease" tabindex="-1">
@@ -116,6 +116,12 @@ const [qty, setQty] = useState<number | null>(3)
 ```
 
 :::
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| <kbd>↑</kbd> <kbd>↓</kbd> | Raise or lower the value by one `step` |
 
 ## Props
 
