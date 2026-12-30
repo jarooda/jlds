@@ -14,7 +14,6 @@
 .jl-banner__icon svg { width: 18px; height: 18px; }
 .jl-banner__content { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
 .jl-banner__title { font-weight: var(--weight-semibold); }
-.jl-banner__text { opacity: 0.88; }
 .jl-banner__action { flex: none; }
 .jl-banner__close {
   flex: none;
@@ -41,7 +40,7 @@
 .jl-banner--subtle.jl-banner--danger  { background: var(--danger-subtle);  color: var(--danger-text);  border-color: color-mix(in srgb, var(--danger) 24%, transparent); }
 .jl-banner--subtle.jl-banner--accent  { background: var(--accent-subtle);  color: var(--text-brand);   border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
 .jl-banner--subtle.jl-banner--neutral { background: var(--surface-sunken); color: var(--text-primary);  border-color: var(--border-subtle); }
-.jl-banner--subtle .jl-banner__text { color: var(--text-secondary); opacity: 1; }
+.jl-banner--subtle .jl-banner__text { color: var(--text-secondary); }
 
 /* Solid variants */
 .jl-banner--solid { color: var(--text-on-brand); }

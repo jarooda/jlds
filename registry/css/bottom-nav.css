@@ -36,7 +36,7 @@
   color: var(--text-secondary);
 }
 .jl-bottomnav__item[aria-current="page"] {
-  color: var(--accent);
+  color: var(--text-brand);
 }
 .jl-bottomnav__item:focus-visible {
   outline: none;

@@ -23,7 +23,7 @@ and the lines between them. An Item also works on its own, for example inside a 
 
 <div class="jl-item-group">
   <div class="jl-item">
-    <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#7c5cff" aria-hidden="true">AL</span></span>
+    <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#6d28d9" aria-hidden="true">AL</span></span>
     <span class="jl-item__body">
       <span class="jl-item__title">Ada Lovelace</span>
       <span class="jl-item__desc">ada@example.com</span>
@@ -31,7 +31,7 @@ and the lines between them. An Item also works on its own, for example inside a 
     <span class="jl-item__trailing">Owner</span>
   </div>
   <div class="jl-item">
-    <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#10b981" aria-hidden="true">AT</span></span>
+    <span class="jl-item__media"><span class="jl-avatar" style="width:32px;height:32px;font-size:13px;background:#0f766e" aria-hidden="true">AT</span></span>
     <span class="jl-item__body">
       <span class="jl-item__title">Alan Turing</span>
       <span class="jl-item__desc">alan@example.com</span>
