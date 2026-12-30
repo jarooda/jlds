@@ -2,6 +2,7 @@ import "../../check.js";
 import "../../../registry/css/index.css";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { AppShell } from "../../../registry/components/app-shell/react";
 import { Button } from "../../../registry/components/button/react";
 import { Combobox } from "../../../registry/components/combobox/react";
 import { DropdownMenu } from "../../../registry/components/dropdown-menu/react";
@@ -56,6 +57,7 @@ function App() {
         <Input id="plain-pass" type="password" />
         <Input id="not-pass" type="email" revealable />
       </form>
+      <div id="shell"><AppShell fullHeight={false} sidebar={<a href="#x">Nav</a>}>Page</AppShell></div>
       <div id="upload"><FileUpload multiple accept=".png" maxSize={10} /></div>
       <div id="tree"><TreeView defaultSelected="b1" items={[{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }]} /></div>
       <button id="add" onClick={() => setPanels(3)}>Add</button>
@@ -81,6 +83,15 @@ await wait();
 states.push(secret.type, reveal.getAttribute("aria-pressed")!);
 check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
 check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
+
+const skip = $("#shell .jl-appshell__skip");
+const hash = location.hash;
+skip.click();
+check(
+  "AppShell's skip link comes first and focuses the content",
+  [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
+  [true, true, true]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");

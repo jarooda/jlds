@@ -18,6 +18,7 @@
   </head>
   <body>
     <div class="jl-appshell" data-mobile-breakpoint="400">
+      <a class="jl-appshell__skip" href="#content">Skip to content</a>
       <div class="jl-appshell__aside">
         <aside class="jl-sidebar">
           <div class="jl-sidebar__header">
@@ -41,7 +42,7 @@
             <h1>Dashboard</h1>
           </div>
         </div>
-        <div class="jl-appshell__content jl-appshell__content--padded">
+        <div id="content" class="jl-appshell__content jl-appshell__content--padded" tabindex="-1">
           <div class="body-copy">
             <h2>Welcome back</h2>
             <p>The content area scrolls independently of the fixed sidebar and sticky header. Below the mobile breakpoint the sidebar becomes an overlay drawer toggled by the menu button in the header.</p>

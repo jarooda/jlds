@@ -1,6 +1,7 @@
 import "../../check.js";
 import "../../../registry/css/index.css";
 import { createApp, defineComponent, Fragment, h, ref } from "vue";
+import { AppShell } from "../../../registry/components/app-shell/vue";
 import { Avatar, AvatarGroup } from "../../../registry/components/avatar/vue";
 import { Button } from "../../../registry/components/button/vue";
 import { Combobox } from "../../../registry/components/combobox/vue";
@@ -54,6 +55,7 @@ const App = defineComponent(() => () => [
   })),
   h("div", { id: "avatars" }, h(AvatarGroup, { max: 2 }, () => h(Fragment, [1, 2, 3, 4].map((i) => h(Avatar, { key: i, name: "N " + i }))))),
   h("div", { id: "scroll" }, h(ScrollArea, { maxHeight: 80 }, () => h("div", { style: "height: 300px" }))),
+  h("div", { id: "shell" }, h(AppShell, { fullHeight: false }, { sidebar: () => h("a", { href: "#x" }, "Nav"), default: () => "Page" })),
   h("div", { id: "upload" }, h(FileUpload, { multiple: true, accept: ".png" })),
   h("div", { id: "tree" }, h(TreeView, { defaultSelected: "b1", items: [{ id: "a", label: "A" }, { id: "b", label: "B", children: [{ id: "b1", label: "B1" }] }] })),
   h("div", { id: "resizable", style: "width: 600px" }, h(Resizable, null, () => Array.from({ length: panels.value }, (_, i) => h(ResizablePanel, { key: i }, () => i)))),
@@ -88,6 +90,15 @@ await wait();
 states.push(secret.type, reveal.getAttribute("aria-pressed")!);
 check("Input shows the password and hides it again on submit", states, ["password", "text", "true", "password", "false"]);
 check("Input adds the button only when asked", document.querySelectorAll("#plain-pass ~ button, #not-pass ~ button").length, 0);
+
+const skip = $("#shell .jl-appshell__skip");
+const hash = location.hash;
+skip.click();
+check(
+  "AppShell's skip link comes first and focuses the content",
+  [$("#shell .jl-appshell").firstElementChild === skip, document.activeElement!.classList.contains("jl-appshell__content"), location.hash === hash],
+  [true, true, true]
+);
 
 const input = $<HTMLInputElement>("#combobox input");
 key(input, "Enter");
