@@ -5,7 +5,7 @@ A two-pane editor layout. A [resizable](/components/resizable) split divides a
 use arrow keys) to rebalance. Up top, a [breadcrumb](/components/breadcrumb) shows the path,
 [toggle](/components/toggle) buttons flip editor options, and a [toolbar](/components/toolbar)
 holds the actions. Right-click or long press a file for the same actions in a
-[context menu](/components/context-menu).
+[context menu](/components/context-menu). Deleting shows a [toast](/components/toast) with Undo.
 
 <Preview src="/examples/preview/file-explorer.html" />
 
@@ -35,4 +35,5 @@ full workflow.
 [Toggle](/components/toggle) ·
 [Toolbar](/components/toolbar) ·
 [Context Menu](/components/context-menu) ·
+[Toast](/components/toast) ·
 [Snippet](/components/snippet)
