@@ -4,8 +4,9 @@ A form-heavy account screen: a [page header](/components/page-header),
 [tabs](/components/tabs) for each section, and settings rows pairing a label with a control —
 [inputs](/components/input), a [textarea](/components/textarea), a [select](/components/select),
 [radio group](/components/radio-group), [number input](/components/number-input),
-[slider](/components/slider), [switch](/components/switch), and [file upload](/components/file-upload).
-Settings that need saving have a Save button, and the notification switches apply immediately.
+[slider](/components/slider), [switch](/components/switch), [time picker](/components/time-picker),
+and [file upload](/components/file-upload). Settings that need saving have a Save button, and the
+notification settings apply immediately.
 
 <Preview src="/examples/preview/settings.html" />
 
@@ -40,6 +41,7 @@ full workflow.
 [Number Input](/components/number-input) ·
 [Slider](/components/slider) ·
 [Switch](/components/switch) ·
+[Time Picker](/components/time-picker) ·
 [File Upload](/components/file-upload) ·
 [Popover](/components/popover) ·
 [Icon Button](/components/icon-button) ·

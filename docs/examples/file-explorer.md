@@ -4,7 +4,8 @@ A two-pane editor layout. A [resizable](/components/resizable) split divides a
 [tree view](/components/tree-view) file browser from a code pane — drag the handle (or focus it and
 use arrow keys) to rebalance. Up top, a [breadcrumb](/components/breadcrumb) shows the path,
 [toggle](/components/toggle) buttons flip editor options, and a [toolbar](/components/toolbar)
-holds the actions.
+holds the actions. Right-click or long press a file for the same actions in a
+[context menu](/components/context-menu).
 
 <Preview src="/examples/preview/file-explorer.html" />
 
@@ -33,4 +34,5 @@ full workflow.
 [Breadcrumb](/components/breadcrumb) ·
 [Toggle](/components/toggle) ·
 [Toolbar](/components/toolbar) ·
+[Context Menu](/components/context-menu) ·
 [Snippet](/components/snippet)

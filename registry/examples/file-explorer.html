@@ -16,12 +16,14 @@
     <link rel="stylesheet" href="/css/toggle.css" />
     <link rel="stylesheet" href="/css/resizable.css" />
     <link rel="stylesheet" href="/css/tree-view.css" />
+    <link rel="stylesheet" href="/css/dropdown-menu.css" />
+    <link rel="stylesheet" href="/css/context-menu.css" />
     <link rel="stylesheet" href="/css/snippet.css" />
     <style>
       body { margin: 0; }
       .fe { height: var(--fe-h, 640px); background: var(--surface-card); display: flex; flex-direction: column; }
       .fe-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; }
-      .fe-bar__right { display: flex; align-items: center; gap: var(--space-3); }
+      .fe-bar__right { display: flex; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; }
       .toggle-group { display: inline-flex; gap: 6px; }
 
       .fe-frame { flex: 1; min-height: 0; }
@@ -49,6 +51,9 @@
           <div class="jl-toolbar" role="toolbar" data-more-label="More">
             <button type="button" class="jl-toolbar__btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New file</span></button>
             <button type="button" class="jl-toolbar__btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg><span>Search</span></button>
+            <button type="button" class="jl-toolbar__btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Rename</span></button>
+            <button type="button" class="jl-toolbar__btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Duplicate</span></button>
+            <button type="button" class="jl-toolbar__btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Delete</span></button>
           </div>
         </div>
       </div>
@@ -57,55 +62,64 @@
         <div class="jl-resizable jl-resizable--horizontal">
           <!-- Tree -->
           <div class="jl-resizable__panel fe-pane fe-pane--tree" style="flex: 0 0 34%" data-min-size="18">
-            <ul class="jl-tree jl-tree--guides" role="tree">
-              <li class="jl-tree__li" role="none">
-                <div class="jl-tree__row" role="treeitem" data-id="src" data-expanded="true" aria-expanded="true" aria-selected="false" tabindex="0">
-                  <span class="jl-tree__twist"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                  <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                  <span class="jl-tree__label">src</span>
-                </div>
-                <ul class="jl-tree__group" role="group">
-                  <li class="jl-tree__li" role="none">
-                    <div class="jl-tree__row" role="treeitem" data-id="components" data-expanded="true" aria-expanded="true" aria-selected="false" tabindex="-1">
-                      <span class="jl-tree__twist"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                      <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                      <span class="jl-tree__label">components</span>
-                    </div>
-                    <ul class="jl-tree__group" role="group">
-                      <li class="jl-tree__li" role="none">
-                        <div class="jl-tree__row" role="treeitem" data-id="button" aria-selected="false" tabindex="-1">
-                          <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
-                          <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                          <span class="jl-tree__label">Button.tsx</span>
-                        </div>
-                      </li>
-                      <li class="jl-tree__li" role="none">
-                        <div class="jl-tree__row" role="treeitem" data-id="card" aria-selected="false" tabindex="-1">
-                          <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
-                          <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                          <span class="jl-tree__label">Card.tsx</span>
-                        </div>
-                      </li>
-                    </ul>
-                  </li>
-                  <li class="jl-tree__li" role="none">
-                    <div class="jl-tree__row" role="treeitem" data-id="index" data-selected="true" aria-selected="true" tabindex="-1">
-                      <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
-                      <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                      <span class="jl-tree__label">index.ts</span>
-                      <span class="jl-tree__trail">2 kB</span>
-                    </div>
-                  </li>
-                </ul>
-              </li>
-              <li class="jl-tree__li" role="none">
-                <div class="jl-tree__row" role="treeitem" data-id="readme" aria-selected="false" tabindex="-1">
-                  <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
-                  <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
-                  <span class="jl-tree__label">README.md</span>
-                </div>
-              </li>
-            </ul>
+            <div class="jl-context-menu">
+              <ul class="jl-tree jl-tree--guides" role="tree">
+                <li class="jl-tree__li" role="none">
+                  <div class="jl-tree__row" role="treeitem" data-id="src" data-expanded="true" aria-expanded="true" aria-selected="false" tabindex="0">
+                    <span class="jl-tree__twist"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                    <span class="jl-tree__label">src</span>
+                  </div>
+                  <ul class="jl-tree__group" role="group">
+                    <li class="jl-tree__li" role="none">
+                      <div class="jl-tree__row" role="treeitem" data-id="components" data-expanded="true" aria-expanded="true" aria-selected="false" tabindex="-1">
+                        <span class="jl-tree__twist"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                        <span class="jl-tree__label">components</span>
+                      </div>
+                      <ul class="jl-tree__group" role="group">
+                        <li class="jl-tree__li" role="none">
+                          <div class="jl-tree__row" role="treeitem" data-id="button" aria-selected="false" tabindex="-1">
+                            <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
+                            <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                            <span class="jl-tree__label">Button.tsx</span>
+                          </div>
+                        </li>
+                        <li class="jl-tree__li" role="none">
+                          <div class="jl-tree__row" role="treeitem" data-id="card" aria-selected="false" tabindex="-1">
+                            <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
+                            <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                            <span class="jl-tree__label">Card.tsx</span>
+                          </div>
+                        </li>
+                      </ul>
+                    </li>
+                    <li class="jl-tree__li" role="none">
+                      <div class="jl-tree__row" role="treeitem" data-id="index" data-selected="true" aria-selected="true" tabindex="-1">
+                        <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
+                        <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                        <span class="jl-tree__label">index.ts</span>
+                        <span class="jl-tree__trail">2 kB</span>
+                      </div>
+                    </li>
+                  </ul>
+                </li>
+                <li class="jl-tree__li" role="none">
+                  <div class="jl-tree__row" role="treeitem" data-id="readme" aria-selected="false" tabindex="-1">
+                    <span class="jl-tree__twist jl-tree__twist--leaf"><svg viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2"/></svg></span>
+                    <span class="jl-tree__icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h8l4 4v14H6z" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                    <span class="jl-tree__label">README.md</span>
+                  </div>
+                </li>
+              </ul>
+              <!-- Right-click or long press a file. The toolbar has the same actions. -->
+              <div class="jl-menu__pop" role="menu" aria-label="File actions" hidden>
+                <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Rename</span></button>
+                <button type="button" role="menuitem" class="jl-menu__item"><span class="jl-menu__item-label">Duplicate</span></button>
+                <div class="jl-menu__sep" role="separator"></div>
+                <button type="button" role="menuitem" class="jl-menu__item jl-menu__item--danger"><span class="jl-menu__item-label">Delete</span></button>
+              </div>
+            </div>
           </div>
 
           <div class="jl-resizable__handle" role="separator" tabindex="0" aria-orientation="vertical" aria-valuenow="34">
@@ -133,6 +147,19 @@
 
     <script src="/js/all.js" defer></script>
     <script src="/preview/resize.js"></script>
+    <script>
+      // Select the row the menu opens on, so it is clear which file the actions change.
+      const tree = document.querySelector(".jl-tree");
+      tree.addEventListener("contextmenu", (e) => {
+        const row = e.target.closest(".jl-tree__row");
+        if (!row) return;
+        tree.querySelectorAll(".jl-tree__row").forEach((r) => {
+          r.toggleAttribute("data-selected", r === row);
+          r.setAttribute("aria-selected", r === row);
+        });
+        row.setAttribute("data-selected", "true");
+      });
+    </script>
     <script>
       // Runs after resize.js. Full-screen (top-level tab): fill the viewport like
       // a real editor. In the docs preview iframe, keep the fixed height so the

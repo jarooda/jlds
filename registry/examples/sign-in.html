@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/css/card.css" />
     <link rel="stylesheet" href="/css/field.css" />
     <link rel="stylesheet" href="/css/input.css" />
+    <link rel="stylesheet" href="/css/otp-input.css" />
     <link rel="stylesheet" href="/css/checkbox.css" />
     <link rel="stylesheet" href="/css/button.css" />
     <link rel="stylesheet" href="/css/link.css" />
@@ -25,7 +26,7 @@
          fixed height the docs preview iframe needs to measure. */
       .auth { min-height: var(--auth-h, 640px); display: grid; place-items: center; padding: var(--space-6); background: var(--surface-sunken); }
       .auth-card { width: 100%; max-width: 400px; }
-      .auth-card .jl-card__body { display: flex; flex-direction: column; gap: var(--space-4); }
+      .auth-card .jl-card__body, .auth-step:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-4); }
 
       .brand { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-2); }
       .brand__mark { width: 34px; height: 34px; border-radius: var(--radius-lg); background: var(--accent); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; font-weight: var(--weight-semibold); }
@@ -51,65 +52,103 @@
             <span class="brand__mark" aria-hidden="true">A</span>
           </div>
 
-          <div class="auth-head">
-            <h1>Sign in to Acme</h1>
-          </div>
-
-          <form onsubmit="return false">
-            <div style="display:flex;flex-direction:column;gap:var(--space-4)">
-              <div class="jl-field">
-                <label class="jl-field__label" for="email">Email</label>
-                <div class="jl-input-wrap jl-input-wrap--md">
-                  <input id="email" class="jl-input" type="email" placeholder="you@company.com" autocomplete="email" />
-                </div>
-              </div>
-
-              <div class="jl-field">
-                <div class="label-row">
-                  <label class="jl-field__label" for="password">Password</label>
-                  <a class="jl-link jl-link--quiet" href="#">Forgot password?</a>
-                </div>
-                <div class="jl-input-wrap jl-input-wrap--md">
-                  <input id="password" class="jl-input" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" />
-                  <button type="button" class="jl-input-reveal" aria-label="Show password" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /><path class="jl-input-reveal__slash" d="M4 4l16 16" /></svg>
-                  </button>
-                </div>
-              </div>
-
-              <div class="remember-row">
-                <label class="jl-check">
-                  <input type="checkbox" class="jl-check__input" />
-                  <span class="jl-check__box">
-                    <svg class="jl-check__mark" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                    <span class="jl-check__dash" aria-hidden="true"></span>
-                  </span>
-                  <span class="jl-check__body"><span class="jl-check__label">Remember me</span></span>
-                </label>
-              </div>
-
-              <button type="submit" class="jl-btn jl-btn--primary jl-btn--md jl-btn--block">Sign in</button>
+          <div id="step-sign-in" class="auth-step">
+            <div class="auth-head">
+              <h1>Sign in to Acme</h1>
             </div>
-          </form>
 
-          <div class="divider-or">
-            <hr class="jl-divider jl-divider--h" role="separator" />
-            <span>or</span>
-            <hr class="jl-divider jl-divider--h" role="separator" />
+            <form onsubmit="return false">
+              <div style="display:flex;flex-direction:column;gap:var(--space-4)">
+                <div class="jl-field">
+                  <label class="jl-field__label" for="email">Email</label>
+                  <div class="jl-input-wrap jl-input-wrap--md">
+                    <input id="email" class="jl-input" type="email" placeholder="you@company.com" autocomplete="email" />
+                  </div>
+                </div>
+
+                <div class="jl-field">
+                  <div class="label-row">
+                    <label class="jl-field__label" for="password">Password</label>
+                    <a class="jl-link jl-link--quiet" href="#">Forgot password?</a>
+                  </div>
+                  <div class="jl-input-wrap jl-input-wrap--md">
+                    <input id="password" class="jl-input" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="none" />
+                    <button type="button" class="jl-input-reveal" aria-label="Show password" aria-pressed="false">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /><path class="jl-input-reveal__slash" d="M4 4l16 16" /></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="remember-row">
+                  <label class="jl-check">
+                    <input type="checkbox" class="jl-check__input" />
+                    <span class="jl-check__box">
+                      <svg class="jl-check__mark" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2l2.2 2.3 4.8-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      <span class="jl-check__dash" aria-hidden="true"></span>
+                    </span>
+                    <span class="jl-check__body"><span class="jl-check__label">Remember me</span></span>
+                  </label>
+                </div>
+
+                <button type="submit" class="jl-btn jl-btn--primary jl-btn--md jl-btn--block">Sign in</button>
+              </div>
+            </form>
+
+            <div class="divider-or">
+              <hr class="jl-divider jl-divider--h" role="separator" />
+              <span>or</span>
+              <hr class="jl-divider jl-divider--h" role="separator" />
+            </div>
+
+            <button type="button" class="jl-btn jl-btn--secondary jl-btn--md jl-btn--block sso">
+              <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1H12v2.98h5.35c-.23 1.5-1.63 4.4-5.35 4.4-3.22 0-5.85-2.66-5.85-5.94S8.78 6.6 12 6.6c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 4.02 14.55 3.1 12 3.1 6.98 3.1 2.9 7.18 2.9 12.2s4.08 9.1 9.1 9.1c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.05-.13-1.51Z"/></svg>
+              Continue with Google
+            </button>
+
+            <p class="auth-foot">Don't have an account? <a class="jl-link" href="#">Sign up</a></p>
           </div>
 
-          <button type="button" class="jl-btn jl-btn--secondary jl-btn--md jl-btn--block sso">
-            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.35 11.1H12v2.98h5.35c-.23 1.5-1.63 4.4-5.35 4.4-3.22 0-5.85-2.66-5.85-5.94S8.78 6.6 12 6.6c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 4.02 14.55 3.1 12 3.1 6.98 3.1 2.9 7.18 2.9 12.2s4.08 9.1 9.1 9.1c5.25 0 8.73-3.69 8.73-8.89 0-.6-.06-1.05-.13-1.51Z"/></svg>
-            Continue with Google
-          </button>
+          <!-- Shown after the password is accepted -->
+          <form id="step-code" class="auth-step" onsubmit="return false" hidden>
+            <div class="auth-head">
+              <h1>Check your email</h1>
+            </div>
 
-          <p class="auth-foot">Don't have an account? <a class="jl-link" href="#">Sign up</a></p>
+            <div class="jl-field">
+              <label class="jl-field__label" for="code">Verification code</label>
+              <div class="jl-otp">
+                <div class="jl-otp__cells" aria-hidden="true">
+                  <span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span><span class="jl-otp__cell"></span>
+                </div>
+                <input id="code" class="jl-otp__input" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" required aria-describedby="code-hint" />
+              </div>
+              <div class="jl-field__hint" id="code-hint">We sent a 6-digit code to your email.</div>
+            </div>
+
+            <button type="submit" class="jl-btn jl-btn--primary jl-btn--md jl-btn--block">Verify</button>
+            <button type="button" class="jl-btn jl-btn--ghost jl-btn--md jl-btn--block" id="back">Back to sign in</button>
+          </form>
         </div>
       </div>
     </div>
 
     <script src="/js/all.js" defer></script>
     <script src="/preview/resize.js"></script>
+    <script>
+      // The password step leads to the code step. Send and check the code on your server.
+      const signIn = document.getElementById("step-sign-in");
+      const codeStep = document.getElementById("step-code");
+      function show(step, field) {
+        signIn.hidden = step !== signIn;
+        codeStep.hidden = step !== codeStep;
+        document.getElementById(field).focus();
+      }
+      signIn.querySelector("form").addEventListener("submit", () => show(codeStep, "code"));
+      document.getElementById("back").addEventListener("click", () => {
+        codeStep.reset();
+        show(signIn, "email");
+      });
+    </script>
     <script>
       // Runs after resize.js. Inside the docs preview iframe, resize.js sizes the
       // frame to content and hides overflow — leave that. Opened directly

@@ -3,7 +3,8 @@
 A centered authentication screen — deliberately standalone, with no app shell. A single
 [card](/components/card) holds the [fields](/components/field), a "remember me"
 [checkbox](/components/checkbox), a full-width [button](/components/button), a
-[divider](/components/divider), and an SSO option. It's the smallest example, and the easiest
+[divider](/components/divider), and an SSO option. Press **Sign in** to see the second step, which
+asks for an emailed code with an [OTP input](/components/otp-input). It's the smallest example, and the easiest
 starting point for your own auth flow.
 
 <Preview src="/examples/preview/sign-in.html" />
@@ -23,6 +24,7 @@ full workflow.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/css/all.css">
+<script src="https://cdn.jsdelivr.net/gh/jarooda/jlds@%VERSION%/registry/js/all.js" defer></script>
 ```
 
 ## Components used
@@ -30,6 +32,7 @@ full workflow.
 [Card](/components/card) ·
 [Field](/components/field) ·
 [Input](/components/input) ·
+[OTP Input](/components/otp-input) ·
 [Checkbox](/components/checkbox) ·
 [Button](/components/button) ·
 [Link](/components/link) ·
