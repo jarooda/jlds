@@ -45,7 +45,7 @@
 
       .avatar-row { display: flex; align-items: center; gap: var(--space-4); }
 
-      .quiet-hours { padding-top: var(--space-3); }
+      .quiet-times:not([hidden]) { display: flex; flex-direction: column; gap: var(--space-2); max-width: 320px; padding-bottom: var(--space-3); }
       .quiet-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
 
       .set-foot { display: flex; justify-content: flex-end; gap: var(--space-2); }
@@ -201,33 +201,29 @@
               <label class="jl-switch jl-switch--md" style="justify-content:space-between;width:100%;padding:var(--space-3) 0"><span class="jl-switch__label">Product updates</span><input type="checkbox" role="switch" class="jl-switch__input" checked /><span class="jl-switch__track"><span class="jl-switch__thumb"></span></span></label>
               <label class="jl-switch jl-switch--md" style="justify-content:space-between;width:100%;padding:var(--space-3) 0"><span class="jl-switch__label">Comments and mentions</span><input type="checkbox" role="switch" class="jl-switch__input" checked /><span class="jl-switch__track"><span class="jl-switch__thumb"></span></span></label>
               <label class="jl-switch jl-switch--md" style="justify-content:space-between;width:100%;padding:var(--space-3) 0"><span class="jl-switch__label">Weekly summary</span><input type="checkbox" role="switch" class="jl-switch__input" /><span class="jl-switch__track"><span class="jl-switch__thumb"></span></span></label>
-              <div class="jl-item jl-item--stack quiet-hours">
-                <div class="jl-item__body">
-                  <div class="jl-item__title" id="quiet-title">Quiet hours</div>
-                  <div class="jl-item__desc">Notifications wait until quiet hours end.</div>
-                </div>
-                <div class="jl-item__trailing">
-                  <div class="quiet-row">
-                    <div class="jl-field">
-                      <span class="jl-field__label" id="quiet-from">From</span>
-                      <span class="jl-timepicker" data-value="22:00" data-hour12="true" data-minute-step="5" data-align="start">
-                        <button type="button" class="jl-timepicker__trigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="quiet-title quiet-from quiet-from-value">
-                          <span class="jl-timepicker__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                          <span class="jl-timepicker__value" id="quiet-from-value">10:00 PM</span>
-                        </button>
-                      </span>
-                    </div>
-                    <div class="jl-field">
-                      <span class="jl-field__label" id="quiet-to">To</span>
-                      <span class="jl-timepicker" data-value="07:00" data-hour12="true" data-minute-step="5" data-align="end">
-                        <button type="button" class="jl-timepicker__trigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="quiet-title quiet-to quiet-to-value">
-                          <span class="jl-timepicker__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                          <span class="jl-timepicker__value" id="quiet-to-value">7:00 AM</span>
-                        </button>
-                      </span>
-                    </div>
+              <label class="jl-switch jl-switch--md" style="justify-content:space-between;width:100%;padding:var(--space-3) 0"><span class="jl-switch__label" id="quiet-title">Quiet hours</span><input type="checkbox" role="switch" class="jl-switch__input" id="quiet-switch" aria-controls="quiet-times" checked /><span class="jl-switch__track"><span class="jl-switch__thumb"></span></span></label>
+              <div id="quiet-times" class="quiet-times">
+                <div class="quiet-row">
+                  <div class="jl-field">
+                    <span class="jl-field__label" id="quiet-from">From</span>
+                    <span class="jl-timepicker" data-value="22:00" data-hour12="true" data-minute-step="5" data-align="start">
+                      <button type="button" class="jl-timepicker__trigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="quiet-title quiet-from quiet-from-value">
+                        <span class="jl-timepicker__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span class="jl-timepicker__value" id="quiet-from-value">10:00 PM</span>
+                      </button>
+                    </span>
+                  </div>
+                  <div class="jl-field">
+                    <span class="jl-field__label" id="quiet-to">To</span>
+                    <span class="jl-timepicker" data-value="07:00" data-hour12="true" data-minute-step="5" data-align="end">
+                      <button type="button" class="jl-timepicker__trigger" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="quiet-title quiet-to quiet-to-value">
+                        <span class="jl-timepicker__icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.75"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <span class="jl-timepicker__value" id="quiet-to-value">7:00 AM</span>
+                      </button>
+                    </span>
                   </div>
                 </div>
+                <div class="jl-field__hint">Notifications wait until quiet hours end.</div>
               </div>
             </div>
           </div>
@@ -271,6 +267,11 @@
 
     <script src="/js/all.js" defer></script>
     <script src="/preview/resize.js"></script>
+    <script>
+      document.getElementById("quiet-switch").addEventListener("change", (e) => {
+        document.getElementById("quiet-times").hidden = !e.target.checked;
+      });
+    </script>
     <script>
       // Runs after resize.js. Inside the docs preview iframe, resize.js sizes the
       // frame to content and hides overflow — leave that. Opened directly
