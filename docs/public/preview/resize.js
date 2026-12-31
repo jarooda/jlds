@@ -18,11 +18,17 @@ const TINTS = {
 const DARKER = { 700: 0.85, 800: 0.74, 900: 0.64 };
 const primaryStyle = document.head.appendChild(document.createElement("style"));
 
-function applyPrimary(color) {
-  if (!/^#[0-9a-f]{6}$/i.test(color)) {
-    primaryStyle.textContent = "";
-    return;
-  }
+// Fills that keep white text whatever the primary color is: status colors and avatars.
+const NOT_PRIMARY = `.jl-btn--danger, .jl-badge--solid:not(.jl-badge--brand), .jl-banner--solid:not(.jl-banner--accent),
+  .jl-timeline__dot:not([data-tone="accent"]), .jl-swiperow__action[data-tone], .jl-bottomnav__badge, .jl-avatar`;
+
+function applyPrimary(color, text) {
+  primaryStyle.textContent =
+    (/^#[0-9a-f]{6}$/i.test(color) ? primaryCss(color) : "") +
+    (text === "black" ? `:root { --text-on-brand: #000; } ${NOT_PRIMARY} { --text-on-brand: #fff; }` : "");
+}
+
+function primaryCss(color) {
   const tint = ([l, c]) => `oklch(from ${color} ${l} calc(min(c, 0.17) * ${c}) h)`;
   const ramp = [
     ...Object.entries(TINTS).map(([step, v]) => `--brand-${step}: ${tint(v)};`),
@@ -30,8 +36,10 @@ function applyPrimary(color) {
     ...Object.entries(DARKER).map(([step, v]) => `--brand-${step}: oklch(from ${color} calc(l * ${v}) calc(c * ${v}) h);`),
   ].join(" ");
   // The dark theme blends its accent and sets two tints directly, so those need their own values.
-  primaryStyle.textContent = `:root { ${ramp} }
+  // Text in the primary color, such as links, darkens only when the color is too pale to read.
+  return `:root { ${ramp} --text-brand: oklch(from ${color} min(l, 0.57) c h); }
     [data-theme="dark"] {
+      --text-brand: var(--brand-400);
       --accent: var(--brand-600); --accent-hover: var(--brand-700); --accent-active: var(--brand-800);
       --accent-subtle: ${tint([0.254, 0.3])}; --accent-muted: ${tint([0.321, 0.45])};
     }`;
@@ -40,9 +48,16 @@ function applyPrimary(color) {
 window.addEventListener("message", function (event) {
   if (event.data && event.data.type === "jlds-preview-theme") {
     applyTheme(event.data.dark);
-    applyPrimary(event.data.primary);
+    applyPrimary(event.data.primary, event.data.text);
   }
 });
+
+// Opened full screen: the docs link carries the same settings in the address.
+if (window.self === window.top) {
+  const query = new URLSearchParams(location.search);
+  applyTheme(query.has("dark"));
+  applyPrimary(query.get("primary"), query.get("text"));
+}
 
 function postHeight() {
   // Measure the body's border-box (content + padding); previews set body margin:0.

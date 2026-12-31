@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useData } from 'vitepress'
-import { VIEWPORTS, viewportWidth, primaryColor, previewCount } from '../viewport'
+import { VIEWPORTS, viewportWidth, primaryColor, primaryText, previewCount } from '../viewport'
 import DeviceIcon from './DeviceIcon.vue'
 
 // `bare` drops the frame and ignores the preview settings (homepage hero).
@@ -28,7 +28,12 @@ const height = ref(60)
 // Tell the preview document which JLDS theme and primary color to render.
 function sendTheme() {
   frame.value?.contentWindow?.postMessage(
-    { type: 'jlds-preview-theme', dark: isDark.value, primary: props.bare ? null : primaryColor.value },
+    {
+      type: 'jlds-preview-theme',
+      dark: isDark.value,
+      primary: props.bare ? null : primaryColor.value,
+      text: props.bare ? null : primaryText.value
+    },
     '*'
   )
 }
@@ -42,8 +47,8 @@ function onMessage(event: MessageEvent) {
   }
 }
 
-// Re-sync whenever the site's appearance toggle or the primary color changes.
-watch([isDark, primaryColor], sendTheme)
+// Re-sync whenever the site's appearance toggle or the preview settings change.
+watch([isDark, primaryColor, primaryText], sendTheme)
 
 onMounted(() => {
   window.addEventListener('message', onMessage)

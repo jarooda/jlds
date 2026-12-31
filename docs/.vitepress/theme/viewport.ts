@@ -24,3 +24,6 @@ export const previewCount = ref(0)
 
 // The primary color picked for every <Preview>, as #rrggbb. null = the JLDS emerald.
 export const primaryColor = ref<string | null>(null)
+
+// The text color on top of it. Black suits pale colors.
+export const primaryText = ref<'white' | 'black'>('white')
