@@ -9,14 +9,13 @@ function applyTheme(dark) {
   document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
 }
 
-// Recolor JLDS from one primary color. Each --brand step takes the hue of that color and
-// keeps about the lightness it has in index.css, so white text on it stays readable.
-// Values are [lightness, color strength relative to brand-600]. Steps 400 and 500 are nudged,
-// and strength is capped, so text keeps 4.5:1 contrast with any pick in light and dark.
-const RAMP = {
-  50: [0.962, 0.2], 100: [0.909, 0.49], 200: [0.836, 0.88], 300: [0.747, 1.22], 400: [0.657, 1.3],
-  500: [0.522, 1.19], 600: [0.487, 1], 700: [0.415, 0.84], 800: [0.36, 0.71], 900: [0.313, 0.59],
+// Recolor JLDS from one primary color, which is used exactly as picked. The other --brand steps
+// take its hue: the tints keep about the lightness they have in index.css, as [lightness,
+// color strength relative to brand-600], and hover and pressed are darker than the pick.
+const TINTS = {
+  50: [0.962, 0.2], 100: [0.909, 0.49], 200: [0.836, 0.88], 300: [0.747, 1.22], 400: [0.657, 1.3], 500: [0.564, 1.19],
 };
+const DARKER = { 700: 0.85, 800: 0.74, 900: 0.64 };
 const primaryStyle = document.head.appendChild(document.createElement("style"));
 
 function applyPrimary(color) {
@@ -24,11 +23,18 @@ function applyPrimary(color) {
     primaryStyle.textContent = "";
     return;
   }
-  const shade = ([l, c]) => `oklch(from ${color} ${l} calc(min(c, 0.17) * ${c}) h)`;
-  const ramp = Object.entries(RAMP).map(([step, v]) => `--brand-${step}: ${shade(v)};`).join(" ");
-  // The dark theme sets its two accent tints directly, outside the ramp.
+  const tint = ([l, c]) => `oklch(from ${color} ${l} calc(min(c, 0.17) * ${c}) h)`;
+  const ramp = [
+    ...Object.entries(TINTS).map(([step, v]) => `--brand-${step}: ${tint(v)};`),
+    `--brand-600: ${color};`,
+    ...Object.entries(DARKER).map(([step, v]) => `--brand-${step}: oklch(from ${color} calc(l * ${v}) calc(c * ${v}) h);`),
+  ].join(" ");
+  // The dark theme blends its accent and sets two tints directly, so those need their own values.
   primaryStyle.textContent = `:root { ${ramp} }
-    [data-theme="dark"] { --accent-subtle: ${shade([0.254, 0.3])}; --accent-muted: ${shade([0.321, 0.45])}; }`;
+    [data-theme="dark"] {
+      --accent: var(--brand-600); --accent-hover: var(--brand-700); --accent-active: var(--brand-800);
+      --accent-subtle: ${tint([0.254, 0.3])}; --accent-muted: ${tint([0.321, 0.45])};
+    }`;
 }
 
 window.addEventListener("message", function (event) {

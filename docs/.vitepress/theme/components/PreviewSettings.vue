@@ -76,14 +76,12 @@ const activeIndex = computed(() =>
             id="jlds-ps-color"
             type="color"
             class="jlds-ps__color"
-            aria-describedby="jlds-ps-hint"
             :value="primaryColor ?? DEFAULT_PRIMARY"
             @input="primaryColor = ($event.target as HTMLInputElement).value"
           />
           <code class="jlds-ps__hex">{{ primaryColor ?? DEFAULT_PRIMARY }}</code>
           <button type="button" class="jlds-ps__reset" @click="primaryColor = null">Reset</button>
         </div>
-        <div id="jlds-ps-hint" class="jlds-ps__hint">Adjusted so text stays readable.</div>
       </div>
     </div>
   </div>
@@ -165,11 +163,6 @@ const activeIndex = computed(() =>
 .jlds-ps__reset:hover {
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
-}
-.jlds-ps__hint {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--vp-c-text-2);
 }
 .jlds-ps__toggle:focus-visible,
 .jlds-ps__color:focus-visible,
