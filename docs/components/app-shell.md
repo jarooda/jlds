@@ -11,7 +11,7 @@ npx @jarooda/jlds add app-shell
 
 ## Usage
 
-Set the viewport switcher (bottom right) to **Mobile** to see the sidebar collapse into a drawer.
+Open the preview settings (bottom right) and set the viewport to **Mobile** to see the sidebar collapse into a drawer.
 
 <Preview src="/preview/app-shell/usage.html" />
 

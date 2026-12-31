@@ -1,7 +1,6 @@
 <script setup lang="ts">
-// Small inline device icons for the viewport switcher. `devices` is the
-// multidevice glyph used as the control's leading label.
-defineProps<{ name: 'fit' | 'mobile' | 'tablet' | 'desktop' | 'devices' }>()
+// Small inline device icons for the viewport switcher.
+defineProps<{ name: 'fit' | 'mobile' | 'tablet' | 'desktop' }>()
 </script>
 
 <template>
@@ -27,11 +26,6 @@ defineProps<{ name: 'fit' | 'mobile' | 'tablet' | 'desktop' | 'devices' }>()
     <template v-else-if="name === 'desktop'">
       <rect x="2" y="3" width="12" height="8" rx="1.2" />
       <path d="M6 13.5h4M8 11v2.5" />
-    </template>
-    <template v-else-if="name === 'devices'">
-      <rect x="1.5" y="3" width="9" height="7" rx="1" />
-      <rect x="10.5" y="6" width="4" height="7" rx="1" />
-      <path d="M3.5 12.5h3.5" />
     </template>
     <template v-else>
       <!-- fit: fills the available width -->
