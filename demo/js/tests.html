@@ -27,6 +27,16 @@
       </div>
     </div>
 
+    <div class="jl-cmdk__overlay" id="cmdk" hidden>
+      <div class="jl-cmdk">
+        <div class="jl-cmdk__search"><input class="jl-cmdk__input" /></div>
+        <div class="jl-cmdk__list">
+          <div role="group" id="cmdk-actions"><div class="jl-cmdk__group-label">Actions</div><a class="jl-cmdk__item" href="#deploy">Deploy</a></div>
+          <div role="group" id="cmdk-navigate"><div class="jl-cmdk__group-label">Navigate</div><a class="jl-cmdk__item" href="#docs">Docs</a></div>
+        </div>
+      </div>
+    </div>
+
     <div class="jl-chart" id="chart" style="width: 500px"
       data-series='[{"name":"<img src=x onerror=window.hacked=1>","data":[0.1,-0.2]},{"name":"B","data":[0.3]}]'></div>
 
@@ -229,6 +239,15 @@
           [byKey, afterTab, afterScroll, afterHold, !!ctxMenu()],
           [true, false, false, true, false]
         );
+        $("#cmdk").__cmdkOpen();
+        const search = $("#cmdk .jl-cmdk__input");
+        const headings = ["deploy", "zzz", ""].map((q) => {
+          search.value = q;
+          search.dispatchEvent(new Event("input"));
+          return ["#cmdk-actions", "#cmdk-navigate"].map((g) => $(g).offsetHeight > 0);
+        });
+        $("#cmdk").__cmdkClose();
+        check("the command palette hides groups with no matches", headings, [[true, false], [false, false], [true, true]]);
         $("#drop").click();
         key(document.activeElement, "ArrowDown");
         const second = document.activeElement.id;

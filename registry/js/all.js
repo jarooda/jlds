@@ -1471,6 +1471,7 @@
     var input = overlay.querySelector(".jl-cmdk__input");
     var list = overlay.querySelector(".jl-cmdk__list");
     var items = Array.prototype.slice.call(overlay.querySelectorAll(".jl-cmdk__item"));
+    var groups = overlay.querySelectorAll('.jl-cmdk__list [role="group"]');
     var emptyEl = overlay.querySelector(".jl-cmdk__empty");
     var key = (overlay.dataset.key || "k").toLowerCase();
     var active = 0;
@@ -1506,6 +1507,10 @@
         var ok = tokens.every(function (t) { return text(it).indexOf(t) >= 0; });
         it.style.display = ok ? "" : "none";
         if (ok) any = true;
+      });
+      groups.forEach(function (g) {
+        var shown = items.some(function (it) { return g.contains(it) && it.style.display !== "none"; });
+        g.style.display = shown ? "" : "none";
       });
       if (emptyEl) emptyEl.style.display = any ? "none" : "";
       setActive(0);

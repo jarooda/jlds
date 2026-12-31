@@ -31,6 +31,7 @@
   padding: var(--space-4) var(--space-5);
   border-bottom: 1px solid var(--border-subtle);
 }
+.jl-cmdk__search:focus-within { border-bottom-color: var(--border-focus); }
 .jl-cmdk__search > svg { color: var(--text-tertiary); flex: none; }
 .jl-cmdk__input {
   flex: 1;
@@ -42,6 +43,7 @@
   font-size: var(--text-md);
   color: var(--text-primary);
 }
+.jl-cmdk__input:focus-visible { box-shadow: none; } /* the search row's border shows focus */
 .jl-cmdk__input::placeholder { color: var(--text-tertiary); }
 .jl-cmdk__esc { flex: none; }
 .jl-cmdk__list { position: relative; flex: 1; overflow-y: auto; padding: var(--space-2); }
@@ -62,6 +64,7 @@
   cursor: pointer;
   color: var(--text-primary);
   font-size: var(--text-base);
+  text-decoration: none;
   user-select: none;
 }
 .jl-cmdk__item[data-active="true"] { background: var(--accent-subtle); color: var(--text-brand); }
