@@ -25,7 +25,7 @@ export type DateLabels = typeof DATE_LABELS;
 </script>
 
 <script setup lang="ts" generic="R extends boolean = false">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 
 type DatePickerSize = "sm" | "md";
 type DateInput = Date | string | number | null | undefined;
@@ -95,7 +95,12 @@ const view = computed(() =>
   props.month !== undefined ? new Date(toDate(props.month)!.getFullYear(), toDate(props.month)!.getMonth(), 1) : innerView.value
 );
 
+// The day the arrow keys moved to.
+const cursor = ref<Date | null>(null);
+const grid = ref<HTMLElement>();
+
 function setView(next: Date) {
+  cursor.value = null;
   if (props.month === undefined) innerView.value = next;
   emit("update:month", next);
 }
@@ -114,6 +119,7 @@ function isDisabled(d: Date) {
 
 function pick(d: Date) {
   if (isDisabled(d)) return;
+  cursor.value = d;
   if (props.range && !draft.value) {
     draft.value = d;
     return;
@@ -140,6 +146,42 @@ function buildWeeks(viewMonth: Date, weekStartsOn: number) {
 }
 
 const days = computed(() => buildWeeks(view.value, props.weekStartsOn));
+const inView = (d: Date | null) => !!d && d.getMonth() === view.value.getMonth() && d.getFullYear() === view.value.getFullYear();
+// Tab stops at one day; the arrow keys move from there.
+const stop = computed(
+  () =>
+    days.value.find((d) => sameDay(d, cursor.value)) ??
+    [sel.value.start, today].find((d) => inView(d) && !isDisabled(d!)) ??
+    days.value.find((d) => inView(d) && !isDisabled(d)) ??
+    null
+);
+
+/* Where a key moves from `day`, and which way to look on if that day is disabled. */
+function keyTarget(key: string, day: Date, weekStartsOn: number): [Date, number] | null {
+  const [y, m, d] = [day.getFullYear(), day.getMonth(), day.getDate()];
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[key];
+  if (step) return [new Date(y, m, d + step), step];
+  const column = (day.getDay() - weekStartsOn + 7) % 7;
+  if (key === "Home") return [new Date(y, m, d - column), 1];
+  if (key === "End") return [new Date(y, m, d + 6 - column), -1];
+  const months = { PageUp: -1, PageDown: 1 }[key];
+  // Jan 31 goes to the last day of February.
+  return months ? [new Date(y, m + months, Math.min(d, new Date(y, m + months + 1, 0).getDate())), -months] : null;
+}
+
+async function onDayKey(e: KeyboardEvent, from: Date) {
+  const target = !e.ctrlKey && !e.metaKey && !e.altKey && keyTarget(e.key, from, props.weekStartsOn);
+  if (!target) return;
+  e.preventDefault();
+  let [day] = target;
+  for (let i = 0; i < 366 && isDisabled(day); i++) day = new Date(day.getFullYear(), day.getMonth(), day.getDate() + target[1]);
+  if (isDisabled(day)) return;
+  if (!inView(day)) setView(new Date(day.getFullYear(), day.getMonth(), 1));
+  cursor.value = day;
+  await nextTick();
+  grid.value?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+}
+
 const words = computed(() => ({ ...DATE_LABELS, ...props.labels }));
 const orderedDays = computed(() => words.value.weekdays.slice(props.weekStartsOn).concat(words.value.weekdays.slice(0, props.weekStartsOn)));
 const title = computed(() => `${words.value.months[view.value.getMonth()]} ${view.value.getFullYear()}`);
@@ -160,7 +202,7 @@ function dayLabel(d: Date) {
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </button>
     </div>
-    <div class="jl-cal__grid" role="grid" :aria-label="title">
+    <div ref="grid" class="jl-cal__grid" role="grid" :aria-label="title">
       <div v-for="(w, i) in orderedDays" :key="i" class="jl-cal__weekday" role="columnheader">{{ w }}</div>
       <button
         v-for="(d, i) in days"
@@ -168,6 +210,7 @@ function dayLabel(d: Date) {
         type="button"
         class="jl-cal__day"
         role="gridcell"
+        :tabindex="sameDay(d, stop) ? 0 : -1"
         :disabled="isDisabled(d)"
         :data-outside="d.getMonth() !== view.getMonth() || undefined"
         :data-today="sameDay(d, today) || undefined"
@@ -178,6 +221,7 @@ function dayLabel(d: Date) {
         :aria-selected="isSelected(d) || inRange(d) || undefined"
         :aria-label="dayLabel(d)"
         @click="pick(d)"
+        @keydown="onDayKey($event, d)"
       >
         {{ d.getDate() }}
       </button>

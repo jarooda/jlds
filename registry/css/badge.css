@@ -44,7 +44,7 @@
 
 .jl-badge--solid.jl-badge--neutral { background: var(--neutral-700); color: var(--text-on-brand); }
 .jl-badge--solid.jl-badge--brand   { background: var(--accent); color: var(--text-on-brand); }
-.jl-badge--solid.jl-badge--success { background: var(--success); color: var(--text-on-brand); }
-.jl-badge--solid.jl-badge--warning { background: var(--warning); color: var(--text-on-brand); }
-.jl-badge--solid.jl-badge--danger  { background: var(--danger); color: var(--text-on-brand); }
-.jl-badge--solid.jl-badge--info    { background: var(--info); color: var(--text-on-brand); }
+.jl-badge--solid.jl-badge--success { background: var(--success-solid, var(--success)); color: var(--text-on-brand); }
+.jl-badge--solid.jl-badge--warning { background: var(--warning-solid, var(--warning)); color: var(--text-on-brand); }
+.jl-badge--solid.jl-badge--danger  { background: var(--danger-solid, var(--danger)); color: var(--text-on-brand); }
+.jl-badge--solid.jl-badge--info    { background: var(--info-solid, var(--info)); color: var(--text-on-brand); }

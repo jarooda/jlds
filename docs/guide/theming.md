@@ -38,7 +38,7 @@ so component CSS never encodes a theme.
 | Borders | `--border-subtle`, `--border-default`, `--border-strong`, `--border-focus` | Border colors and focus ring source |
 | Text | `--text-primary`, `--text-secondary`, `--text-tertiary`, `--text-disabled`, `--text-brand`, `--text-on-brand` | Foreground text colors |
 | Accent | `--accent`, `--accent-hover`, `--accent-active`, `--accent-subtle`, `--accent-muted`, `--accent-ring` | Interactive accent states, aliased to the brand ramp |
-| Semantic states | `--success`, `--warning`, `--danger`, `--info` (+ `-subtle` / `-text` variants) | Status colors for alerts, badges, validation |
+| Semantic states | `--success`, `--warning`, `--danger`, `--info` (+ `-subtle` / `-text` / `-solid` variants) | Status colors for alerts, badges, validation. `-solid` is the fill behind white text, as in the Danger button |
 | Typography | `--font-sans`, `--font-mono`, `--text-xs` … `--text-xl`, `--weight-*`, `--leading-*`, `--tracking-*` | Geist-based type scale (14px base) |
 | Spacing | `--space-1` … `--space-8`, `--gap-inline`, `--pad-control`, `--pad-card` | 4px-grid spacing scale |
 | Radius | `--radius-sm` … `--radius-2xl`, `--radius-pill`, `--radius-control`, `--radius-card`, `--radius-input`, `--radius-badge` | Corner radii, with semantic aliases per component type |

@@ -83,10 +83,12 @@
   --accent-ring:   color-mix(in srgb, var(--brand-500) 90%, transparent); /* 3:1 on every surface */
 
   /* --- Semantic: success / warning / danger / info --- */
-  --success:        #16a34a;  --success-hover: #15803d;  --success-subtle: #e7f6ec;  --success-text: #15803d;
+  --success:        #16a34a;  --success-hover: #15803d;  --success-subtle: #e7f6ec;  --success-text: #14783a;
   --warning:        #d97706;  --warning-hover: #b45309;  --warning-subtle: #fdf3e0;  --warning-text: #b45309;
   --danger:         #dc2626;  --danger-hover:  #b91c1c;  --danger-subtle:  #fdecea;  --danger-text:  #b91c1c;
   --info:           #0284c7;  --info-hover:    #0369a1;  --info-subtle:    #e7f2fb;  --info-text:    #0369a1;
+  /* Fills behind white text (4.5:1), in both themes. The plain ones are for dots, borders and charts. */
+  --success-solid: #15803d;  --warning-solid: #b45309;  --danger-solid: #dc2626;  --info-solid: #0369a1;
 
   /* --- Typography (Geist, 14px base) --- */
   --font-sans:    'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -230,7 +232,7 @@
   /* Semantic */
   --success:        var(--green-500);  --success-hover: var(--green-400);  --success-subtle: #112a1c;  --success-text: var(--green-700);
   --warning:        var(--amber-500);  --warning-hover: var(--amber-400);  --warning-subtle: #2c2310;  --warning-text: var(--amber-700);
-  --danger:         var(--red-500);    --danger-hover:  var(--red-400);    --danger-subtle:  #2d1517;  --danger-text:  var(--red-700);
+  --danger:         var(--red-500);    --danger-hover:  #b91c1c;           --danger-subtle:  #2d1517;  --danger-text:  var(--red-700);
   --info:           var(--sky-500);    --info-hover:    var(--sky-400);    --info-subtle:    #0f2433;  --info-text:    var(--sky-700);
 
   /* Shadows (dark: deeper, higher alpha) */

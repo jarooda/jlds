@@ -66,7 +66,7 @@ async function show() {
   open.value = true;
   // The popup is rendered at the end of <body>, out of reach of Tab, so focus moves into it.
   await nextTick();
-  [".jl-wheels__col", ".jl-cal__day[data-selected]", ".jl-cal__day[data-today]", ".jl-cal__day:not([data-outside])", "button"]
+  [".jl-wheels__col", '.jl-cal__day[tabindex="0"]', "button"]
     .map((selector) => (popupRef.value as HTMLElement | null)?.querySelector<HTMLElement>(`${selector}:not(:disabled)`))
     .find(Boolean)
     ?.focus({ preventScroll: true });
