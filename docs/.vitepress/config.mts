@@ -118,7 +118,7 @@ export default defineConfig({
         { text: 'Components', items: [{ text: 'Overview', link: '/components/' }] },
         ...Object.entries(componentGroups).map(([text, slugs]) => ({
           text,
-          items: slugs.map((slug) => ({ text: titleCase(slug), link: `/components/${slug}` }))
+          items: slugs.sort().map((slug) => ({ text: titleCase(slug), link: `/components/${slug}` }))
         }))
       ],
       '/examples/': [
