@@ -1,5 +1,6 @@
 import { nextTick } from 'vue'
 import { onContentUpdated } from 'vitepress'
+import { primaryColor, primaryText } from './viewport'
 
 const KEY = 'jlds-docs-framework'
 const FRAMEWORKS = ['HTML', 'Vue', 'React']
@@ -55,8 +56,24 @@ function revealActiveSidebarLink() {
   }
 }
 
+// Full-screen previews open in their own tab, so the link carries the preview settings.
+function addPreviewSettings(event: Event) {
+  const link = (event.target as Element).closest<HTMLAnchorElement>('a[href*="/examples/preview/"]')
+  if (!link) return
+  const query = new URLSearchParams()
+  if (document.documentElement.classList.contains('dark')) query.set('dark', '')
+  if (primaryColor.value) query.set('primary', primaryColor.value)
+  if (primaryText.value === 'black') query.set('text', 'black')
+  link.search = query.toString()
+}
+
 export function setupNavigation() {
-  if (typeof window !== 'undefined') document.addEventListener('change', onTabChange)
+  if (typeof window !== 'undefined') {
+    document.addEventListener('change', onTabChange)
+    // pointerdown covers every mouse button, click covers the keyboard.
+    document.addEventListener('pointerdown', addPreviewSettings, true)
+    document.addEventListener('click', addPreviewSettings, true)
+  }
   onContentUpdated(() => {
     const framework = savedFramework()
     if (framework) showFramework(framework)
