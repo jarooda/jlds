@@ -3,8 +3,9 @@
 A centered authentication screen — deliberately standalone, with no app shell. A single
 [card](/components/card) holds the [fields](/components/field), a "remember me"
 [checkbox](/components/checkbox), a full-width [button](/components/button), a
-[divider](/components/divider), and an SSO option. Press **Sign in** to see the second step, which
-asks for an emailed code with an [OTP input](/components/otp-input). It's the smallest example, and the easiest
+[divider](/components/divider), and an SSO option. Sign in with any email and password to
+reach the second step, which asks for an emailed code with an [OTP input](/components/otp-input). Any
+code works except `000000`, which shows the error. It's the smallest example, and the easiest
 starting point for your own auth flow.
 
 <Preview src="/examples/preview/sign-in.html" />
